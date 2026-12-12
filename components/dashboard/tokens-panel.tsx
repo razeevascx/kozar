@@ -86,8 +86,7 @@ export function TokensPanel() {
         <div>
           <h2>Bearer tokens</h2>
           <p>
-            Use a separate token for each client so you can revoke access
-            individually.
+            These API keys cannot be used for MCP. Connect clients through Gateway with OAuth.
           </p>
         </div>
         <Button
@@ -191,8 +190,7 @@ export function TokensPanel() {
         <div className="flex flex-col items-center gap-4 px-6 py-16 text-center text-sm text-muted-foreground [&_svg]:size-7">
           <Icon name="key" />
           <p>
-            No gateway tokens yet. Use OAuth or generate a token for your
-            client.
+            No API keys to manage.
           </p>
         </div>
       ) : (

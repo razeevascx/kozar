@@ -1,23 +1,23 @@
+import { ConsentRedirect } from "@/components/auth/consent-redirect";
 import Link from "next/link";
 import { PublicSite, primaryLink } from "@/components/public-site";
+import { Icon } from "@/components/ui/icon";
 import Logo from "@/components/ui/Logo";
 
 const sectionLayout = "grid items-center gap-10 border-t border-border py-16 md:grid-cols-2 lg:gap-24 lg:py-24 [&_h2]:text-balance [&_h2]:text-4xl lg:[&_h2]:text-5xl [&_h2]:leading-tight [&_h2]:font-semibold [&_h2]:tracking-[-0.045em] [&>div:first-child>p]:mt-5 [&>div:first-child>p]:text-base [&>div:first-child>p]:leading-7 [&>div:first-child>p]:text-muted-foreground [&_a]:mt-6";
-const nodes = "grid w-full auto-cols-fr grid-flow-col gap-2 text-center [&_span]:rounded-lg [&_span]:border [&_span]:border-border [&_span]:bg-card [&_span]:px-3 [&_span]:py-3 [&_span]:text-xs sm:[&_span]:px-5 sm:[&_span]:text-sm";
-
 const steps = [
   ["Connect a server", "Enter a remote MCP server URL. If it requires access, sign in with OAuth or add an API key."],
-  ["Add Kozar to your AI client", "Copy your gateway URL into the client’s remote MCP settings. Sign in or use a gateway token."],
+  ["Add Kozar to your AI client", "Copy your gateway URL into the client’s remote MCP settings. Sign in with Clerk and approve your client."],
   ["Choose a tool", "Open the tool library to see what’s available. Ask your AI client to use a tool by name."],
 ];
 
 const questions = [
-  ["Which AI clients can I use?", "Use an MCP client that supports remote Streamable HTTP connections and either OAuth or bearer tokens. Copy the endpoint from your Gateway page into its MCP settings."],
+  ["Which AI clients can I use?", "Use an MCP client that supports remote Streamable HTTP connections and OAuth. Copy the endpoint from your Gateway page into its MCP settings."],
   ["Can I connect a server running on my laptop?", "Kozar accepts public HTTPS endpoints. Localhost addresses, private networks and local stdio commands aren’t supported."],
   ["Do I need to sign in to each server?", "Yes, if the server requires it. Authorize each server in Connections once, then sign in to Kozar from your AI clients. You may need to reconnect if a provider revokes access."],
   ["Can I choose which tools a client sees?", "Every authorized client can use all the tools exposed by your connected servers. Review your tool library before granting a new client access."],
   ["Where are my API keys stored?", "Kozar encrypts upstream API keys and OAuth credentials before saving them in the database. Your AI clients authenticate with Kozar and never need those server keys."],
-  ["How do I disconnect a client?", "Revoke its token in Access tokens or withdraw its OAuth authorization. To stop sharing a server with every client, remove it from Connections."],
+  ["How do I disconnect a client?", "Withdraw its OAuth authorization in Clerk. To stop sharing a server with every client, remove it from Connections."],
 ];
 
 function FAQ() {
@@ -42,6 +42,7 @@ function FAQ() {
 export default function Home() {
   return (
     <PublicSite>
+      <ConsentRedirect />
       <section className="flex flex-col items-center gap-7 py-20 text-center sm:py-28 lg:py-32 [&_h1]:text-[clamp(1.85rem,8.5vw,6rem)] [&_h1]:leading-[1.03] [&_h1]:font-semibold [&_h1]:tracking-[-0.065em] [&_span]:text-accent [&_p]:max-w-lg [&_p]:text-balance [&_p]:text-base [&_p]:leading-relaxed [&_p]:text-muted-foreground sm:[&_p]:text-lg">
         <h1>All your MCP tools.<br /><span>One gateway.</span></h1>
         <p>Connect your servers to Kozar once. Use the same URL in every AI client, even when you add new tools.</p>
@@ -57,18 +58,36 @@ export default function Home() {
           <p>Kozar keeps your server connections in a personal workspace. Each connected AI client can use every tool in your library.</p>
           <Link className="inline-block font-medium underline underline-offset-4" href="/dashboard/library">Explore your tool library</Link>
         </div>
-        <div className="flex flex-col items-center rounded-2xl border border-border bg-muted/50 px-4 py-10 sm:px-10" role="img" aria-label="An editor and a chat app share one Kozar gateway to reach code, docs and project servers.">
-          <div className={nodes}><span>Code editor</span><span>Chat app</span></div>
-          <svg aria-hidden="true" viewBox="0 0 120 20" preserveAspectRatio="none" className="h-14 w-full stroke-accent" fill="none">
-            <path vectorEffect="non-scaling-stroke" d="M30 0V6Q30 10 34 10H86Q90 10 90 6V0 M60 10V20" />
-          </svg>
-          <div className="flex items-center gap-3 rounded-xl border border-border bg-card px-6 py-3 shadow-sm">
-            <Logo /><code>/api/mcp</code>
+        <div role="img" aria-label="AI clients connect to Kozar, which connects to your MCP servers" className="rounded-2xl border border-border bg-muted/50 px-3 py-5 shadow-sm sm:p-6">
+          <div className="flex items-center justify-center">
+            {[1, 2].map((client) => (
+              <div key={client} className="flex items-center first:after:h-px first:after:w-9 first:after:bg-border">
+                <span className="flex items-center gap-2 rounded-lg border border-border bg-card px-2 py-3 text-xs sm:px-4">
+                  <span className="grid size-6 place-items-center rounded bg-muted text-[10px] font-semibold">AI</span>
+                  AI client
+                </span>
+              </div>
+            ))}
           </div>
-          <svg aria-hidden="true" viewBox="0 0 120 20" preserveAspectRatio="none" className="h-14 w-full stroke-accent" fill="none">
-            <path vectorEffect="non-scaling-stroke" d="M20 20V14Q20 10 24 10H96Q100 10 100 14V20 M60 0V20" />
-          </svg>
-          <div className={nodes}><span>Code</span><span>Docs</span><span>Projects</span></div>
+          <div className="mx-auto h-8 w-px bg-border" />
+          <div className="mx-auto flex w-55 items-center gap-3 rounded-xl border border-border bg-card p-4 shadow-sm">
+            <Logo alt="" />
+            <div>
+              <strong className="block text-xl leading-tight tracking-tight">kozar.</strong>
+              <span className="text-xs text-muted-foreground">Your MCP gateway</span>
+            </div>
+            <span className="ml-auto size-1.5 rounded-full bg-muted-foreground" />
+          </div>
+          <div className="mx-auto h-8 w-px bg-border" />
+          <div className="grid grid-cols-3 gap-1.5 sm:gap-2">
+            {["Code & projects", "Knowledge", "Your tools"].map((name) => (
+              <div key={name} className="flex flex-col items-center rounded-lg border border-border bg-card px-1 py-4 text-center text-[11px] sm:text-xs">
+                <Icon name="server" />
+                <span className="mt-2 font-medium">{name}</span>
+                <small className="text-muted-foreground">MCP server</small>
+              </div>
+            ))}
+          </div>
         </div>
       </section>
 

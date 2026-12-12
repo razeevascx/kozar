@@ -12,6 +12,8 @@ export default function PrivacyPage() {
       <p>We store server names, URLs, authentication methods, connection status, tool counts and timestamps in Neon Postgres. Kozar encrypts upstream API keys and OAuth credentials before saving them. Server URLs are stored separately, so keep secrets out of URLs.</p>
       <h2>Tool requests</h2>
       <p>When a client lists tools, Kozar contacts connected servers. When a client calls a tool, Kozar forwards its arguments to the selected server and returns the result to the client. These messages can contain personal information. The gateway does not save tool arguments or results in the connections database.</p>
+      <h2>Gateway activity</h2>
+      <p>We report MCP activity to Clerk for analytics and auditing, including the tool name, caller identity, duration and outcome. Activity reports exclude tool arguments and results.</p>
       <h2>Browser preferences</h2>
       <p>Kozar saves your light or dark mode preference in local storage. Clearing site data removes that preference and may sign you out.</p>
       <h2>Retention and your controls</h2>

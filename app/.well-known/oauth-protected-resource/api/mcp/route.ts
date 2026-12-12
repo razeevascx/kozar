@@ -1,7 +1,13 @@
-import { appUrl } from "@/lib/config";
+import { gatewayConfig, resourceMetadata } from "@/lib/auth/gateway";
 
 export function GET() {
-  const resource = new URL("/api/mcp", appUrl()).href;
-  const authorizationServers = process.env.CLERK_OAUTH_ISSUER ? [process.env.CLERK_OAUTH_ISSUER] : [];
-  return Response.json({ resource, authorization_servers: authorizationServers, scopes_supported: ["openid", "profile"] }, { headers: { "Cache-Control": "public, max-age=300" } });
+  return resourceMetadata(gatewayConfig());
+}
+
+export function OPTIONS() {
+  return new Response(null, { status: 204, headers: {
+    "Access-Control-Allow-Origin": "*",
+    "Access-Control-Allow-Methods": "GET, OPTIONS",
+    "Access-Control-Allow-Headers": "MCP-Protocol-Version, Content-Type",
+  } });
 }

@@ -1,3 +1,4 @@
+import { clerkInstrumentServer } from "@clerk/mcp-tools/next";
 import { Server } from "@modelcontextprotocol/sdk/server/index.js";
 import { CallToolRequestSchema, ListToolsRequestSchema, type CallToolResult, type Tool } from "@modelcontextprotocol/sdk/types.js";
 
@@ -12,6 +13,7 @@ export function gatewayProtocol(operations: GatewayOperations): Server {
     capabilities: { tools: {} },
     instructions: "Tools are prefixed by their connected server. Unavailable servers are omitted; check connection health in Kozar.",
   });
+  clerkInstrumentServer(server, { tools: false });
   server.setRequestHandler(ListToolsRequestSchema, async () => ({ tools: await operations.listTools() }));
   server.setRequestHandler(CallToolRequestSchema, (request, extra) => operations.callTool(request.params.name, request.params.arguments, extra.signal));
   return server;

@@ -15,7 +15,7 @@ const descriptions = {
   "/dashboard/library": "Browse tools from your connected servers.",
   "/dashboard/gateway": "Copy your gateway URL and configure your AI clients.",
   "/dashboard/tokens":
-    "Create and revoke tokens for clients that use bearer authentication.",
+    "Review and revoke older API keys.",
 };
 
 export const metadata = { title: "Overview · Kozar" };

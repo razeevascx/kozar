@@ -9,7 +9,7 @@ export default async function TokensPage() {
   return (
     <WorkspaceLayout
       active="/dashboard/tokens"
-      description="Issue and revoke bearer tokens for your AI clients."
+      description="Manage existing API keys. The MCP gateway requires OAuth."
     >
       <TokensPanel />
     </WorkspaceLayout>
