@@ -5,10 +5,10 @@ import { Brand } from "@/components/brand";
 import { Icon } from "@/components/ui/icon";
 import { ThemeSwitcher } from "@/components/hangry-ui/components/theme-switcher";
 
-const sections = [
+export const sections = [
   { href: "/dashboard", label: "Overview", icon: "grid" },
   { href: "/dashboard/connections", label: "Connections", icon: "server" },
-  { href: "/dashboard/library", label: "Library", icon: "grid" },
+  { href: "/dashboard/library", label: "Library", icon: "library" },
   { href: "/dashboard/gateway", label: "Gateway", icon: "link" },
   { href: "/dashboard/tokens", label: "Access tokens", icon: "key" },
 ] as const;
