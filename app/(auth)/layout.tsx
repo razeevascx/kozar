@@ -1,10 +1,11 @@
+import { LegalLinks } from "@/components/public-site";
 import { Suspense, type ReactNode } from "react";
 import { Brand } from "@/components/brand";
 import { ThemeSwitcher } from "@/components/hangry-ui/components/theme-switcher";
 
 export default function AuthLayout({ children }: { children: ReactNode }) {
   return (
-    <div className="auth-page grid-rows-[auto_1fr]">
+    <div className="auth-page grid-rows-[auto_1fr_auto]">
       <header className="flex w-full max-w-6xl items-center justify-between">
         <Brand />
         <ThemeSwitcher />
@@ -14,6 +15,7 @@ export default function AuthLayout({ children }: { children: ReactNode }) {
           {children}
         </Suspense>
       </main>
+      <LegalLinks />
     </div>
   );
 }
