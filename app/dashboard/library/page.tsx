@@ -3,11 +3,34 @@ import { Suspense } from "react";
 import { WorkspaceLayout } from "@/components/dashboard/workspace-layout";
 import { LibraryContent } from "@/components/dashboard/library-content";
 
+export const metadata = { title: "Tool Library · Kozar" };
+
 export default async function LibraryPage() {
   await auth.protect();
-  return <WorkspaceLayout active="/dashboard/library" title="Library"><main className="dashboard-main"><div className="dashboard-heading"><div><span className="eyebrow">TOOLS FROM YOUR SERVERS</span><h1>Tool library</h1><p>Browse the tools available through your Kozar gateway.</p></div></div><Suspense fallback={<LibraryLoading />}><LibraryContent /></Suspense></main></WorkspaceLayout>;
+  return (
+    <WorkspaceLayout
+      active="/dashboard/library"
+      description="Browse the tools available through your Kozar gateway."
+    >
+      <Suspense fallback={<LibraryLoading />}>
+        <LibraryContent />
+      </Suspense>
+    </WorkspaceLayout>
+  );
 }
 
 function LibraryLoading() {
-  return <div className="library-groups" aria-label="Loading tools" aria-busy="true"><section className="library-group library-skeleton"><div /><div /><div /></section></div>;
+  return (
+    <div
+      className="space-y-3 rounded-2xl border border-border bg-card p-6"
+      aria-label="Loading tools"
+      aria-busy="true"
+    >
+      <section className="space-y-3 motion-safe:animate-pulse [&>div]:h-14 [&>div]:rounded-lg [&>div]:bg-muted">
+        <div />
+        <div />
+        <div />
+      </section>
+    </div>
+  );
 }
