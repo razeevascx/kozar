@@ -4,7 +4,9 @@ export const clerkAppearance = {
   },
   elements: {
     card: "shadow-none",
-    rootBox: "w-full",
+    rootBox: "w-full min-w-0 flex justify-center",
+    cardBox: "max-w-full shadow-none! border-0!",
+    logoBox: "hidden!",
     formFieldInput: "auth-input",
     formButtonPrimary: "auth-primary-button",
   },
