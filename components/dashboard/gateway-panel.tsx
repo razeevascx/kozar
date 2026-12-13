@@ -1,6 +1,5 @@
 import { gatewayJson } from "@/lib/mcp/gateway-url";
 import { CodeBlock } from "@/components/hangry-ui/components/code-block";
-import { Toaster } from "@/components/hangry-ui/components/toast";
 
 export function GatewayPanel({ gatewayUrl }: { gatewayUrl: string }) {
   return (
@@ -21,7 +20,6 @@ export function GatewayPanel({ gatewayUrl }: { gatewayUrl: string }) {
         </p>
         <CodeBlock code={gatewayJson(gatewayUrl)} language="json" filename="mcp.json" />
       </section>
-      <Toaster />
     </div>
   );
 }

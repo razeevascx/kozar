@@ -100,15 +100,16 @@ export async function AgentCatalog() {
             </>
           }
           title={`Connect ${name}`}
-          description="Use OAuth to give this client access to your connected tools."
+          description="Choose which servers this client can access during sign-in. If no prompt appears, return to Agents to set permissions and refresh the client’s tools."
         >
           <div className="space-y-6">
-            {local && (name === "ChatGPT" || name === "Claude") && (
+            {local && (name === "ChatGPT" || name === "Claude") ? (
               <p className="text-sm text-amber-800 dark:text-amber-300">
-                {name} needs a public HTTPS endpoint. Replace localhost with your deployed Kozar URL.
+                {name} can’t reach Kozar on this computer. Open your hosted Kozar
+                dashboard over HTTPS, then return to Agents and choose {name} to
+                copy the public gateway URL.
               </p>
-            )}
-            {name === "Cursor" ? (
+            ) : name === "Cursor" ? (
               <CodeBlock language="json" filename="mcp.json" code={gatewayJson(url)} />
             ) : name === "Claude Code" ? (
               <CodeBlock language="bash" filename="Terminal" code={`claude mcp add --transport http kozar ${url}`} />

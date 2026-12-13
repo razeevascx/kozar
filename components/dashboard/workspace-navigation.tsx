@@ -1,5 +1,6 @@
 "use client";
 
+import { Suspense } from "react";
 import Link from "next/link";
 import { useSelectedLayoutSegments } from "next/navigation";
 import { Icon } from "@/components/ui/icon";
@@ -14,7 +15,19 @@ function useWorkspaceSection() {
 }
 
 export function WorkspaceNavigation() {
+  return (
+    <Suspense fallback={<NavigationLinks />}>
+      <ActiveNavigation />
+    </Suspense>
+  );
+}
+
+function ActiveNavigation() {
   const { active } = useWorkspaceSection();
+  return <NavigationLinks active={active} />;
+}
+
+function NavigationLinks({ active }: Readonly<{ active?: string }>) {
   return (
     <nav aria-label="Workspace" className="space-y-1">
       {sections.map(({ href, label, icon }) => (

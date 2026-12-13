@@ -2,15 +2,9 @@ import { auth } from "@clerk/nextjs/server";
 import { Suspense } from "react";
 import { listConnections } from "@/lib/connections/store";
 import Link from "next/link";
-import { Icon } from "@/components/ui/icon";
-import { sections } from "@/components/dashboard/sections";
-
-const descriptions = {
-  "/dashboard/apps": "Browse remote MCP servers and add an app.",
-  "/dashboard/connections": "Manage MCP servers and browse their tools.",
-  "/dashboard/agents": "Connect AI clients and review their activity.",
-  "/dashboard/gateway": "Configure AI clients and manage access tokens.",
-};
+import { ServerActions } from "@/components/dashboard/add-server";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
 
 export const metadata = { title: "Overview · Kozar" };
 
@@ -29,33 +23,6 @@ export default async function DashboardPage() {
       >
         <ServerSummary userId={userId} />
       </Suspense>
-      <div className="mt-6 grid gap-4 sm:grid-cols-2">
-        {sections.map(({ href, label, icon }) =>
-          href === "/dashboard" ? null : (
-            <Link
-              key={href}
-              href={href}
-              className="group flex items-start gap-4 rounded-2xl border border-border bg-card p-5 transition-colors hover:border-foreground/40 sm:p-7"
-            >
-              <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-muted">
-                <Icon name={icon} width={21} height={21} />
-              </span>
-              <div>
-                <h2 className="text-lg font-semibold tracking-tight">
-                  {label}
-                </h2>
-                <p className="mt-1 max-w-sm text-sm leading-6 text-muted-foreground">
-                  {descriptions[href]}
-                </p>
-              </div>
-              <Icon
-                name="arrow"
-                className="mt-1 ml-auto shrink-0 text-muted-foreground group-hover:text-foreground"
-              />
-            </Link>
-          ),
-        )}
-      </div>
     </>
   );
 }
@@ -64,23 +31,16 @@ async function ServerSummary({ userId }: { userId: string }) {
   const servers = await listConnections(userId);
   if (!servers.length)
     return (
-      <div className="flex flex-wrap items-center justify-between gap-5 rounded-2xl bg-zinc-950 p-7 text-white dark:border dark:border-border">
-        <div>
-          <h2 className="text-xl font-semibold">
-            Connect your first MCP server
-          </h2>
-          <p className="mt-1 text-sm text-zinc-400">
-            Start with a remote server URL, then authorize access to its tools.
-          </p>
-        </div>
-        <Link
-          href="/dashboard/connections"
-          className="rounded-full bg-white px-5 py-3 font-medium text-zinc-950 hover:bg-zinc-200"
-        >
-          Set up connections
-        </Link>
-      </div>
+      <Card className="space-y-4 p-6">
+        <h2 className="text-xl font-semibold">Connect your first app</h2>
+        <p className="max-w-xl text-sm leading-6 text-muted-foreground">
+          Choose an app, then link your AI assistant to use its tools.
+          You can also add a custom MCP server if you have its URL.
+        </p>
+        <ServerActions />
+      </Card>
     );
+  const pending = servers.filter((server) => server.status !== "connected");
   const connected = servers.filter((server) => server.status === "connected");
   const stats = [
     ["Saved servers", servers.length],
@@ -91,16 +51,63 @@ async function ServerSummary({ userId }: { userId: string }) {
     ],
   ];
   return (
-    <dl className="grid grid-cols-3 divide-x divide-border rounded-2xl border border-border bg-card py-6">
-      {stats.map(([label, value]) => (
-        <div
-          key={label}
-          className="flex flex-col-reverse justify-end gap-1 px-3 sm:px-8"
-        >
-          <dt className="text-xs text-muted-foreground sm:text-sm">{label}</dt>
-          <dd className="text-3xl font-semibold tabular-nums">{value}</dd>
-        </div>
-      ))}
-    </dl>
+    <div className="space-y-5">
+      <dl className="grid grid-cols-3 divide-x divide-border rounded-2xl border border-border bg-card py-6">
+        {stats.map(([label, value]) => (
+          <div
+            key={label}
+            className="flex flex-col-reverse justify-end gap-1 px-3 sm:px-8"
+          >
+            <dt className="text-xs text-muted-foreground sm:text-sm">
+              {label}
+            </dt>
+            <dd className="text-3xl font-semibold tabular-nums">{value}</dd>
+          </div>
+        ))}
+      </dl>
+      {pending.length > 0 && (
+        <Card>
+          <h2 className="p-5 text-lg font-semibold">Needs attention</h2>
+          {pending.map(({ id, name, status, authType }) => (
+            <Link
+              key={id}
+              href={`/dashboard/connections#server-${id}`}
+              className="flex flex-wrap items-center justify-between gap-2 border-t border-border p-5 text-sm hover:bg-muted"
+            >
+              <span className="font-medium wrap-anywhere">{name}</span>
+              <span>
+                {status === "authorization_required"
+                  ? authType === "oauth"
+                    ? "Authorize"
+                    : "Review credentials"
+                  : status === "error"
+                    ? "Review error"
+                    : "Test connection"}{" "}
+                →
+              </span>
+            </Link>
+          ))}
+        </Card>
+      )}
+      {connected.length > 0 && (
+        <Card className="flex flex-wrap items-center justify-between gap-4 p-5">
+          <div>
+            <h2 className="text-lg font-semibold">Use your tools</h2>
+            <p className="mt-1 text-sm text-muted-foreground">
+              Choose an agent for setup instructions or copy your gateway URL.
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <Button href="/dashboard/agents">View agents</Button>
+            <Button variant="secondary" href="/dashboard/gateway">
+              Open gateway
+            </Button>
+          </div>
+        </Card>
+      )}
+      <Button variant="secondary" href="/dashboard/connections">
+        Manage servers
+      </Button>
+    </div>
   );
 }

@@ -1,3 +1,4 @@
+import { fullAccess, parsePermissions, type TokenPermissions } from "./token-permissions";
 import type { ClerkClient } from "@clerk/backend";
 
 type Keys = ClerkClient["apiKeys"];
@@ -5,9 +6,16 @@ type Key = Awaited<ReturnType<Keys["verify"]>>;
 const scope = "kozar:mcp";
 const description = "Kozar MCP gateway access";
 
+const restrictedScope = "kozar:mcp:permissions";
+
+function permissionsFor(key: Key) {
+  if (key.scopes.includes(restrictedScope)) return parsePermissions(key.claims?.permissions);
+  return key.scopes.includes(scope) && !Object.hasOwn(key.claims ?? {}, "permissions") ? fullAccess : null;
+}
+
 function isGatewayKey(key: Key, resource: string) {
-  return key.description === description && key.subject.startsWith("user_") && key.createdBy === key.subject &&
-    key.claims?.resource === resource && key.scopes.includes(scope) &&
+  return key.subject.startsWith("user_") && managedBy(key, key.subject) &&
+    key.claims?.resource === resource && permissionsFor(key) !== null &&
     !key.revoked && !key.expired;
 }
 
@@ -19,7 +27,8 @@ export async function verifyGatewayToken(
   try {
     const key = await keys.verify(token);
     if (!isGatewayKey(key, resource)) return null;
-    return { userId: key.subject, clientId: `token:${key.id}` };
+    const permissions = permissionsFor(key);
+    return permissions && { userId: key.subject, clientId: `token:${key.id}`, permissions };
   } catch {
     return null;
   }
@@ -30,12 +39,13 @@ export async function issueGatewayToken(
   userId: string,
   name: string,
   resource: string,
+  permissions: TokenPermissions,
 ) {
   const key = await keys.create({
     name, subject: userId, createdBy: userId, description,
-    scopes: [scope], claims: { resource },
+    scopes: [restrictedScope], claims: { resource, permissions },
   });
-  if (!key.secret || key.subject !== userId || !isGatewayKey(key, resource)) {
+  if (!key.secret || !key.scopes.includes(restrictedScope) || key.subject !== userId || !isGatewayKey(key, resource)) {
     throw new Error("Failed to issue gateway token.");
   }
   return { id: key.id, token: key.secret };
@@ -58,6 +68,7 @@ export async function listGatewayTokens(keys: Pick<Keys, "list">, userId: string
         name: key.name,
         createdAt: new Date(key.createdAt).toISOString(),
         lastUsedAt: key.lastUsedAt ? new Date(key.lastUsedAt).toISOString() : null,
+        permissions: permissionsFor(key),
         usable: isGatewayKey(key, resource),
       });
     }

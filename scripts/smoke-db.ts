@@ -19,7 +19,7 @@ try {
   assert.equal((await store.listConnections(stranger)).length, 0);
   assert.equal(await store.deleteConnection(stranger, connection.id), false);
   await store.updateConnectionCredential(stranger, connection.id, { apiKey: "attacker" });
-  await store.updateConnectionHealth(stranger, connection.id, { status: "error", toolCount: 0, lastError: "attacker" });
+  assert.equal(await store.updateConnectionHealth(stranger, connection.id, { status: "error", toolCount: 0, lastError: "attacker" }), null);
   const unchanged = await store.getConnection(owner, connection.id);
   assert.equal(unchanged?.credential?.apiKey, "smoke-secret");
   assert.equal(unchanged?.status, "untested");
@@ -30,9 +30,11 @@ try {
   await store.updateConnectionHealth(owner, connection.id, {
     status: "error", toolCount: 0, lastError: "private diagnostic",
   }, "test");
-  await store.updateConnectionHealth(owner, connection.id, {
+  const lastTestedAt = await store.updateConnectionHealth(owner, connection.id, {
     status: "connected", toolCount: 3, lastError: null,
   }, "discovery");
+  assert.ok(lastTestedAt);
+  assert.equal((await store.getConnection(owner, connection.id))?.lastTestedAt, lastTestedAt);
   const logs = (await store.getConnectionLogs(owner, connection.id))?.logs;
   assert.deepEqual(logs?.map(({ event, status }) => [event, status]), [
     ["discovery", "connected"], ["test", "error"],
@@ -57,7 +59,19 @@ try {
   const oauth = await store.createConnection(owner, {
     name: "OAuth smoke test", url: "https://example.com/mcp", authType: "oauth", credential: null,
   });
-  const { completeOAuth } = await import("../lib/mcp/oauth");
+  const { clientAccess, setClientAccess, validatePermissions } = await import("../lib/auth/client-permissions");
+  const { recordAgentRequest } = await import("../lib/agents/store");
+  const clientId = randomUUID();
+  const grant = { runTools: false, servers: [connection.id] };
+  await assert.rejects(validatePermissions(stranger, grant), /available servers/);
+  await setClientAccess(owner, clientId, await validatePermissions(owner, grant));
+  await recordAgentRequest(owner, clientId, { name: "Smoke test", version: "1" });
+  assert.deepEqual(await clientAccess(owner, clientId), grant);
+  assert.equal(await clientAccess(stranger, clientId), null);
+  assert.equal(await clientAccess(owner, randomUUID()), null);
+  await setClientAccess(owner, clientId, null);
+  assert.equal(await clientAccess(owner, clientId), null);
+  const { beginOAuth, completeOAuth } = await import("../lib/mcp/oauth");
   const state = `${oauth.id}.${randomUUID()}`;
   const stateHash = createHash("sha256").update(state).digest("hex");
   await store.createOAuthState(owner, oauth.id, stateHash, new Date(Date.now() + 60_000));
@@ -68,6 +82,48 @@ try {
   const expiredHash = randomUUID();
   await store.createOAuthState(owner, oauth.id, expiredHash, new Date(Date.now() - 60_000));
   assert.equal(await store.consumeOAuthState(owner, oauth.id, expiredHash), false);
+
+  const issuer = "https://example.com";
+  await store.updateConnectionCredential(owner, oauth.id, { oauth: {
+    clientInformation: { client_id: "smoke-client", issuer },
+    discovery: {
+      authorizationServerUrl: issuer,
+      resourceMetadata: { resource: oauth.url },
+      authorizationServerMetadata: {
+        issuer, authorization_endpoint: issuer + "/authorize", token_endpoint: issuer + "/token",
+        response_types_supported: ["code"], token_endpoint_auth_methods_supported: ["none"],
+        authorization_response_iss_parameter_supported: true,
+      },
+    },
+  } });
+  async function startFlow() {
+    const saved = await store.getConnection(owner, oauth.id);
+    assert.ok(saved);
+    return new URL(await beginOAuth(saved)).searchParams;
+  }
+  const older = await startFlow();
+  const latest = await startFlow();
+  const currentState = latest.get("state")!;
+  await assert.rejects(completeOAuth(owner, older.get("state")!, "unused", issuer), /expired/);
+  await assert.rejects(completeOAuth(owner, currentState, "unused"), /required issuer/);
+  await assert.rejects(completeOAuth(owner, currentState, "unused", "https://other.example"), /didn’t match/);
+  const originalFetch = globalThis.fetch;
+  let exchanged = 0;
+  try {
+    globalThis.fetch = Object.assign(async (input: RequestInfo | URL, init?: RequestInit) => {
+      if (!(input instanceof Request) || input.url !== issuer + "/token") return originalFetch(input, init);
+      const form = new URLSearchParams(await input.text());
+      const challenge = createHash("sha256").update(form.get("code_verifier")!).digest("base64url");
+      assert.equal(challenge, latest.get("code_challenge"));
+      exchanged++;
+      return Response.json({ token_type: "Bearer", access_token: "fixture-only" });
+    }, originalFetch);
+    assert.equal(await completeOAuth(owner, currentState, "mock-code", issuer), oauth.id);
+    await assert.rejects(completeOAuth(owner, currentState, "mock-code", issuer), /expired/);
+    assert.equal(exchanged, 1);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
 
   await sql`UPDATE connections SET credential = ${stored.credential} WHERE id = ${oauth.id} AND user_id = ${owner}`;
   const connections = await store.listConnections(owner);
@@ -80,5 +136,6 @@ try {
   assert.equal(await store.getConnection(owner, connection.id), null);
   console.log("Database smoke checks passed: ownership, encryption, CRUD, OAuth expiry and replay protection.");
 } finally {
+  await sql`DELETE FROM gateway_agents WHERE user_id = ${owner}`;
   await sql`DELETE FROM connections WHERE user_id = ${owner}`;
 }

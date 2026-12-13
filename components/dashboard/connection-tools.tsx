@@ -6,12 +6,14 @@ import { apiRequest } from "./api";
 
 type Tool = { name: string; gatewayName: string; description?: string };
 
-export function ConnectionTools({ id }: { id: string }) {
+export function ConnectionTools({ id, count }: { id: string; count: number }) {
+  const [opened, setOpened] = useState(false);
   const [tools, setTools] = useState<Tool[] | null>(null);
   const [failed, setFailed] = useState(false);
   const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
+    if (!opened) return;
     const controller = new AbortController();
     const { signal } = controller;
     void apiRequest<{ tools: Tool[] }>(`/mcp/connections/${id}/tools`, {
@@ -25,25 +27,34 @@ export function ConnectionTools({ id }: { id: string }) {
         if (!signal.aborted) setFailed(true);
       });
     return () => controller.abort();
-  }, [id, attempt]);
+  }, [id, attempt, opened]);
 
   return (
-    <details open className="border-t border-border text-sm">
+    <details
+      onToggle={(event) => {
+        if (event.currentTarget.open) setOpened(true);
+      }}
+      className="border-t border-border text-sm"
+    >
       <summary className="cursor-pointer px-5 py-3 font-medium">
         Tools
-        {tools && (
-          <span className="ml-2 rounded-md bg-muted px-2 py-0.5 text-xs tabular-nums">
-            {tools.length}
-          </span>
-        )}
+        <span className="ml-2 rounded-md bg-muted px-2 py-0.5 text-xs tabular-nums">
+          {tools?.length ?? count}
+        </span>
       </summary>
       {failed ? (
-        <div role="status" className="flex flex-wrap items-center justify-between px-5 pb-3">
+        <div
+          role="status"
+          className="flex flex-wrap items-center justify-between px-5 pb-3"
+        >
           Couldn’t load tools.
-          <Button variant="ghost" onClick={() => {
-            setFailed(false);
-            setAttempt((value) => value + 1);
-          }}>
+          <Button
+            variant="ghost"
+            onClick={() => {
+              setFailed(false);
+              setAttempt((value) => value + 1);
+            }}
+          >
             Retry
           </Button>
         </div>
@@ -52,7 +63,11 @@ export function ConnectionTools({ id }: { id: string }) {
           {tools ? "This server has no tools." : "Loading tools…"}
         </p>
       ) : (
-        <ul className="max-h-64 divide-y divide-border overflow-y-auto px-5" tabIndex={0} aria-label="Server tools">
+        <ul
+          className="max-h-64 divide-y divide-border overflow-y-auto px-5"
+          tabIndex={0}
+          aria-label="Server tools"
+        >
           {tools.map((tool) => (
             <li key={tool.name} className="space-y-1 pb-3 pt-3 first:pt-0">
               <h4 className="font-medium">{tool.name}</h4>

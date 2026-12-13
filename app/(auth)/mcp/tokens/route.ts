@@ -1,3 +1,4 @@
+import { serverChoices, validatePermissions } from "@/lib/auth/client-permissions";
 import { clerkClient } from "@clerk/nextjs/server";
 import { gatewayConfig } from "@/lib/auth/gateway";
 import { issueGatewayToken, listGatewayTokens } from "@/lib/auth/gateway-tokens";
@@ -8,7 +9,8 @@ export async function GET(request: Request) {
     const userId = await sessionUser(request);
     const { apiKeys } = await clerkClient();
     const tokens = await listGatewayTokens(apiKeys, userId, gatewayConfig().resource);
-    return Response.json({ tokens }, { headers: privateHeaders });
+    const servers = await serverChoices(userId);
+    return Response.json({ tokens, servers }, { headers: privateHeaders });
   } catch (error) {
     return apiError(error);
   }
@@ -23,7 +25,8 @@ export async function POST(request: Request) {
       throw new ApiError("Token name must be between 1 and 80 characters.", 400);
     }
     const { apiKeys } = await clerkClient();
-    const token = await issueGatewayToken(apiKeys, userId, name, gatewayConfig().resource);
+    const permissions = await validatePermissions(userId, body.permissions);
+    const token = await issueGatewayToken(apiKeys, userId, name, gatewayConfig().resource, permissions);
     return Response.json(token, { status: 201, headers: privateHeaders });
   } catch (error) {
     return apiError(error);

@@ -1,3 +1,4 @@
+import { parsePermissions } from "../auth/token-permissions";
 import "server-only";
 import { database } from "@/lib/db/client";
 
@@ -24,12 +25,13 @@ export async function recordAgentRequest(
 export async function listAgents(userId: string) {
   const sql = database();
   const rows = await sql`
-    SELECT client_id, name, version, first_seen, last_seen, requests
+    SELECT client_id, permissions, name, version, first_seen, last_seen, requests
     FROM gateway_agents WHERE user_id = ${userId}
     ORDER BY last_seen DESC
   `;
   return rows.map((row) => ({
     clientId: String(row.client_id),
+    permissions: parsePermissions(row.permissions),
     token: String(row.client_id).startsWith("token:"),
     name: row.name ? String(row.name) : "MCP client",
     version: row.version ? String(row.version) : null,

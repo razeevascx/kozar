@@ -35,3 +35,4 @@ CREATE TABLE IF NOT EXISTS gateway_agents (
 
 ALTER TABLE connections ADD COLUMN IF NOT EXISTS health_log jsonb NOT NULL DEFAULT '[]'::jsonb;
 ALTER TABLE connections ADD COLUMN IF NOT EXISTS tool_log jsonb NOT NULL DEFAULT '[]'::jsonb;
+ALTER TABLE gateway_agents ADD COLUMN IF NOT EXISTS permissions jsonb;

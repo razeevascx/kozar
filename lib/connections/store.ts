@@ -79,14 +79,15 @@ export async function updateConnectionHealth(
   id: string,
   health: ConnectionHealth,
   event: HealthEvent = "status",
-): Promise<void> {
-  await database()`UPDATE connections SET status = ${health.status}, tool_count = ${health.toolCount},
+): Promise<string | null> {
+  const [row] = await database()`UPDATE connections SET status = ${health.status}, tool_count = ${health.toolCount},
     last_error = ${health.lastError}, last_tested_at = now(),
     health_log = (jsonb_build_array(jsonb_build_object(
       'event', ${event}::text, 'status', ${health.status}::text,
       'toolCount', ${health.toolCount}::integer, 'at', now()
     )) || health_log) - 50
-    WHERE user_id = ${userId} AND id = ${id}`;
+    WHERE user_id = ${userId} AND id = ${id} RETURNING last_tested_at`;
+  return dateString(row?.last_tested_at);
 }
 
 export async function recordToolCall(userId: string, id: string, entry: ToolCallLog) {

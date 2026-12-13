@@ -14,7 +14,8 @@ export function ConsentRedirect() {
     if (consent.origin !== "https://immense-boar-7022.accounts.dev" ||
         consent.pathname !== "/oauth-consent" || consent.username || consent.password) return;
     if (isSignedIn) {
-      window.location.replace(consent.href);
+      window.location.replace(consent.searchParams.has("client_id") && consent.searchParams.has("redirect_uri")
+        ? `/oauth-consent${consent.search}` : consent.href);
     } else {
       const login = new URL("/sign-in", window.location.origin);
       login.searchParams.set("redirect_url", window.location.href);

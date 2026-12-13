@@ -5,7 +5,7 @@ import { ThemeSwitcher } from "@/components/hangry-ui/components/theme-switcher"
 
 export default function AuthLayout({ children }: { children: ReactNode }) {
   return (
-    <div className="auth-page grid-rows-[auto_1fr_auto]">
+    <div className="grid min-h-dvh grid-rows-[auto_1fr_auto] place-items-center bg-background px-5 py-8 text-foreground dark:scheme-dark">
       <header className="flex w-full max-w-6xl items-center justify-between">
         <Brand />
         <ThemeSwitcher />

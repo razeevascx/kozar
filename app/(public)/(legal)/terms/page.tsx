@@ -9,7 +9,7 @@ export default function TermsPage() {
       <h2>Using Kozar</h2>
       <p>Kozar connects AI clients to remote MCP servers through a personal gateway. By using Kozar, you agree to these terms. Only connect accounts and servers you have permission to use.</p>
       <h2>Account access</h2>
-      <p>Keep your login and gateway tokens private. Each authorized client can use every tool exposed by your connected servers. Review the permissions you grant, especially for tools that can change or delete data.</p>
+      <p>Keep your login and gateway tokens private. Clients with permission to run tools can use every tool on the servers you allow. Review the permissions you grant, especially for tools that can change or delete data.</p>
       <h2>Acceptable use</h2>
       <p>Do not use Kozar to access someone else’s data without permission, bypass service limits, disrupt other users or violate applicable law.</p>
       <h2>Connected services</h2>

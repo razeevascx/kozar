@@ -1,26 +1,28 @@
+import { allowedGatewayOrigin } from "../security/origins";
+import type { TokenPermissions } from "../auth/token-permissions";
 import { WebStandardStreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/webStandardStreamableHttp.js";
 import type { ClerkClient } from "@clerk/backend";
 import type { Server } from "@modelcontextprotocol/sdk/server/index.js";
 import { clerkInstrumentHandler } from "@clerk/mcp-tools/next";
 import type { AuthInfo } from "@modelcontextprotocol/sdk/server/auth/types.js";
 import { after } from "next/server";
-import { recordAgentRequest } from "../agents/store";
 import { verifyGatewayToken } from "../auth/gateway-tokens";
 import { gatewayUser, type GatewayConfig } from "../auth/gateway";
 
-function corsHeaders(): Headers {
+function corsHeaders(origin: string | null): Headers {
   const headers = new Headers({
-    "Access-Control-Allow-Origin": "*",
+    Vary: "Origin",
     "Access-Control-Allow-Methods": "POST, GET, DELETE, OPTIONS",
     "Access-Control-Allow-Headers": "Authorization, Content-Type, Accept, MCP-Protocol-Version, MCP-Session-Id, Last-Event-ID",
     "Access-Control-Expose-Headers": "WWW-Authenticate, MCP-Session-Id, MCP-Protocol-Version",
     "Cache-Control": "no-store",
   });
+  if (origin) headers.set("Access-Control-Allow-Origin", origin);
   return headers;
 }
 
-type ServerFactory = (userId: string) => Server;
-type Caller = { userId: string; clientId?: string; authInfo?: AuthInfo };
+type ServerFactory = (userId: string, permissions: TokenPermissions | null) => Server;
+type Caller = { permissions: TokenPermissions | null; userId: string; clientId?: string; authInfo?: AuthInfo };
 
 function unauthorized(config: GatewayConfig) {
   return Response.json({ error: "Invalid gateway credentials." }, {
@@ -33,7 +35,11 @@ export async function handleRequest(
   request: Request, config: GatewayConfig, clerk: ClerkClient,
   createGatewayServer: ServerFactory, reporting = true,
 ): Promise<Response> {
-  const headers = corsHeaders();
+  const origin = request.headers.get("origin");
+  if (origin !== null && !allowedGatewayOrigin(origin, config.resource)) {
+    return new Response(null, { status: 403, headers: { Vary: "Origin", "Cache-Control": "no-store" } });
+  }
+  const headers = corsHeaders(origin);
   if (request.method === "OPTIONS") return new Response(null, { status: 204, headers });
 
   let response: Response;
@@ -48,21 +54,24 @@ export async function handleRequest(
   } else {
     const route = clerkInstrumentHandler(async (req, { authInfo }) => {
       const userId = gatewayUser(authInfo, config);
-      if (!userId) return unauthorized(config);
-      return serve(req, createGatewayServer, { userId, clientId: authInfo?.clientId, authInfo }, reporting);
+      if (!userId || !authInfo?.clientId || authInfo.clientId.startsWith("token:")) return unauthorized(config);
+      const { clientAccess } = await import("../auth/client-permissions");
+      const permissions = await clientAccess(userId, authInfo.clientId);
+      return serve(req, createGatewayServer, { permissions, userId, clientId: authInfo?.clientId, authInfo }, reporting);
     }, { resourceUrl: config.resource, clerkClient: clerk, reporting, discoverable: false });
     response = await route(request);
   }
+  response.headers.delete("Access-Control-Allow-Origin");
   for (const [key, value] of headers) response.headers.set(key, value);
   return response;
 }
 
 async function serve(
   request: Request, createGatewayServer: ServerFactory,
-  { userId, clientId, authInfo }: Caller, reporting: boolean,
+  { userId, clientId, authInfo, permissions }: Caller, reporting: boolean,
 ) {
   if (request.method !== "POST") return Response.json({ error: "This stateless gateway accepts MCP requests using POST." }, { status: 405, headers: { Allow: "POST, OPTIONS" } });
-  const server = createGatewayServer(userId);
+  const server = createGatewayServer(userId, permissions);
   const transport = new WebStandardStreamableHTTPServerTransport({ enableJsonResponse: true, maxRequestBodySize: 1024 * 1024 });
   try {
     await server.connect(transport);
@@ -71,6 +80,7 @@ async function serve(
       const client = server.getClientVersion();
       after(async () => {
         try {
+          const { recordAgentRequest } = await import("../agents/store");
           await recordAgentRequest(userId, clientId, client);
         } catch {
           console.warn("Could not record gateway client activity.");

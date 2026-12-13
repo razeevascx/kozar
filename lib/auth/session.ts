@@ -1,15 +1,14 @@
 import "server-only";
 import { auth } from "@clerk/nextjs/server";
 
-export class ApiError extends Error {
-  constructor(message: string, readonly status: number) { super(message); }
-}
+import { ApiError } from "./api-error";
+export { ApiError };
 
 export async function sessionUser(request: Request): Promise<string> {
   if (request.method !== "GET") {
     const origin = request.headers.get("origin");
     const expectedOrigin = new URL(process.env.APP_URL || request.url).origin;
-    if (origin && origin !== expectedOrigin) throw new ApiError("Request origin is not allowed.", 403);
+    if (origin !== expectedOrigin) throw new ApiError("Request origin is not allowed.", 403);
     if (request.headers.get("sec-fetch-site") === "cross-site") throw new ApiError("Request origin is not allowed.", 403);
   }
   const { userId } = await auth({ acceptsToken: "session_token" });

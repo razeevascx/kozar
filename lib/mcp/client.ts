@@ -63,14 +63,14 @@ export function connectionFailure(error: unknown): ConnectionHealth {
   };
 }
 
-export async function testConnection(userId: string, connectionId: string): Promise<ConnectionHealth> {
+export async function testConnection(userId: string, connectionId: string): Promise<Connection | null> {
   const connection = await getConnection(userId, connectionId);
-  if (!connection) throw new Error("Connection not found.");
+  if (!connection) return null;
   let health: ConnectionHealth;
   try {
     const tools = await withUpstreamClient(connection, listUpstreamTools);
     health = { status: "connected", toolCount: tools.length, lastError: null };
   } catch (error) { health = connectionFailure(error); }
-  await updateConnectionHealth(userId, connectionId, health, "test");
-  return health;
+  const lastTestedAt = await updateConnectionHealth(userId, connectionId, health, "test");
+  return lastTestedAt ? { ...connection, ...health, lastTestedAt } : null;
 }

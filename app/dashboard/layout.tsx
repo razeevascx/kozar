@@ -1,6 +1,7 @@
+import { Toaster } from "@/components/hangry-ui/components/toast";
 import { UserButton } from "@clerk/nextjs";
 import { Menu } from "lucide-react";
-import type { ReactNode } from "react";
+import { Suspense, type ReactNode } from "react";
 import { MobileSidebar, Sidebar } from "@/components/dashboard/sidebar";
 import { WorkspaceTitle, WorkspaceHeading } from "@/components/dashboard/workspace-navigation";
 import { SetupState } from "@/components/dashboard/setup-state";
@@ -15,6 +16,7 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
 
   return (
     <div className="min-h-dvh bg-muted/40 text-foreground md:grid md:grid-cols-[224px_minmax(0,1fr)] lg:grid-cols-[256px_minmax(0,1fr)]">
+      <Toaster />
       <Sidebar />
       <div className="min-w-0">
         <header className="flex min-h-18 items-center gap-4 border-b border-border bg-background px-4 sm:px-8">
@@ -27,14 +29,18 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
             <Menu size={20} />
           </button>
           <MobileSidebar />
-          <WorkspaceTitle />
+          <Suspense fallback={<span className="text-sm text-muted-foreground">Workspace</span>}>
+            <WorkspaceTitle />
+          </Suspense>
           <div className="ml-auto flex items-center gap-4">
             <ThemeSwitcher />
             <UserButton />
           </div>
         </header>
         <main className="mx-auto max-w-6xl px-4 py-9 sm:px-8 lg:p-12">
-          <WorkspaceHeading />
+          <Suspense fallback={<div className="mb-8 h-18 rounded-lg bg-muted" aria-label="Loading page heading" role="status" />}>
+            <WorkspaceHeading />
+          </Suspense>
           <OAuthCallback value={oauthCallbackUrl()}>{children}</OAuthCallback>
         </main>
       </div>

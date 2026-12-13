@@ -1,3 +1,5 @@
+import { ClientAccess } from "@/components/dashboard/client-access";
+import { serverChoices } from "@/lib/auth/client-permissions";
 import { Suspense } from "react";
 import { auth } from "@clerk/nextjs/server";
 import { AgentCatalog } from "./agent-catalog";
@@ -29,7 +31,7 @@ export default async function AgentsPage() {
 function AgentHeader({ count }: { count?: number }) {
   return (
     <h2 className="mt-10 mb-5 text-lg font-semibold">
-      Recent activity
+      Client access and activity
       {count !== undefined && (
         <span className="ml-2 rounded-md bg-muted px-2 py-1 text-xs tabular-nums">{count}</span>
       )}
@@ -50,7 +52,7 @@ function AgentListSkeleton() {
 }
 
 async function AgentList({ userId }: { userId: string }) {
-  const agents = await listAgents(userId);
+  const [agents, servers] = await Promise.all([listAgents(userId), serverChoices(userId)]);
 
   return (
     <>
@@ -80,11 +82,12 @@ async function AgentList({ userId }: { userId: string }) {
                     </p>
                   </div>
                 </header>
+                {!agent.token && <ClientAccess clientId={agent.clientId} initial={agent.permissions} servers={servers} />}
                 <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-3 border-t border-border p-5 text-sm tabular-nums [&_dt]:text-muted-foreground [&_dd]:text-right [&_dd]:wrap-anywhere">
                   <dt>Last seen</dt>
-                  <dd>{timestamp.format(agent.lastSeen)} UTC</dd>
+                  <dd>{agent.requests ? timestamp.format(agent.lastSeen) + " UTC" : "Awaiting connection"}</dd>
                   <dt>First seen</dt>
-                  <dd>{timestamp.format(agent.firstSeen)} UTC</dd>
+                  <dd>{agent.requests ? timestamp.format(agent.firstSeen) + " UTC" : "—"}</dd>
                   <dt>Requests</dt>
                   <dd>{agent.requests.toLocaleString("en-GB")}</dd>
                   <dt>{agent.token ? "Token ID" : "Client ID"}</dt>

@@ -1,10 +1,11 @@
 import "server-only";
+import type { TokenPermissions } from "../auth/token-permissions";
 import type { Server } from "@modelcontextprotocol/sdk/server/index.js";
 import { CallToolResultSchema, type CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import { listConnections, recordToolCall, updateConnectionHealth } from "@/lib/connections/store";
 import type { Connection, ConnectionHealth } from "@/lib/connections/types";
 import { connectionFailure, listUpstreamTools, withUpstreamClient } from "./client";
-import { collectGatewayTools, gatewayProtocol } from "./protocol";
+import { scopedGateway, unavailable } from "./scoped-gateway";
 import { trackToolCall } from "./tool-activity";
 import { gatewayToolName } from "./tool-names";
 
@@ -32,10 +33,6 @@ async function discover(connection: Connection) {
     await reportHealth(connection, connectionFailure(error), "discovery");
     throw error;
   }
-}
-
-function unavailable(message: string): CallToolResult {
-  return { isError: true, content: [{ type: "text", text: message }] };
 }
 
 async function forwardTool(
@@ -70,14 +67,6 @@ async function forwardTool(
 }
 
 /** A new server per HTTP request prevents protocol state leaking between users. */
-export function createGatewayServer(userId: string): Server {
-  return gatewayProtocol({
-    listTools: async () => collectGatewayTools(await listConnections(userId), discover),
-    callTool: async (name, args, signal) => {
-      const connections = await listConnections(userId);
-      const matches = connections.filter(({ slug }) => name.startsWith(`${slug}_`));
-      if (matches.length !== 1) return unavailable("Tool unavailable. Refresh your tool list in Kozar.");
-      return forwardTool(matches[0], name, args, signal);
-    },
-  });
+export function createGatewayServer(userId: string, permissions: TokenPermissions | null): Server {
+  return scopedGateway(permissions, () => listConnections(userId), discover, forwardTool);
 }

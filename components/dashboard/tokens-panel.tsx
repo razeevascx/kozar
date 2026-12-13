@@ -1,4 +1,6 @@
 "use client";
+import type { TokenPermissions } from "@/lib/auth/token-permissions";
+import { PermissionFields, permissionSummary, readPermissions, type ServerChoice } from "./permission-fields";
 import { formStyle, endpointStyle, errorStyle } from "./styles";
 import { useEffect, useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
@@ -12,9 +14,11 @@ type GatewayToken = {
   name: string;
   createdAt: string;
   usable: boolean;
+  permissions: TokenPermissions | null;
   lastUsedAt?: string | null;
 };
 export function TokensPanel() {
+  const [servers, setServers] = useState<ServerChoice[]>([]);
   const [tokens, setTokens] = useState<GatewayToken[]>([]);
   const [loading, setLoading] = useState(true);
   const [creating, setCreating] = useState(false);
@@ -33,10 +37,11 @@ export function TokensPanel() {
   }
   useEffect(() => {
     let active = true;
-    void apiRequest<{ tokens: GatewayToken[] }>("/mcp/tokens")
+    void apiRequest<{ tokens: GatewayToken[]; servers: ServerChoice[] }>("/mcp/tokens")
       .then((data) => {
         if (!active) return;
         setTokens(data.tokens);
+        setServers(data.servers);
         setLoading(false);
       })
       .catch((error) => {
@@ -52,11 +57,13 @@ export function TokensPanel() {
     event.preventDefault();
     setBusy(true);
     setError("");
-    const name = new FormData(event.currentTarget).get("name");
+    const form = new FormData(event.currentTarget);
+    const name = form.get("name");
+    const permissions = readPermissions(form);
     try {
       const data = await apiRequest<{ id: string; token: string }>(
         "/mcp/tokens",
-        { method: "POST", body: JSON.stringify({ name }) },
+        { method: "POST", body: JSON.stringify({ name, permissions }) },
       );
       setSecret(data);
       setCreating(false);
@@ -87,7 +94,7 @@ export function TokensPanel() {
         <div>
           <h2>Access tokens</h2>
           <p>
-            For clients that support bearer tokens, send a token as Authorization: Bearer &lt;token&gt;. Each token grants access to all your connected tools.
+            For clients that support bearer tokens, send a token as Authorization: Bearer &lt;token&gt;. Choose which servers and actions each token allows.
           </p>
         </div>
         <Button
@@ -97,7 +104,7 @@ export function TokensPanel() {
             setRevokeId(null);
             setCreating(true);
           }}
-          disabled={creating || busy || loading || !!secret}
+          disabled={creating || busy || loading || !!secret || !!listError}
         >
           <Icon name="plus" />
           Generate token
@@ -126,6 +133,7 @@ export function TokensPanel() {
               placeholder="e.g. My desktop client"
             />
           </label>
+          <PermissionFields servers={servers} />
           <div className="flex justify-end gap-2">
             <Button
               variant="ghost"
@@ -203,6 +211,7 @@ export function TokensPanel() {
               </span>
               <div className="min-w-32 flex-1 wrap-anywhere [&_span]:mt-1 [&_span]:block [&_span]:text-xs [&_span]:text-muted-foreground">
                 <strong>{token.name}</strong>
+                {token.usable && token.permissions && <span>{permissionSummary(token.permissions, servers)}</span>}
                 {!token.usable && <span>Inactive for this gateway. Generate a new token to connect.</span>}
                 <span>
                   Created {new Date(token.createdAt).toLocaleDateString()}

@@ -15,7 +15,7 @@ const questions = [
   ["Which AI clients can I use?", "Use an MCP client that supports remote Streamable HTTP connections with OAuth or a bearer token. Copy the endpoint from your Gateway page into its MCP settings."],
   ["Can I connect a server running on my laptop?", "Kozar accepts public HTTPS endpoints. Localhost addresses, private networks and local stdio commands aren’t supported."],
   ["Do I need to sign in to each server?", "Yes, if the server requires it. Authorize each server in Connections once, then sign in to Kozar from your AI clients. You may need to reconnect if a provider revokes access."],
-  ["Can I choose which tools a client sees?", "Every authorized client can use all the tools exposed by your connected servers. Review the tools in Connections before granting a new client access."],
+  ["Can I choose which tools a client sees?", "Choose which servers each client can access and whether it can list or run tools. Review the tools in Connections before granting a new client access."],
   ["Where are my API keys stored?", "Kozar encrypts upstream API keys and OAuth credentials before saving them in the database. Your AI clients authenticate with Kozar and never need those server keys."],
   ["How do I disconnect a client?", "Withdraw its OAuth authorization in Clerk or revoke its token on the Gateway page. To stop sharing a server with every client, remove it from Connections."],
 ];
@@ -55,7 +55,7 @@ export default function Home() {
       <section id="how-it-works" className={sectionLayout}>
         <div>
           <h2>Switch clients without repeating setup.</h2>
-          <p>Kozar keeps your server connections in a personal workspace. Each connected AI client can use every tool from those servers.</p>
+          <p>Kozar keeps your server connections in a personal workspace. You control which servers each client can access.</p>
           <Link className="inline-block font-medium underline underline-offset-4" href="/dashboard/connections">Browse your connected tools</Link>
         </div>
         <div role="img" aria-label="AI clients connect to Kozar, which connects to your MCP servers" className="rounded-2xl border border-border bg-muted/50 px-3 py-5 shadow-sm sm:p-6">

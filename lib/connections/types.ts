@@ -33,10 +33,16 @@ export interface ConnectionHealth {
   lastError: string | null;
 }
 
+function publicServerUrl(value: string): string {
+  const url = URL.parse(value);
+  if (!url || url.protocol !== "https:") return "Invalid server URL";
+  return url.origin + url.pathname;
+}
+
 export function publicConnection(connection: Connection): PublicConnection {
   return {
     id: connection.id, name: connection.name, slug: connection.slug,
-    url: connection.url, authType: connection.authType, status: connection.status,
+    url: publicServerUrl(connection.url), authType: connection.authType, status: connection.status,
     toolCount: connection.toolCount, lastTestedAt: connection.lastTestedAt,
     lastError: connection.lastError, createdAt: connection.createdAt,
   };
