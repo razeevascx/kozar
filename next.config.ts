@@ -7,7 +7,7 @@ const nextConfig: NextConfig = {
   experimental: {
     requestInsights: true,
   },
-  async headers() {
+  headers() {
     return [
       {
         source: "/:path*",

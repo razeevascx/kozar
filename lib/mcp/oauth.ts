@@ -94,8 +94,7 @@ export async function completeOAuth(
   const connectionId = state.split(".")[0];
   const connection = await getConnection(userId, connectionId);
   if (
-    !connection ||
-    connection.authType !== "oauth" ||
+    connection?.authType !== "oauth" ||
     connection.credentialUnavailable
   )
     throw new CallbackError("connection");
