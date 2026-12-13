@@ -28,6 +28,34 @@ function authDescription(authType: string) {
   return "Kozar will use your key to check the connection and load the available tools.";
 }
 
+async function createConnection(form: FormData, authType: string) {
+  const { connection } = await apiRequest<{ connection: PublicConnection }>(
+    "/mcp/connections",
+    {
+      method: "POST",
+      body: JSON.stringify({
+        name: form.get("name"),
+        url: form.get("url"),
+        authType,
+        ...(authType === "api_key"
+          ? {
+              apiKey: form.get("apiKey"),
+              headerName: form.get("headerName"),
+              headerPrefix: form.get("headerPrefix"),
+            }
+          : {}),
+        ...(authType === "oauth"
+          ? {
+              oauthClientId: form.get("oauthClientId") || undefined,
+              oauthClientSecret: form.get("oauthClientSecret") || undefined,
+            }
+          : {}),
+      }),
+    },
+  );
+  return connection;
+}
+
 export function ConnectionDialog({
   preset,
   onCreated,
@@ -58,30 +86,7 @@ export function ConnectionDialog({
     setError("");
     const form = new FormData(event.currentTarget);
     try {
-      const { connection } = await apiRequest<{ connection: PublicConnection }>(
-        "/mcp/connections",
-        {
-          method: "POST",
-          body: JSON.stringify({
-            name: form.get("name"),
-            url: form.get("url"),
-            authType,
-            ...(authType === "api_key"
-              ? {
-                  apiKey: form.get("apiKey"),
-                  headerName: form.get("headerName"),
-                  headerPrefix: form.get("headerPrefix"),
-                }
-              : {}),
-            ...(authType === "oauth"
-              ? {
-                  oauthClientId: form.get("oauthClientId") || undefined,
-                  oauthClientSecret: form.get("oauthClientSecret") || undefined,
-                }
-              : {}),
-          }),
-        },
-      );
+      const connection = await createConnection(form, authType);
       await onCreated(connection);
       dialog.current?.close();
     } catch (error) {
@@ -186,13 +191,13 @@ function ConnectionDialogFooter({
   busy,
 }: Readonly<{ authType: string; busy: boolean }>) {
   let submitLabel =
-    authType === "oauth" ? "Save and review access" : "Save and test";
+    authType === "oauth" ? "Save and authorize" : "Save and test";
   if (busy) submitLabel = "Connecting…";
   return (
     <div className="flex flex-wrap items-center justify-between gap-3">
       <span className="text-sm leading-6 text-muted-foreground">
         {authType === "oauth"
-          ? "Review permissions before sign-in."
+          ? "Continue to the provider to authorize access."
           : "Remote HTTPS servers only."}
       </span>
       <Button type="submit" disabled={busy}>

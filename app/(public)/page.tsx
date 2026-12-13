@@ -85,6 +85,74 @@ function FAQ() {
   );
 }
 
+function HowItWorks() {
+  return (
+    <section id="how-it-works" className={sectionLayout}>
+      <div>
+        <h2>One endpoint for every AI client.</h2>
+        <p>
+          Stop copying API keys and server URLs into every new tool. Kozar
+          routes requests from your clients to your authorized servers with
+          isolated health checks.
+        </p>
+        <Link
+          className="inline-block font-medium underline underline-offset-4"
+          href="/dashboard/connections"
+        >
+          Open Connections
+        </Link>
+      </div>
+      <figure
+        aria-label="AI clients connect to Kozar, which connects to your MCP servers"
+        className="rounded-2xl border border-border bg-muted/40 p-5 sm:p-7"
+      >
+        <div className="grid grid-cols-2 gap-3">
+          {["Cursor", "Claude"].map((client) => (
+            <div
+              key={client}
+              className="flex items-center gap-2.5 rounded-xl border border-border bg-card px-3.5 py-2.5 text-xs font-medium"
+            >
+              <span className="grid size-6 shrink-0 place-items-center rounded-md bg-muted text-[10px] font-semibold">
+                AI
+              </span>
+              {client}
+            </div>
+          ))}
+        </div>
+        <div className="mx-auto h-7 w-px bg-border" />
+        <div className="mx-auto flex max-w-xs items-center gap-3 rounded-xl border border-border bg-card p-4 shadow-sm">
+          <Logo alt="" />
+          <div>
+            <strong className="block text-lg leading-tight tracking-tight">
+              kozar.
+            </strong>
+            <span className="text-xs text-muted-foreground">
+              Your MCP gateway
+            </span>
+          </div>
+          <span
+            className="ml-auto size-2 rounded-full bg-emerald-500"
+            aria-hidden="true"
+          />
+        </div>
+        <div className="mx-auto h-7 w-px bg-border" />
+        <div className="grid grid-cols-3 gap-2.5">
+          {["Code & projects", "Knowledge", "Your tools"].map((name) => (
+            <div
+              key={name}
+              className="flex flex-col items-center rounded-xl border border-border bg-card px-2 py-4 text-center text-[11px] sm:text-xs"
+            >
+              <Icon name="server" />
+              <span className="mt-2 font-medium">{name}</span>
+              <small className="text-muted-foreground">MCP server</small>
+            </div>
+          ))}
+        </div>
+      </figure>
+    </section>
+  );
+}
+
 export default function Home() {
   return (
     <>
@@ -156,69 +224,7 @@ export default function Home() {
         </div>
       </section>
 
-      <section id="how-it-works" className={sectionLayout}>
-        <div>
-          <h2>One endpoint for every AI client.</h2>
-          <p>
-            Stop copying API keys and server URLs into every new tool. Kozar
-            routes requests from your clients to your authorized servers with
-            isolated health checks.
-          </p>
-          <Link
-            className="inline-block font-medium underline underline-offset-4"
-            href="/dashboard/connections"
-          >
-            Open Connections
-          </Link>
-        </div>
-        <figure
-          aria-label="AI clients connect to Kozar, which connects to your MCP servers"
-          className="rounded-2xl border border-border bg-muted/40 p-5 sm:p-7"
-        >
-          <div className="grid grid-cols-2 gap-3">
-            {["Cursor", "Claude"].map((client) => (
-              <div
-                key={client}
-                className="flex items-center gap-2.5 rounded-xl border border-border bg-card px-3.5 py-2.5 text-xs font-medium"
-              >
-                <span className="grid size-6 shrink-0 place-items-center rounded-md bg-muted text-[10px] font-semibold">
-                  AI
-                </span>
-                {client}
-              </div>
-            ))}
-          </div>
-          <div className="mx-auto h-7 w-px bg-border" />
-          <div className="mx-auto flex max-w-xs items-center gap-3 rounded-xl border border-border bg-card p-4 shadow-sm">
-            <Logo alt="" />
-            <div>
-              <strong className="block text-lg leading-tight tracking-tight">
-                kozar.
-              </strong>
-              <span className="text-xs text-muted-foreground">
-                Your MCP gateway
-              </span>
-            </div>
-            <span
-              className="ml-auto size-2 rounded-full bg-emerald-500"
-              aria-hidden="true"
-            />
-          </div>
-          <div className="mx-auto h-7 w-px bg-border" />
-          <div className="grid grid-cols-3 gap-2.5">
-            {["Code & projects", "Knowledge", "Your tools"].map((name) => (
-              <div
-                key={name}
-                className="flex flex-col items-center rounded-xl border border-border bg-card px-2 py-4 text-center text-[11px] sm:text-xs"
-              >
-                <Icon name="server" />
-                <span className="mt-2 font-medium">{name}</span>
-                <small className="text-muted-foreground">MCP server</small>
-              </div>
-            ))}
-          </div>
-        </figure>
-      </section>
+      <HowItWorks />
 
       <section id="setup" className="border-t border-border py-16 lg:py-24">
         <h2 className="text-4xl font-semibold tracking-tight text-balance lg:text-5xl">

@@ -1,7 +1,7 @@
 "use client";
 import { callbackErrors } from "@/lib/mcp/oauth-result";
 import { errorStyle } from "./styles";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { PublicConnection } from "@/lib/connections/types";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -10,9 +10,9 @@ import { ScrollText } from "lucide-react";
 import { ConnectionTools } from "./connection-tools";
 import { ServerActions } from "./add-server";
 import { toast } from "@/components/hangry-ui/components/toast-store";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { OAuthClientSettings } from "./oauth-client-settings";
-import { apiRequest, oauthReviewPath, checkServer, errorMessage } from "./api";
+import { apiRequest, startOAuth, checkServer, errorMessage } from "./api";
 
 const statusLabels = {
   untested: "Not tested",
@@ -20,13 +20,17 @@ const statusLabels = {
   error: "Connection failed",
   authorization_required: "Authorization needed",
 };
-type Action = "test" | "remove";
+type Action = "authorize" | "test" | "remove";
 
 export function ConnectionsPanel({
   initial,
 }: Readonly<{ initial: PublicConnection[] | null }>) {
   const router = useRouter();
   const [connections, setConnections] = useState(initial);
+  const params = useSearchParams();
+  const pendingId =
+    params.get("oauth") === "pending" ? params.get("server") : null;
+  const finishing = useRef(false);
   const [previous, setPrevious] = useState(initial);
   if (previous !== initial) {
     setPrevious(initial);
@@ -37,12 +41,43 @@ export function ConnectionsPanel({
     const url = new URL(window.location.href);
     const result = url.searchParams.get("oauth");
     if (!result) return;
-    url.searchParams.delete("oauth");
-    window.history.replaceState(null, "", url);
-    if (result === "success") toast.success("Server authorized and connected.");
+    function clearResult() {
+      const current = new URL(window.location.href);
+      if (current.pathname !== url.pathname || current.search !== url.search)
+        return;
+      current.searchParams.delete("oauth");
+      current.searchParams.delete("server");
+      window.history.replaceState(null, "", current);
+    }
+    if (result === "pending") {
+      if (finishing.current) return;
+      finishing.current = true;
+      void apiRequest<{ connection: PublicConnection }>("/mcp/oauth/callback", {
+        method: "POST",
+      })
+        .then(({ connection }) => {
+          setConnections(
+            (items) =>
+              items?.map((item) =>
+                item.id === connection.id ? connection : item,
+              ) ?? null,
+          );
+          if (connection.status === "connected")
+            toast.success("Server authorized and connected.");
+          else toast.error(callbackErrors.test_failed);
+        })
+        .catch((cause) => toast.error(errorMessage(cause)))
+        .finally(() => {
+          clearResult();
+          finishing.current = false;
+          router.refresh();
+        });
+      return;
+    }
+    clearResult();
     if (Object.hasOwn(callbackErrors, result))
       toast.error(callbackErrors[result as keyof typeof callbackErrors]);
-  }, []);
+  }, [router]);
 
   function added(connection: PublicConnection) {
     setConnections((items) => [connection, ...(items ?? [])]);
@@ -106,6 +141,7 @@ export function ConnectionsPanel({
         {connections.map((connection) => (
           <ConnectionCard
             key={connection.id}
+            authorizing={pendingId === connection.id}
             connection={connection}
             onChange={(updated) =>
               handleConnectionChange(connection.id, updated)
@@ -120,13 +156,16 @@ export function ConnectionsPanel({
 type CardMode = "actions" | "settings" | "confirm";
 
 function ConnectionCard({
+  authorizing,
   connection,
   onChange,
 }: Readonly<{
+  authorizing: boolean;
   connection: PublicConnection;
   onChange: (updated: PublicConnection | null) => void;
 }>) {
-  const [busy, setBusy] = useState<Action | null>(null);
+  const [actionInProgress, setActionInProgress] = useState<Action | null>(null);
+  const busy = authorizing ? "authorize" : actionInProgress;
   const [error, setError] = useState<{ kind: Action; message: string } | null>(
     null,
   );
@@ -143,9 +182,13 @@ function ConnectionCard({
   }, [id]);
 
   async function action(kind: Action) {
-    setBusy(kind);
+    setActionInProgress(kind);
     setError(null);
     try {
+      if (kind === "authorize") {
+        await startOAuth(id);
+        return;
+      }
       if (kind === "remove") {
         await apiRequest(`/mcp/connections/${id}`, { method: "DELETE" });
         toast.success(`${connection.name} removed.`);
@@ -159,7 +202,7 @@ function ConnectionCard({
     } catch (cause) {
       setError({ kind, message: errorMessage(cause) });
     }
-    setBusy(null);
+    setActionInProgress(null);
   }
 
   return (
@@ -189,7 +232,7 @@ function ConnectionCard({
             className="inline-flex items-center gap-2 rounded-full bg-muted px-2.5 py-1 text-xs font-medium text-muted-foreground data-[status=authorization_required]:bg-amber-500/10 data-[status=authorization_required]:text-amber-800 data-[status=connected]:bg-emerald-500/10 data-[status=connected]:text-emerald-700 data-[status=error]:bg-red-500/10 data-[status=error]:text-red-700 dark:data-[status=authorization_required]:text-amber-300 dark:data-[status=connected]:text-emerald-300 dark:data-[status=error]:text-red-300"
           >
             <span className="status-dot" />
-            {statusLabels[status]}
+            {authorizing ? "Connecting…" : statusLabels[status]}
           </output>
         </div>
         <p className="flex items-start gap-2 text-sm text-muted-foreground">
@@ -231,7 +274,7 @@ function ConnectionCard({
           </p>
         )
       )}
-      {status === "authorization_required" && (
+      {!authorizing && status === "authorization_required" && (
         <p className="border-t border-border px-5 py-3 text-sm text-muted-foreground">
           {authType === "oauth"
             ? "Authorize this server to see its tools."
@@ -280,7 +323,6 @@ function ConnectionCardFooter({
   onAction: (kind: Action) => Promise<void>;
   onChange: (updated: PublicConnection | null) => void;
 }>) {
-  const router = useRouter();
   const { id, authType, status } = connection;
 
   if (mode === "settings") {
@@ -336,7 +378,7 @@ function ConnectionCardFooter({
             variant={
               status === "authorization_required" ? "primary" : "secondary"
             }
-            onClick={() => router.push(oauthReviewPath(id))}
+            onClick={() => void onAction("authorize")}
             disabled={!!busy}
           >
             {status === "connected" ? "Reauthorize" : "Authorize"}

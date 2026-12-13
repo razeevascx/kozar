@@ -27,6 +27,13 @@ export async function checkServer(id: string) {
   return connection;
 }
 
-export function oauthReviewPath(id: string) {
-  return `/oauth-review/${encodeURIComponent(id)}`;
+export async function startOAuth(id: string) {
+  const result = await apiRequest<{ url: string }>(
+    `/mcp/oauth/${encodeURIComponent(id)}/start`,
+    { method: "POST" },
+  );
+  const url = new URL(result.url);
+  if (url.protocol !== "https:" || url.username || url.password || url.hash)
+    throw new Error("Invalid sign-in address.");
+  window.location.assign(url.href);
 }

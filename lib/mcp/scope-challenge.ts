@@ -3,7 +3,7 @@ import { extractWWWAuthenticateParams } from "@modelcontextprotocol/sdk/client/a
 export class ScopeChallenge extends Error {
   constructor(readonly scopes: string[]) {
     super(
-      "This action needs additional permissions. Review access in Connections.",
+      "This action needs additional permissions. Reauthorize in Connections.",
     );
   }
 }

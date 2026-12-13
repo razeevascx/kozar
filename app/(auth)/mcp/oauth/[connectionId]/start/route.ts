@@ -23,10 +23,7 @@ export async function POST(
       throw new ApiError("OAuth connection not found.", 404);
     if (connection.credentialUnavailable)
       throw new ApiError("Saved credentials are unavailable.", 409);
-    const approval = await request.json().catch(() => null);
-    if (!approval)
-      throw new ApiError("Review the server permissions first.", 400);
-    const url = await beginOAuth(connection, approval).catch((error) => {
+    const url = await beginOAuth(connection).catch((error) => {
       if (error instanceof ApiError) throw error;
       throw new ApiError(
         oauthStartError(

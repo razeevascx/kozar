@@ -56,7 +56,7 @@ Search without a server filter queries every permitted server when a keyword is 
 
 ## MCP OAuth
 
-Kozar only connects to remote HTTPS servers. Before signing in to an upstream server, review the provider and select the permissions needed for your tools. A server may ask for more permissions later. Review those requests in Connections before reauthorizing. A fresh sign-in must finish in the browser that started it within ten minutes.
+Kozar only connects to remote HTTPS servers. Kozar requests the scopes advertised by the remote resource and redirects you to the provider for authorization. If a server requires additional permissions, reauthorize it in Connections. A fresh sign-in must finish in the browser that started it within ten minutes.
 
 Browser requests to the gateway use the application origin by default. Set `MCP_ALLOWED_ORIGINS` to a comma-separated list of additional trusted origins, such as `https://client.example`, only if a browser client needs access. Native clients without an Origin header still need valid gateway credentials. Keep private networks and cloud metadata endpoints blocked at the deployment network boundary. Exclude OAuth query strings from reverse proxy and application logs.
 

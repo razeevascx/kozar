@@ -251,20 +251,8 @@ try {
   async function startFlow() {
     const saved = await store.getConnection(owner, oauth.id);
     assert.ok(saved);
-    const { reviewOAuth } = await import("../lib/mcp/oauth-review");
-    const { review } = await reviewOAuth(saved);
-    await assert.rejects(
-      beginOAuth(saved, { ...review, scopes: [] }),
-      /Permissions changed/,
-    );
-    await assert.rejects(
-      beginOAuth(saved, { ...review, scopes: ["unknown"] }),
-      /Permissions changed/,
-    );
-    const params = new URL(
-      await beginOAuth(saved, { ...review, scopes: ["docs:read"] }),
-    ).searchParams;
-    assert.equal(params.get("scope"), "docs:read");
+    const params = new URL(await beginOAuth(saved)).searchParams;
+    assert.equal(params.get("scope"), "docs:read docs:write");
     return params;
   }
   const older = await startFlow();

@@ -1,23 +1,22 @@
 import { stateCookie, verifyBrowser } from "@/lib/mcp/oauth-browser";
 import { NextRequest, NextResponse } from "next/server";
-import { sessionUser } from "@/lib/auth/session";
+import { publicConnection } from "@/lib/connections/types";
+import { privateHeaders, sessionUser } from "@/lib/auth/session";
 import { appUrl } from "@/lib/config";
 import { completeOAuth } from "@/lib/mcp/oauth";
 import { testConnection } from "@/lib/mcp/client";
 import { lifetime, openCallback, sealCallback } from "@/lib/mcp/oauth-handoff";
-import { CallbackError } from "@/lib/mcp/oauth-result";
+import { CallbackError, callbackErrors } from "@/lib/mcp/oauth-result";
 
 const names = ["kozar-return-0", "kozar-return-1", "kozar-return-2"];
 
-function redirect(destination: URL, value = "") {
-  const response = NextResponse.redirect(destination, 303);
-  response.headers.set("Cache-Control", "private, no-store");
-  response.headers.set("Referrer-Policy", "no-referrer");
+function setHandoff(response: NextResponse, value = "") {
+  const secure = appUrl().protocol === "https:";
   names.forEach((name, index) => {
     const part = value.slice(index * 3500, (index + 1) * 3500);
     response.cookies.set(name, part, {
       httpOnly: true,
-      secure: destination.protocol === "https:",
+      secure,
       sameSite: "lax",
       path: "/mcp/oauth/callback",
       maxAge: part ? lifetime : 0,
@@ -34,8 +33,16 @@ export async function GET(request: NextRequest) {
   );
   try {
     verifyBrowser(params, request.cookies.get(cookie.name)?.value);
-    const response = redirect(
-      new URL("/oauth-return", appUrl()),
+    const destination = new URL("/dashboard/connections", appUrl());
+    destination.searchParams.set("oauth", "pending");
+    const id = params.get("state")!.split(".")[0];
+    destination.searchParams.set("server", id);
+    destination.hash = `server-${id}`;
+    const response = setHandoff(
+      NextResponse.redirect(destination, {
+        status: 303,
+        headers: privateHeaders,
+      }),
       sealCallback(params),
     );
     response.cookies.set({ ...cookie, value: "", maxAge: 0 });
@@ -51,10 +58,9 @@ export async function GET(request: NextRequest) {
 }
 
 export async function POST(request: NextRequest) {
-  const destination = new URL("/dashboard/connections", appUrl());
-  if (request.headers.get("origin") !== destination.origin)
+  if (request.headers.get("origin") !== appUrl().origin)
     return new Response(null, { status: 403 });
-  destination.searchParams.set("oauth", "error");
+  let reason: keyof typeof callbackErrors = "error";
   try {
     const ownerId = await sessionUser(request).catch(() => {
       throw new CallbackError("session");
@@ -63,14 +69,22 @@ export async function POST(request: NextRequest) {
       names.map((name) => request.cookies.get(name)?.value ?? "").join(""),
     );
     const connectionId = await completeOAuth(ownerId, state, code, issuer);
-    destination.hash = `server-${connectionId}`;
-    destination.searchParams.set("oauth", "test_failed");
+    reason = "test_failed";
     const connection = await testConnection(ownerId, connectionId);
-    if (connection?.status === "connected")
-      destination.searchParams.set("oauth", "success");
+    if (connection)
+      return setHandoff(
+        NextResponse.json(
+          { connection: publicConnection(connection) },
+          { headers: privateHeaders },
+        ),
+      );
   } catch (error) {
-    if (error instanceof CallbackError)
-      destination.searchParams.set("oauth", error.reason);
+    if (error instanceof CallbackError) reason = error.reason;
   }
-  return redirect(destination);
+  return setHandoff(
+    NextResponse.json(
+      { error: callbackErrors[reason] },
+      { status: 400, headers: privateHeaders },
+    ),
+  );
 }
