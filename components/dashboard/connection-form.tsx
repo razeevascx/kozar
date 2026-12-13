@@ -207,14 +207,14 @@ export function ConnectionDialog({ preset, onCreated, onCancel }: Props) {
           <div className="flex flex-wrap items-center justify-between gap-3">
             <span className="text-sm leading-6 text-muted-foreground">
               {authType === "oauth"
-                ? "Requires approval from the server."
+                ? "Review permissions before sign-in."
                 : "Remote HTTPS servers only."}
             </span>
             <Button type="submit" disabled={busy}>
               {busy
                 ? "Connecting…"
                 : authType === "oauth"
-                  ? "Save and authorize"
+                  ? "Save and review access"
                   : "Save and test"}
               <Icon name="arrow" />
             </Button>

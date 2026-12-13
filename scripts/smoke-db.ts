@@ -8,12 +8,24 @@ const store = await import("../lib/connections/store");
 const { database } = await import("../lib/db/client");
 const owner = `smoke_owner_${randomUUID()}`;
 const stranger = `smoke_stranger_${randomUUID()}`;
-const sql = database();
+const sql = database(owner);
+const other = database(stranger);
+assert.throws(() => database(""), /verified database user/);
+const [security] = await sql`
+  SELECT current_user AS role, row_security_active('connections') AS connections,
+    row_security_active('oauth_states') AS states, row_security_active('gateway_agents') AS agents
+`;
+assert.deepEqual(security, { role: "kozar_runtime", connections: true, states: true, agents: true });
 try {
   const connection = await store.createConnection(owner, {
     name: "Ownership smoke test", url: "https://example.com/mcp", authType: "api_key",
     credential: { apiKey: "smoke-secret", headerName: "Authorization", headerPrefix: "Bearer" },
   });
+  // Omit user_id filters here so the checks exercise database policies directly.
+  assert.deepEqual(await other`SELECT id FROM connections WHERE id = ${connection.id}`, []);
+  assert.deepEqual(await other`UPDATE connections SET name = name WHERE id = ${connection.id} RETURNING id`, []);
+  assert.deepEqual(await other`DELETE FROM connections WHERE id = ${connection.id} RETURNING id`, []);
+  await assert.rejects(sql`UPDATE connections SET user_id = ${stranger} WHERE id = ${connection.id}`, { code: "42501" });
   assert.equal((await store.getConnection(owner, connection.id))?.credential?.apiKey, "smoke-secret");
   assert.equal(await store.getConnection(stranger, connection.id), null);
   assert.equal((await store.listConnections(stranger)).length, 0);
@@ -66,6 +78,9 @@ try {
   await assert.rejects(validatePermissions(stranger, grant), /available servers/);
   await setClientAccess(owner, clientId, await validatePermissions(owner, grant));
   await recordAgentRequest(owner, clientId, { name: "Smoke test", version: "1" });
+  assert.deepEqual(await other`SELECT permissions FROM gateway_agents WHERE client_id = ${clientId}`, []);
+  assert.deepEqual(await other`UPDATE gateway_agents SET permissions = NULL WHERE client_id = ${clientId} RETURNING client_id`, []);
+  await assert.rejects(other`INSERT INTO gateway_agents (user_id, client_id) VALUES (${owner}, ${randomUUID()})`, { code: "42501" });
   assert.deepEqual(await clientAccess(owner, clientId), grant);
   assert.equal(await clientAccess(stranger, clientId), null);
   assert.equal(await clientAccess(owner, randomUUID()), null);
@@ -75,6 +90,10 @@ try {
   const state = `${oauth.id}.${randomUUID()}`;
   const stateHash = createHash("sha256").update(state).digest("hex");
   await store.createOAuthState(owner, oauth.id, stateHash, new Date(Date.now() + 60_000));
+  assert.deepEqual(await other`SELECT state_hash FROM oauth_states WHERE state_hash = ${stateHash}`, []);
+  assert.deepEqual(await other`DELETE FROM oauth_states WHERE state_hash = ${stateHash} RETURNING state_hash`, []);
+  await assert.rejects(other`INSERT INTO oauth_states (user_id, connection_id, state_hash, expires_at)
+    VALUES (${stranger}, ${oauth.id}, ${randomUUID()}, now())`, { code: "42501" });
   await assert.rejects(completeOAuth(stranger, state, "unused"), /connection not found/);
   assert.equal(await store.consumeOAuthState(stranger, oauth.id, stateHash), false);
   assert.equal(await store.consumeOAuthState(owner, oauth.id, stateHash), true);
@@ -88,7 +107,7 @@ try {
     clientInformation: { client_id: "smoke-client", issuer },
     discovery: {
       authorizationServerUrl: issuer,
-      resourceMetadata: { resource: oauth.url },
+      resourceMetadata: { resource: oauth.url, scopes_supported: ["docs:read", "docs:write"] },
       authorizationServerMetadata: {
         issuer, authorization_endpoint: issuer + "/authorize", token_endpoint: issuer + "/token",
         response_types_supported: ["code"], token_endpoint_auth_methods_supported: ["none"],
@@ -99,7 +118,13 @@ try {
   async function startFlow() {
     const saved = await store.getConnection(owner, oauth.id);
     assert.ok(saved);
-    return new URL(await beginOAuth(saved)).searchParams;
+    const { reviewOAuth } = await import("../lib/mcp/oauth-review");
+    const { review } = await reviewOAuth(saved);
+    await assert.rejects(beginOAuth(saved, { ...review, scopes: [] }), /Permissions changed/);
+    await assert.rejects(beginOAuth(saved, { ...review, scopes: ["unknown"] }), /Permissions changed/);
+    const params = new URL(await beginOAuth(saved, { ...review, scopes: ["docs:read"] })).searchParams;
+    assert.equal(params.get("scope"), "docs:read");
+    return params;
   }
   const older = await startFlow();
   const latest = await startFlow();
@@ -134,7 +159,7 @@ try {
   assert.equal(connections.find((item) => item.id === connection.id)?.credential?.apiKey, "smoke-secret");
   assert.equal(await store.deleteConnection(owner, connection.id), true);
   assert.equal(await store.getConnection(owner, connection.id), null);
-  console.log("Database smoke checks passed: ownership, encryption, CRUD, OAuth expiry and replay protection.");
+  console.log("Database smoke checks passed: row-level security, ownership, encryption, CRUD, OAuth expiry and replay protection.");
 } finally {
   await sql`DELETE FROM gateway_agents WHERE user_id = ${owner}`;
   await sql`DELETE FROM connections WHERE user_id = ${owner}`;

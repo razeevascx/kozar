@@ -27,9 +27,6 @@ export async function checkServer(id: string) {
   return connection;
 }
 
-export async function authorizeServer(id: string) {
-  const { url } = await apiRequest<{ url: string }>(`/mcp/oauth/${id}/start`, {
-    method: "POST",
-  });
-  window.location.assign(url);
+export function oauthReviewPath(id: string) {
+  return `/oauth-review/${encodeURIComponent(id)}`;
 }

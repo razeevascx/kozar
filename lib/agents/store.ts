@@ -7,7 +7,7 @@ export async function recordAgentRequest(
   clientId: string,
   client?: { name: string; version: string },
 ) {
-  const sql = database();
+  const sql = database(userId);
   // Only initialize carries client metadata on the stateless transport.
   const name = client?.name.trim().slice(0, 128) || null;
   const version = client?.version.trim().slice(0, 64) || null;
@@ -23,7 +23,7 @@ export async function recordAgentRequest(
 }
 
 export async function listAgents(userId: string) {
-  const sql = database();
+  const sql = database(userId);
   const rows = await sql`
     SELECT client_id, permissions, name, version, first_seen, last_seen, requests
     FROM gateway_agents WHERE user_id = ${userId}

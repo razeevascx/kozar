@@ -12,7 +12,7 @@ import { ServerActions } from "./add-server";
 import { toast } from "@/components/hangry-ui/components/toast-store";
 import { useRouter } from "next/navigation";
 import { OAuthClientSettings } from "./oauth-client-settings";
-import { apiRequest, authorizeServer, checkServer, errorMessage } from "./api";
+import { apiRequest, oauthReviewPath, checkServer, errorMessage } from "./api";
 
 const statusLabels = {
   untested: "Not tested",
@@ -20,7 +20,7 @@ const statusLabels = {
   error: "Connection failed",
   authorization_required: "Authorization needed",
 };
-type Action = "test" | "remove" | "authorize";
+type Action = "test" | "remove";
 
 export function ConnectionsPanel() {
   const [connections, setConnections] = useState<PublicConnection[]>([]);
@@ -138,6 +138,7 @@ function ConnectionCard({
   connection: PublicConnection;
   onChange: (updated: PublicConnection | null) => void;
 }) {
+  const router = useRouter();
   const [busy, setBusy] = useState<Action | null>(null);
   const [error, setError] = useState<{ kind: Action; message: string } | null>(
     null,
@@ -159,10 +160,6 @@ function ConnectionCard({
     setBusy(kind);
     setError(null);
     try {
-      if (kind === "authorize") {
-        await authorizeServer(id);
-        return;
-      }
       if (kind === "remove") {
         await apiRequest(`/mcp/connections/${id}`, { method: "DELETE" });
         toast.success(`${connection.name} removed.`);
@@ -319,15 +316,11 @@ function ConnectionCard({
                         ? "primary"
                         : "secondary"
                     }
-                    onClick={() => void action("authorize")}
+                    onClick={() => router.push(oauthReviewPath(id))}
                     disabled={!!busy}
                   >
-                    {busy === "authorize"
-                      ? "Authorizing…"
-                      : status === "connected"
-                        ? "Reauthorize"
-                        : "Authorize"}
-                    <Icon name="external" />
+                    {status === "connected" ? "Reauthorize" : "Authorize"}
+                    <Icon name="arrow" />
                   </Button>
                   {status !== "connected" && (
                     <Button

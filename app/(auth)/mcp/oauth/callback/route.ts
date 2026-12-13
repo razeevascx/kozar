@@ -1,3 +1,4 @@
+import { stateCookie, verifyBrowser } from "@/lib/mcp/oauth-browser";
 import { NextRequest, NextResponse } from "next/server";
 import { sessionUser } from "@/lib/auth/session";
 import { appUrl } from "@/lib/config";
@@ -26,16 +27,26 @@ function redirect(destination: URL, value = "") {
 }
 
 export async function GET(request: NextRequest) {
+  const params = request.nextUrl.searchParams;
+  const cookie = stateCookie(
+    params.get("state") ?? "",
+    appUrl().protocol === "https:",
+  );
   try {
-    const value = sealCallback(request.nextUrl.searchParams);
-    return redirect(new URL("/oauth-return", appUrl()), value);
+    verifyBrowser(params, request.cookies.get(cookie.name)?.value);
+    const response = redirect(
+      new URL("/oauth-return", appUrl()),
+      sealCallback(params),
+    );
+    response.cookies.set({ ...cookie, value: "", maxAge: 0 });
+    return response;
   } catch (error) {
     const destination = new URL("/dashboard/connections", appUrl());
     destination.searchParams.set(
       "oauth",
       error instanceof CallbackError ? error.reason : "error",
     );
-    return redirect(destination);
+    return NextResponse.redirect(destination, 303);
   }
 }
 

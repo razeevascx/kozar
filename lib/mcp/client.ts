@@ -1,4 +1,5 @@
 import "server-only";
+import { scopeChallenge, ScopeChallenge } from "./scope-challenge";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
 import { UnauthorizedError } from "@modelcontextprotocol/sdk/client/auth.js";
@@ -23,16 +24,29 @@ export async function withUpstreamClient<T>(connection: Connection, action: (cli
   const provider = connection.authType === "oauth" ? new ConnectionOAuthProvider(connection) : undefined;
   if (provider && !provider.tokens()) throw new AuthorizationRequiredError();
   const deadline = AbortSignal.timeout(60_000);
+  let challenge: ScopeChallenge | undefined;
   const transport = new StreamableHTTPClientTransport(new URL(connection.url), {
     authProvider: provider,
     requestInit: { headers, redirect: "error" },
-    fetch: (input, init) => safeRemoteFetch(input, { ...init, signal: AbortSignal.any([...(init?.signal ? [init.signal] : []), deadline]) }),
+    fetch: async (input, init) => {
+      const response = await safeRemoteFetch(input, { ...init, signal: AbortSignal.any([...(init?.signal ? [init.signal] : []), deadline]) });
+      if (provider && response.status === 403) {
+        challenge = scopeChallenge(response, provider.discoveryState()?.resourceMetadata?.scopes_supported ?? []);
+        if (challenge) {
+          await response.body?.cancel();
+          throw challenge;
+        }
+      }
+      return response;
+    },
     reconnectionOptions: { maxRetries: 0, initialReconnectionDelay: 1000, maxReconnectionDelay: 1000, reconnectionDelayGrowFactor: 1 },
   });
   const client = new Client({ name: "kozar", version: "0.1.0" }, { capabilities: {} });
   try {
     await client.connect(transport, { timeout: REQUEST_TIMEOUT });
     return await action(client);
+  } catch (error) {
+    throw challenge ?? error;
   } finally {
     await client.close().catch(() => undefined);
   }
@@ -54,6 +68,9 @@ export async function listUpstreamTools(client: Client): Promise<Tool[]> {
 }
 
 export function connectionFailure(error: unknown): ConnectionHealth {
+  if (error instanceof ScopeChallenge) {
+    return { status: "authorization_required", toolCount: 0, lastError: error.message, requestedScopes: error.scopes };
+  }
   const authorizationRequired = error instanceof AuthorizationRequiredError || error instanceof UnauthorizedError;
   return {
     status: authorizationRequired ? "authorization_required" : "error",

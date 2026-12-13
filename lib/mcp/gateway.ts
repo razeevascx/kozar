@@ -1,4 +1,5 @@
 import "server-only";
+import { ScopeChallenge } from "./scope-challenge";
 import type { TokenPermissions } from "../auth/token-permissions";
 import type { Server } from "@modelcontextprotocol/sdk/server/index.js";
 import { CallToolResultSchema, type CallToolResult } from "@modelcontextprotocol/sdk/types.js";
@@ -62,6 +63,7 @@ async function forwardTool(
   } catch (error) {
     if (signal.aborted) return unavailable("Tool request cancelled.");
     await reportHealth(connection, connectionFailure(error), "call");
+    if (error instanceof ScopeChallenge) return unavailable(error.message);
     return unavailable(`The ${connection.name} connection could not complete this request. Check its status in Kozar.`);
   }
 }

@@ -1,6 +1,6 @@
 "use client";
 
-import { authorizeServer, checkServer } from "./api";
+import { oauthReviewPath, checkServer } from "./api";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import type { PublicConnection } from "@/lib/connections/types";
@@ -22,7 +22,7 @@ export function AddServer({
   async function saved(connection: PublicConnection) {
     try {
       if (connection.authType === "oauth") {
-        await authorizeServer(connection.id);
+        router.push(oauthReviewPath(connection.id));
         return;
       }
       connection = await checkServer(connection.id);

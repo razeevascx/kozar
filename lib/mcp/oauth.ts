@@ -1,3 +1,6 @@
+import { authorizationLifetime } from "./oauth-browser";
+import { reviewOAuth } from "./oauth-review";
+import { ApiError } from "../auth/api-error";
 import { CallbackError } from "./oauth-result";
 import "server-only";
 import { createHash, randomBytes } from "node:crypto";
@@ -25,25 +28,51 @@ function stateHash(state: string, provider: ConnectionOAuthProvider) {
   }
 }
 
-export async function beginOAuth(connection: Connection): Promise<string> {
+export async function beginOAuth(
+  connection: Connection,
+  approval: { scopes: string[]; fingerprint: string },
+): Promise<string> {
   if (connection.authType !== "oauth" || connection.credentialUnavailable) {
     throw new Error("OAuth connection unavailable.");
   }
+  const { review, discovery } = await reviewOAuth(connection);
+  if (
+    review.fingerprint !== approval.fingerprint ||
+    !Array.isArray(approval.scopes) ||
+    (review.scopes.length > 0 && !approval.scopes.length) ||
+    approval.scopes.some((scope) => !review.scopes.includes(scope))
+  ) {
+    throw new ApiError("Permissions changed. Review this server again.", 400);
+  }
+  const scope = [...new Set(approval.scopes)].join(" ");
   const { userId, id: connectionId } = connection;
   const state = `${connection.id}.${randomBytes(32).toString("base64url")}`;
   const provider = new ConnectionOAuthProvider(connection, state);
+  await provider.saveDiscoveryState(discovery);
   await provider.invalidateCredentials("tokens");
   const result = await authorize(provider, {
+    scope: scope || undefined,
     serverUrl: connection.url,
     fetchFn: safeRemoteFetch,
   });
   if (result !== "REDIRECT" || !provider.authorizationUrl)
     throw new Error("The server did not provide an authorization URL.");
+  const target = new URL(provider.authorizationUrl);
+  if (
+    target.origin !== review.provider ||
+    target.searchParams.get("state") !== state ||
+    target.searchParams.get("redirect_uri") !== review.callback ||
+    (target.searchParams.get("scope") ?? "") !== scope
+  )
+    throw new ApiError(
+      "Authorization details changed. Review the server again.",
+      400,
+    );
   await createOAuthState(
     userId,
     connectionId,
     stateHash(state, provider),
-    new Date(Date.now() + 10 * 60_000),
+    new Date(Date.now() + authorizationLifetime * 1000),
   );
   await updateConnectionHealth(
     userId,
@@ -72,7 +101,7 @@ export async function completeOAuth(
     throw new CallbackError("connection");
   const provider = new ConnectionOAuthProvider(connection);
   const discovery = provider.discoveryState();
-  if (issuer && issuer !== discovery?.authorizationServerUrl)
+  if (issuer !== undefined && issuer !== discovery?.authorizationServerUrl)
     throw new CallbackError("issuer");
   const metadata = discovery?.authorizationServerMetadata;
   if (

@@ -36,3 +36,35 @@ CREATE TABLE IF NOT EXISTS gateway_agents (
 ALTER TABLE connections ADD COLUMN IF NOT EXISTS health_log jsonb NOT NULL DEFAULT '[]'::jsonb;
 ALTER TABLE connections ADD COLUMN IF NOT EXISTS tool_log jsonb NOT NULL DEFAULT '[]'::jsonb;
 ALTER TABLE gateway_agents ADD COLUMN IF NOT EXISTS permissions jsonb;
+
+GRANT kozar_runtime TO CURRENT_USER WITH INHERIT FALSE, SET TRUE;
+GRANT USAGE ON SCHEMA public TO kozar_runtime;
+GRANT SELECT, INSERT, UPDATE, DELETE ON public.connections, public.gateway_agents TO kozar_runtime;
+GRANT SELECT, INSERT, DELETE ON public.oauth_states TO kozar_runtime;
+
+ALTER TABLE public.connections ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.connections FORCE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS kozar_connections_owner ON public.connections;
+CREATE POLICY kozar_connections_owner ON public.connections FOR ALL TO kozar_runtime
+  USING (user_id = nullif(current_setting('kozar.user_id', true), ''))
+  WITH CHECK (user_id = nullif(current_setting('kozar.user_id', true), ''));
+
+ALTER TABLE public.gateway_agents ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.gateway_agents FORCE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS kozar_agents_owner ON public.gateway_agents;
+CREATE POLICY kozar_agents_owner ON public.gateway_agents FOR ALL TO kozar_runtime
+  USING (user_id = nullif(current_setting('kozar.user_id', true), ''))
+  WITH CHECK (user_id = nullif(current_setting('kozar.user_id', true), ''));
+
+ALTER TABLE public.oauth_states ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.oauth_states FORCE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS kozar_states_owner ON public.oauth_states;
+CREATE POLICY kozar_states_owner ON public.oauth_states FOR ALL TO kozar_runtime
+  USING (user_id = nullif(current_setting('kozar.user_id', true), ''))
+  WITH CHECK (
+    user_id = nullif(current_setting('kozar.user_id', true), '')
+    AND EXISTS (
+      SELECT 1 FROM public.connections AS c
+      WHERE c.id = oauth_states.connection_id AND c.user_id = oauth_states.user_id
+    )
+  );

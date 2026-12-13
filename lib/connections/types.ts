@@ -28,6 +28,7 @@ export interface Connection extends PublicConnection {
 }
 
 export interface ConnectionHealth {
+  requestedScopes?: string[];
   status: ConnectionStatus;
   toolCount: number;
   lastError: string | null;
@@ -51,6 +52,7 @@ export function publicConnection(connection: Connection): PublicConnection {
 export type HealthEvent = "test" | "oauth" | "discovery" | "call" | "status";
 
 export type ConnectionLogEntry = {
+  requestedScopes?: string[];
   event: HealthEvent;
   status: ConnectionStatus;
   toolCount: number;
