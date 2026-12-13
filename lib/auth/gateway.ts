@@ -1,7 +1,7 @@
 import { isClerkAuthInfo } from "@clerk/mcp-tools/next";
 
 export function gatewayConfig(base = process.env.APP_URL, key = process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY) {
-  const resource = new URL("/api/mcp", base).href;
+  const resource = new URL("/mcp", base).href;
   if (!key) throw new Error("Clerk is not configured.");
   const host = Buffer.from(key.split("_")[2], "base64").toString().replace(/\$$/, "");
   const issuer = new URL("https://" + host).origin;

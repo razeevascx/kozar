@@ -24,6 +24,7 @@ export interface PublicConnection {
 export interface Connection extends PublicConnection {
   userId: string;
   credential: ConnectionCredential | null;
+  credentialUnavailable?: boolean;
 }
 
 export interface ConnectionHealth {
@@ -40,3 +41,26 @@ export function publicConnection(connection: Connection): PublicConnection {
     lastError: connection.lastError, createdAt: connection.createdAt,
   };
 }
+
+export type HealthEvent = "test" | "oauth" | "discovery" | "call" | "status";
+
+export type ConnectionLogEntry = {
+  event: HealthEvent;
+  status: ConnectionStatus;
+  toolCount: number;
+  at: string;
+};
+
+export type ToolCallLog = {
+  tool: string;
+  sentAt: string;
+  finishedAt: string;
+  durationMs: number;
+  argumentCount: number;
+  outcome: "success" | "tool_error" | "protocol_error" | "cancelled" | "timeout" | "failed";
+  response?: {
+    count: number;
+    types: string[];
+    structured: boolean;
+  };
+};

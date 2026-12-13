@@ -11,6 +11,7 @@ type GatewayToken = {
   id: string;
   name: string;
   createdAt: string;
+  usable: boolean;
   lastUsedAt?: string | null;
 };
 export function TokensPanel() {
@@ -32,7 +33,7 @@ export function TokensPanel() {
   }
   useEffect(() => {
     let active = true;
-    void apiRequest<{ tokens: GatewayToken[] }>("/api/tokens")
+    void apiRequest<{ tokens: GatewayToken[] }>("/mcp/tokens")
       .then((data) => {
         if (!active) return;
         setTokens(data.tokens);
@@ -54,7 +55,7 @@ export function TokensPanel() {
     const name = new FormData(event.currentTarget).get("name");
     try {
       const data = await apiRequest<{ id: string; token: string }>(
-        "/api/tokens",
+        "/mcp/tokens",
         { method: "POST", body: JSON.stringify({ name }) },
       );
       setSecret(data);
@@ -70,7 +71,7 @@ export function TokensPanel() {
     setBusy(true);
     setError("");
     try {
-      await apiRequest(`/api/tokens/${id}`, { method: "DELETE" });
+      await apiRequest(`/mcp/tokens/${id}`, { method: "DELETE" });
       setRevokeId(null);
       setSecret((current) => (current?.id === id ? null : current));
       refresh();
@@ -84,9 +85,9 @@ export function TokensPanel() {
     <Card id="tokens">
       <CardHeader>
         <div>
-          <h2>Bearer tokens</h2>
+          <h2>Access tokens</h2>
           <p>
-            These API keys cannot be used for MCP. Connect clients through Gateway with OAuth.
+            For clients that support bearer tokens, send a token as Authorization: Bearer &lt;token&gt;. Each token grants access to all your connected tools.
           </p>
         </div>
         <Button
@@ -190,7 +191,7 @@ export function TokensPanel() {
         <div className="flex flex-col items-center gap-4 px-6 py-16 text-center text-sm text-muted-foreground [&_svg]:size-7">
           <Icon name="key" />
           <p>
-            No API keys to manage.
+            No gateway tokens yet.
           </p>
         </div>
       ) : (
@@ -202,6 +203,7 @@ export function TokensPanel() {
               </span>
               <div className="min-w-32 flex-1 wrap-anywhere [&_span]:mt-1 [&_span]:block [&_span]:text-xs [&_span]:text-muted-foreground">
                 <strong>{token.name}</strong>
+                {!token.usable && <span>Inactive for this gateway. Generate a new token to connect.</span>}
                 <span>
                   Created {new Date(token.createdAt).toLocaleDateString()}
                   {token.lastUsedAt

@@ -11,6 +11,7 @@ import { AuthorizationRequiredError, ConnectionOAuthProvider } from "./oauth-pro
 const REQUEST_TIMEOUT = 15_000;
 
 export async function withUpstreamClient<T>(connection: Connection, action: (client: Client) => Promise<T>): Promise<T> {
+  if (connection.credentialUnavailable) throw new Error("Connection credentials unavailable.");
   await assertPublicHttpsUrl(connection.url);
   const headers = new Headers();
   if (connection.authType === "api_key") {
@@ -70,6 +71,6 @@ export async function testConnection(userId: string, connectionId: string): Prom
     const tools = await withUpstreamClient(connection, listUpstreamTools);
     health = { status: "connected", toolCount: tools.length, lastError: null };
   } catch (error) { health = connectionFailure(error); }
-  await updateConnectionHealth(userId, connectionId, health);
+  await updateConnectionHealth(userId, connectionId, health, "test");
   return health;
 }

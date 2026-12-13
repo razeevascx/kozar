@@ -1,22 +1,40 @@
 "use client";
+import { OAuthClientFields } from "./oauth-client-fields";
 import { formStyle, errorStyle } from "./styles";
-import { useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
 import { apiRequest, errorMessage } from "./api";
 
-type Props = { onCreated: () => Promise<void>; onCancel: () => void };
-export function ConnectionForm({ onCreated, onCancel }: Props) {
-  const [authType, setAuthType] = useState("api_key");
+import type { PublicConnection } from "@/lib/connections/types";
+
+export type ConnectionPreset = Pick<PublicConnection, "name" | "url" | "authType">;
+
+type Props = {
+  preset?: ConnectionPreset;
+  onCreated: () => void | Promise<void>;
+  onCancel: () => void;
+};
+export function ConnectionDialog({ preset, onCreated, onCancel }: Props) {
+  const dialog = useRef<HTMLDialogElement>(null);
+  const [authType, setAuthType] = useState<string>(preset?.authType ?? "api_key");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  useEffect(() => {
+    const modal = dialog.current;
+    if (modal && !modal.open) {
+      modal.showModal();
+      modal.querySelector<HTMLInputElement>('input[name="name"]')?.focus();
+    }
+  }, []);
+
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setBusy(true);
     setError("");
     const form = new FormData(event.currentTarget);
     try {
-      await apiRequest("/api/connections", {
+      await apiRequest("/mcp/connections", {
         method: "POST",
         body: JSON.stringify({
           name: form.get("name"),
@@ -38,7 +56,7 @@ export function ConnectionForm({ onCreated, onCancel }: Props) {
         }),
       });
       await onCreated();
-      onCancel();
+      dialog.current?.close();
     } catch (error) {
       setError(errorMessage(error));
     } finally {
@@ -46,141 +64,124 @@ export function ConnectionForm({ onCreated, onCancel }: Props) {
     }
   }
   return (
-    <form
-      onSubmit={submit}
-      className={formStyle}
+    <dialog
+      ref={dialog}
+      onCancel={(event) => {
+        if (busy) event.preventDefault();
+      }}
+      onClose={onCancel}
+      aria-label={preset ? `Connect ${preset.name}` : "Add server"}
+      className="m-auto max-h-[90dvh] w-[calc(100%-2rem)] max-w-2xl overflow-y-auto overscroll-contain rounded-2xl border border-border bg-card text-card-foreground backdrop:bg-black/50"
     >
-      <div className="flex items-center justify-between gap-3 [&_h3]:text-base [&_h3]:font-semibold">
-        <h3>Add a remote MCP server</h3>
-        <Button
-          variant="ghost"
-          onClick={onCancel}
-          aria-label="Close connection form"
-          disabled={busy}
-        >
-          <Icon name="close" />
-        </Button>
-      </div>
-      <div className="grid gap-4 lg:grid-cols-2">
-        <label>
-          Connection name
-          <input
-            name="name"
-            placeholder="e.g. GitHub"
-            required
-            maxLength={80}
-            autoFocus
-          />
-        </label>
-        <label>
-          Server URL
-          <input
-            name="url"
-            type="url"
-            placeholder="https://example.com/mcp"
-            required
-          />
-        </label>
-      </div>
-      <label>
-        Authentication
-        <select
-          value={authType}
-          onChange={(event) => setAuthType(event.target.value)}
-        >
-          <option value="api_key">API key</option>
-          <option value="oauth">OAuth</option>
-          <option value="none">No authentication</option>
-        </select>
-      </label>
-      {authType === "api_key" && (
-        <>
+      <form
+        onSubmit={submit}
+        className={formStyle}
+      >
+        <div className="flex items-center justify-between gap-3 [&_h3]:text-base [&_h3]:font-semibold">
+          <h3>Add a remote MCP server</h3>
+          <Button
+            variant="ghost"
+            onClick={() => dialog.current?.close()}
+            aria-label="Close connection form"
+            disabled={busy}
+          >
+            <Icon name="close" />
+          </Button>
+        </div>
+        <div className="grid gap-4 lg:grid-cols-2">
           <label>
-            API key
+            Connection name
             <input
-              name="apiKey"
-              type="password"
+              name="name"
+              defaultValue={preset?.name}
+              placeholder="e.g. GitHub"
               required
-              autoComplete="off"
-              placeholder="Paste your server API key"
+              maxLength={80}
             />
           </label>
-          <details className="space-y-4 text-sm [&_summary]:cursor-pointer">
-            <summary>Custom authentication header</summary>
-            <div className="grid gap-4 lg:grid-cols-2">
-              <label>
-                Header name
-                <input name="headerName" defaultValue="Authorization" />
-              </label>
-              <label>
-                Value prefix
-                <input
-                  name="headerPrefix"
-                  defaultValue="Bearer"
-                  placeholder="Leave empty for a raw key"
-                />
-              </label>
-            </div>
-          </details>
-        </>
-      )}
-      {authType === "oauth" && (
-        <>
-          <p className="text-sm leading-6 wrap-anywhere text-muted-foreground">
-            Kozar registers itself automatically when the server supports OAuth
-            client registration.
-          </p>
-          <details className="space-y-4 text-sm [&_summary]:cursor-pointer">
-            <summary>Use registered OAuth client details</summary>
-            <div className="grid gap-4 lg:grid-cols-2">
-              <label>
-                Client ID
-                <input
-                  name="oauthClientId"
-                  autoComplete="off"
-                  placeholder="Optional"
-                />
-              </label>
-              <label>
-                Client secret
-                <input
-                  name="oauthClientSecret"
-                  type="password"
-                  autoComplete="new-password"
-                  placeholder="Optional"
-                />
-              </label>
-            </div>
+          <label>
+            Server URL
+            <input
+              name="url"
+              defaultValue={preset?.url}
+              type="url"
+              placeholder="https://example.com/mcp"
+              required
+            />
+          </label>
+        </div>
+        <label>
+          Authentication
+          <select
+            value={authType}
+            onChange={(event) => setAuthType(event.target.value)}
+          >
+            <option value="api_key">API key</option>
+            <option value="oauth">OAuth</option>
+            <option value="none">No authentication</option>
+          </select>
+        </label>
+        {authType === "api_key" && (
+          <>
+            <label>
+              {preset?.name === "GitHub" ? "GitHub personal access token" : "API key"}
+              <input
+                name="apiKey"
+                type="password"
+                required
+                autoComplete="off"
+                placeholder="Paste your server API key"
+              />
+            </label>
+            <details className="space-y-4 text-sm [&_summary]:cursor-pointer">
+              <summary>Custom authentication header</summary>
+              <div className="grid gap-4 lg:grid-cols-2">
+                <label>
+                  Header name
+                  <input name="headerName" defaultValue="Authorization" />
+                </label>
+                <label>
+                  Value prefix
+                  <input
+                    name="headerPrefix"
+                    defaultValue="Bearer"
+                    placeholder="Leave empty for a raw key"
+                  />
+                </label>
+              </div>
+            </details>
+          </>
+        )}
+        {authType === "oauth" && (
+          <>
             <p className="text-sm leading-6 wrap-anywhere text-muted-foreground">
-              For servers without automatic registration, enter their client ID
-              and secret. Add this callback URL to the provider’s allowed
-              redirect URLs:{" "}
-              <code>
-                {typeof window === "undefined" ? "" : window.location.origin}
-                /api/oauth/callback
-              </code>
-              .
+              Kozar registers itself automatically when the server supports OAuth
+              client registration.
             </p>
-          </details>
-        </>
-      )}
-      {error && (
-        <p
-          role="alert"
-          className={errorStyle}
-        >
-          {error}
-        </p>
-      )}
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <span className="text-sm leading-6 text-muted-foreground">
-          Remote HTTPS servers only.
-        </span>
-        <Button type="submit" disabled={busy}>
-          {busy ? "Saving…" : "Save connection"}
-          <Icon name="arrow" />
-        </Button>
-      </div>
-    </form>
+            <details className="space-y-4 text-sm [&_summary]:cursor-pointer">
+              <summary>Use registered OAuth client details</summary>
+              <OAuthClientFields />
+            </details>
+          </>
+        )}
+        {error && (
+          <p
+            role="alert"
+            className={errorStyle}
+          >
+            {error}
+          </p>
+        )}
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <span className="text-sm leading-6 text-muted-foreground">
+            Remote HTTPS servers only.
+          </span>
+          <Button type="submit" disabled={busy}>
+            {busy ? "Saving…" : "Save connection"}
+            <Icon name="arrow" />
+          </Button>
+        </div>
+      </form>
+    </dialog>
   );
 }

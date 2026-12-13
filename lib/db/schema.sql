@@ -21,3 +21,17 @@ CREATE TABLE IF NOT EXISTS oauth_states (
   expires_at timestamptz NOT NULL
 );
 CREATE INDEX IF NOT EXISTS oauth_states_expiry_idx ON oauth_states(expires_at);
+
+CREATE TABLE IF NOT EXISTS gateway_agents (
+  user_id text NOT NULL,
+  client_id text NOT NULL,
+  name text,
+  version text,
+  first_seen timestamptz NOT NULL DEFAULT now(),
+  last_seen timestamptz NOT NULL DEFAULT now(),
+  requests bigint NOT NULL DEFAULT 1,
+  PRIMARY KEY (user_id, client_id)
+);
+
+ALTER TABLE connections ADD COLUMN IF NOT EXISTS health_log jsonb NOT NULL DEFAULT '[]'::jsonb;
+ALTER TABLE connections ADD COLUMN IF NOT EXISTS tool_log jsonb NOT NULL DEFAULT '[]'::jsonb;

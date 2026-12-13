@@ -1,4 +1,5 @@
 "use client";
+import { OAuthClientFields } from "./oauth-client-fields";
 import { formStyle, errorStyle } from "./styles";
 import { useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
@@ -21,7 +22,7 @@ export function OAuthClientSettings({
     setError("");
     const form = new FormData(event.currentTarget);
     try {
-      await apiRequest(`/api/connections/${connectionId}`, {
+      await apiRequest(`/mcp/connections/${connectionId}`, {
         method: "PATCH",
         body: JSON.stringify({
           oauthClientId: form.get("oauthClientId"),
@@ -42,33 +43,7 @@ export function OAuthClientSettings({
       className={formStyle}
     >
       <h4>Registered OAuth client</h4>
-      <div className="grid gap-4 lg:grid-cols-2">
-        <label>
-          Client ID
-          <input
-            name="oauthClientId"
-            required
-            maxLength={1024}
-            autoComplete="off"
-          />
-        </label>
-        <label>
-          Client secret
-          <input
-            name="oauthClientSecret"
-            type="password"
-            maxLength={8192}
-            autoComplete="new-password"
-          />
-        </label>
-      </div>
-      <p className="text-sm leading-6 wrap-anywhere text-muted-foreground">
-        Register this callback URL with the OAuth provider:{" "}
-        <code>
-          {typeof window === "undefined" ? "" : window.location.origin}
-          /api/oauth/callback
-        </code>
-      </p>
+      <OAuthClientFields requireClientId />
       {error && (
         <p
           role="alert"

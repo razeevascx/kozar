@@ -1,4 +1,5 @@
 // Adapted from https://ui.razeev.com/r/button.json.
+import Link from "next/link";
 import type { ComponentProps } from "react";
 
 type ButtonProps = {
@@ -24,9 +25,9 @@ export function Button({
   const classes = `inline-flex min-h-10 shrink-0 items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-medium transition-colors ${variants[variant]} ${className}`;
   if (props.href !== undefined)
     return (
-      <a className={classes} {...props}>
+      <Link className={classes} {...props}>
         {children}
-      </a>
+      </Link>
     );
   return (
     <button type="button" className={classes} {...props}>

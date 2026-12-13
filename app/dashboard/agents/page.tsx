@@ -1,0 +1,104 @@
+import { Suspense } from "react";
+import { auth } from "@clerk/nextjs/server";
+import { AgentCatalog } from "./agent-catalog";
+import { Card } from "@/components/ui/card";
+import { Icon } from "@/components/ui/icon";
+import { listAgents } from "@/lib/agents/store";
+
+export const metadata = { title: "Agents · Kozar" };
+
+const timestamp = new Intl.DateTimeFormat("en-GB", {
+  dateStyle: "medium",
+  timeStyle: "short",
+  timeZone: "UTC",
+});
+
+export default async function AgentsPage() {
+  const { userId } = await auth.protect();
+
+  return (
+    <>
+      <AgentCatalog />
+      <Suspense fallback={<AgentListSkeleton />}>
+        <AgentList userId={userId} />
+      </Suspense>
+    </>
+  );
+}
+
+function AgentHeader({ count }: { count?: number }) {
+  return (
+    <h2 className="mt-10 mb-5 text-lg font-semibold">
+      Recent activity
+      {count !== undefined && (
+        <span className="ml-2 rounded-md bg-muted px-2 py-1 text-xs tabular-nums">{count}</span>
+      )}
+    </h2>
+  );
+}
+
+function AgentListSkeleton() {
+  return (
+    <>
+      <AgentHeader />
+      <Card role="status" aria-label="Loading clients" className="h-60 p-5">
+        <div className="h-11 w-44 rounded-lg bg-muted motion-safe:animate-pulse" />
+        <div className="mt-6 h-28 rounded-lg bg-muted motion-safe:animate-pulse" />
+      </Card>
+    </>
+  );
+}
+
+async function AgentList({ userId }: { userId: string }) {
+  const agents = await listAgents(userId);
+
+  return (
+    <>
+      <AgentHeader count={agents.length} />
+      {agents.length === 0 ? (
+        <Card className="flex flex-col items-center gap-3 px-5 py-16 text-center">
+          <Icon name="agents" width={32} height={32} />
+          <h3 className="text-lg font-semibold">No client activity yet</h3>
+          <p className="max-w-md text-sm leading-6 text-muted-foreground">
+            Add your gateway URL to an MCP client and sign in. Already connected?
+            Refresh the tool list in your client, then reload this page.
+          </p>
+        </Card>
+      ) : (
+        <>
+          <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,23rem),1fr))] gap-5">
+            {agents.map((agent) => (
+              <Card key={agent.clientId}>
+                <header className="flex items-center gap-3 p-5">
+                  <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-muted">
+                    <Icon name="agents" width={22} height={22} />
+                  </span>
+                  <div className="min-w-0 wrap-anywhere">
+                    <h3 className="font-semibold">{agent.name}</h3>
+                    <p className="text-sm text-muted-foreground">
+                      {agent.token ? "Gateway token" : "OAuth"}{agent.version && ` · Version ${agent.version}`}
+                    </p>
+                  </div>
+                </header>
+                <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-3 border-t border-border p-5 text-sm tabular-nums [&_dt]:text-muted-foreground [&_dd]:text-right [&_dd]:wrap-anywhere">
+                  <dt>Last seen</dt>
+                  <dd>{timestamp.format(agent.lastSeen)} UTC</dd>
+                  <dt>First seen</dt>
+                  <dd>{timestamp.format(agent.firstSeen)} UTC</dd>
+                  <dt>Requests</dt>
+                  <dd>{agent.requests.toLocaleString("en-GB")}</dd>
+                  <dt>{agent.token ? "Token ID" : "Client ID"}</dt>
+                  <dd className="font-mono text-xs">{agent.clientId.replace(/^token:/, "")}</dd>
+                </dl>
+              </Card>
+            ))}
+          </div>
+          <p className="mt-5 text-sm text-muted-foreground">
+            Each card represents one OAuth client or gateway token. Past activity can remain visible
+            after a client disconnects or loses access.
+          </p>
+        </>
+      )}
+    </>
+  );
+}

@@ -3,6 +3,9 @@ import type { ClerkClient } from "@clerk/backend";
 import type { Server } from "@modelcontextprotocol/sdk/server/index.js";
 import { clerkInstrumentHandler } from "@clerk/mcp-tools/next";
 import type { AuthInfo } from "@modelcontextprotocol/sdk/server/auth/types.js";
+import { after } from "next/server";
+import { recordAgentRequest } from "../agents/store";
+import { verifyGatewayToken } from "../auth/gateway-tokens";
 import { gatewayUser, type GatewayConfig } from "../auth/gateway";
 
 function corsHeaders(): Headers {
@@ -16,30 +19,65 @@ function corsHeaders(): Headers {
   return headers;
 }
 
-export async function handleRequest(request: Request, config: GatewayConfig, clerk: ClerkClient, createGatewayServer: (userId: string) => Server, reporting = true): Promise<Response> {
+type ServerFactory = (userId: string) => Server;
+type Caller = { userId: string; clientId?: string; authInfo?: AuthInfo };
+
+function unauthorized(config: GatewayConfig) {
+  return Response.json({ error: "Invalid gateway credentials." }, {
+    status: 401,
+    headers: { "WWW-Authenticate": `Bearer resource_metadata="${config.metadataUrl}", error="invalid_token"` },
+  });
+}
+
+export async function handleRequest(
+  request: Request, config: GatewayConfig, clerk: ClerkClient,
+  createGatewayServer: ServerFactory, reporting = true,
+): Promise<Response> {
   const headers = corsHeaders();
-  const route = clerkInstrumentHandler(async (req, { authInfo }) => {
-    const userId = gatewayUser(authInfo, config);
-    if (!userId || req.url !== config.resource) {
-      return Response.json({error:"Invalid OAuth access token."}, {status:401,headers:{
-        "WWW-Authenticate": `Bearer resource_metadata="${config.metadataUrl}", error="invalid_token"`
-      }});
-    }
-    return serve(req,createGatewayServer,userId,authInfo);
-  }, { resourceUrl:config.resource, clerkClient:clerk, reporting, discoverable:false });
-  const response = await route(request);
-  if (request.method === "OPTIONS") return new Response(null,{status:204,headers});
-  for (const [key,value] of headers) response.headers.set(key,value);
+  if (request.method === "OPTIONS") return new Response(null, { status: 204, headers });
+
+  let response: Response;
+  const token = /^Bearer +(ak_\S+)$/i.exec(request.headers.get("authorization") ?? "")?.[1];
+  if (request.url !== config.resource) {
+    response = unauthorized(config);
+  } else if (token) {
+    const caller = await verifyGatewayToken(clerk.apiKeys, token, config.resource);
+    response = caller
+      ? await serve(request, createGatewayServer, caller, reporting)
+      : unauthorized(config);
+  } else {
+    const route = clerkInstrumentHandler(async (req, { authInfo }) => {
+      const userId = gatewayUser(authInfo, config);
+      if (!userId) return unauthorized(config);
+      return serve(req, createGatewayServer, { userId, clientId: authInfo?.clientId, authInfo }, reporting);
+    }, { resourceUrl: config.resource, clerkClient: clerk, reporting, discoverable: false });
+    response = await route(request);
+  }
+  for (const [key, value] of headers) response.headers.set(key, value);
   return response;
 }
 
-async function serve(request: Request,createGatewayServer:(userId:string)=>Server,userId:string,authInfo:AuthInfo | undefined) {
+async function serve(
+  request: Request, createGatewayServer: ServerFactory,
+  { userId, clientId, authInfo }: Caller, reporting: boolean,
+) {
   if (request.method !== "POST") return Response.json({ error: "This stateless gateway accepts MCP requests using POST." }, { status: 405, headers: { Allow: "POST, OPTIONS" } });
   const server = createGatewayServer(userId);
   const transport = new WebStandardStreamableHTTPServerTransport({ enableJsonResponse: true, maxRequestBodySize: 1024 * 1024 });
   try {
     await server.connect(transport);
-    return await transport.handleRequest(request,{authInfo});
+    const response = await transport.handleRequest(request, { authInfo });
+    if (reporting && response.ok && clientId) {
+      const client = server.getClientVersion();
+      after(async () => {
+        try {
+          await recordAgentRequest(userId, clientId, client);
+        } catch {
+          console.warn("Could not record gateway client activity.");
+        }
+      });
+    }
+    return response;
   } catch {
     return Response.json({ error: "The gateway could not process this request." }, { status: 500 });
   } finally {

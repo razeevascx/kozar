@@ -3,32 +3,21 @@ import { Suspense } from "react";
 import { listConnections } from "@/lib/connections/store";
 import Link from "next/link";
 import { Icon } from "@/components/ui/icon";
-import {
-  sections,
-  WorkspaceLayout,
-} from "@/components/dashboard/workspace-layout";
-import { SetupState } from "@/components/dashboard/setup-state";
-import { getSetupStatus } from "@/lib/config";
+import { sections } from "@/components/dashboard/sections";
 
 const descriptions = {
-  "/dashboard/connections": "Add, authorize, and test remote MCP servers.",
-  "/dashboard/library": "Browse tools from your connected servers.",
-  "/dashboard/gateway": "Copy your gateway URL and configure your AI clients.",
-  "/dashboard/tokens":
-    "Review and revoke older API keys.",
+  "/dashboard/apps": "Browse remote MCP servers and add an app.",
+  "/dashboard/connections": "Manage MCP servers and browse their tools.",
+  "/dashboard/agents": "Connect AI clients and review their activity.",
+  "/dashboard/gateway": "Configure AI clients and manage access tokens.",
 };
 
 export const metadata = { title: "Overview · Kozar" };
 
 export default async function DashboardPage() {
-  const setup = getSetupStatus();
-  if (!setup.ready) return <SetupState missing={setup.missing} />;
   const { userId } = await auth.protect();
   return (
-    <WorkspaceLayout
-      active="/dashboard"
-      description="Your servers, tools and client access at a glance."
-    >
+    <>
       <Suspense
         fallback={
           <div
@@ -67,7 +56,7 @@ export default async function DashboardPage() {
           ),
         )}
       </div>
-    </WorkspaceLayout>
+    </>
   );
 }
 

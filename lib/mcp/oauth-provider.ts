@@ -1,4 +1,5 @@
 import "server-only";
+import { oauthCallbackUrl } from "./paths";
 import type { OAuthClientProvider, OAuthDiscoveryState } from "@modelcontextprotocol/sdk/client/auth.js";
 import type { OAuthClientInformationMixed, OAuthClientMetadata, OAuthTokens } from "@modelcontextprotocol/sdk/shared/auth.js";
 import type { Connection, ConnectionCredential } from "@/lib/connections/types";
@@ -7,11 +8,6 @@ import { assertPublicHttpsUrl } from "@/lib/security/remote-url";
 
 export class AuthorizationRequiredError extends Error {
   constructor() { super("Authorize this connection before using its tools."); }
-}
-
-export function oauthCallbackUrl(): string {
-  if (!process.env.APP_URL) throw new Error("APP_URL is not configured.");
-  return new URL("/api/oauth/callback", process.env.APP_URL).href;
 }
 
 /** A provider is scoped to one user's connection, never shared across requests or users. */
