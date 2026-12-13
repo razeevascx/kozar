@@ -156,7 +156,7 @@ function LoginForm({
       )}
       {showSocial && (
         <div>
-          <div className={emailFirst ? "grid" : "grid gap-3 @min-[16rem]:grid-cols-2"}>
+          <div className={emailFirst ? "grid" : "grid gap-3 @3xs:grid-cols-2"}>
             <Button
               variant="outline"
               className="px-2! font-medium! @xs:px-4!"
