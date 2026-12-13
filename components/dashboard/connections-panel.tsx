@@ -135,8 +135,8 @@ function ConnectionCard({
 
   useEffect(() => {
     const card = document.getElementById(`server-${id}`);
+    // eslint-disable-next-line react-you-might-not-need-an-effect/no-event-handler -- syncs DOM focus with URL hash on mount
     if (window.location.hash === `#server-${id}` && card) {
-      // eslint-disable-line react-you-might-not-need-an-effect/no-event-handler -- syncs DOM focus with URL hash on mount
       card.focus({ preventScroll: true });
       card.scrollIntoView({ block: "nearest" });
     }

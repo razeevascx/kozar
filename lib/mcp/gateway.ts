@@ -101,10 +101,10 @@ async function forwardTool(
 }
 
 /** A new server per HTTP request prevents protocol state leaking between users. */
-// eslint-disable-next-line sonarjs/deprecation -- low-level Server is required for raw request handlers
 export function createGatewayServer(
   userId: string,
   permissions: TokenPermissions | null,
+  // eslint-disable-next-line sonarjs/deprecation -- low-level Server is required for raw request handlers
 ): Server {
   return scopedGateway(
     permissions,

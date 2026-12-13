@@ -24,10 +24,10 @@ function corsHeaders(origin: string | null): Headers {
   return headers;
 }
 
-// eslint-disable-next-line sonarjs/deprecation -- low-level Server is required for raw request handlers
 type ServerFactory = (
   userId: string,
   permissions: TokenPermissions | null,
+  // eslint-disable-next-line sonarjs/deprecation -- low-level Server is required for raw request handlers
 ) => Server;
 type Caller = {
   permissions: TokenPermissions | null;
