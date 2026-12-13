@@ -22,36 +22,14 @@ const statusLabels = {
 };
 type Action = "test" | "remove";
 
-export function ConnectionsPanel() {
-  const [connections, setConnections] = useState<PublicConnection[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
+export function ConnectionsPanel({ initial }: { initial: PublicConnection[] | null }) {
   const router = useRouter();
-  const [revision, setRevision] = useState(0);
-
-  async function refresh() {
-    setError("");
-    setLoading(true);
-    setRevision((value) => value + 1);
+  const [connections, setConnections] = useState(initial);
+  const [previous, setPrevious] = useState(initial);
+  if (previous !== initial) {
+    setPrevious(initial);
+    setConnections(initial);
   }
-
-  useEffect(() => {
-    const controller = new AbortController();
-    const { signal } = controller;
-    void apiRequest<{ connections: PublicConnection[] }>("/mcp/connections", {
-      signal,
-    })
-      .then((data) => {
-        if (!signal.aborted) setConnections(data.connections);
-      })
-      .catch((cause) => {
-        if (!signal.aborted) setError(errorMessage(cause));
-      })
-      .finally(() => {
-        if (!signal.aborted) setLoading(false);
-      });
-    return () => controller.abort();
-  }, [revision]);
 
   useEffect(() => {
     const url = new URL(window.location.href);
@@ -65,26 +43,16 @@ export function ConnectionsPanel() {
   }, []);
 
   function added(connection: PublicConnection) {
-    setConnections((items) => [connection, ...items]);
+    setConnections((items) => [connection, ...(items ?? [])]);
     window.history.replaceState(null, "", `#server-${connection.id}`);
   }
 
   return (
     <section id="connections" className="space-y-5">
-      {error ? (
+      {!connections ? (
         <div role="alert" className={errorStyle}>
-          {error}
-          <Button variant="ghost" onClick={refresh}>
-            Retry
-          </Button>
-        </div>
-      ) : loading ? (
-        <div
-          role="status"
-          className="flex flex-col items-center gap-3 px-5 py-16 text-center text-sm text-muted-foreground [&_h3]:text-lg [&_h3]:font-semibold [&_h3]:text-foreground"
-        >
-          <span className="loading-dot" />
-          Loading your connections…
+          Could not load connections.
+          <Button variant="ghost" onClick={() => router.refresh()}>Retry</Button>
         </div>
       ) : connections.length === 0 ? (
         <Card className="flex flex-col items-center gap-3 px-5 py-16 text-center text-sm text-muted-foreground [&_h3]:text-lg [&_h3]:font-semibold [&_h3]:text-foreground">
@@ -114,7 +82,7 @@ export function ConnectionsPanel() {
                 connection={connection}
                 onChange={(updated) => {
                   router.refresh();
-                  setConnections((items) =>
+                  setConnections((items) => !items ? items :
                     updated
                       ? items.map((item) =>
                           item.id === connection.id ? updated : item,

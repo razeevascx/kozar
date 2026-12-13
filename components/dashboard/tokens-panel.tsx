@@ -2,7 +2,8 @@
 import type { TokenPermissions } from "@/lib/auth/token-permissions";
 import { PermissionFields, permissionSummary, readPermissions, type ServerChoice } from "./permission-fields";
 import { formStyle, endpointStyle, errorStyle } from "./styles";
-import { useEffect, useState, type FormEvent } from "react";
+import { useRouter } from "next/navigation";
+import { useTransition, useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardHeader } from "@/components/ui/card";
 import { CopyButton } from "@/components/ui/copy-button";
@@ -17,10 +18,13 @@ type GatewayToken = {
   permissions: TokenPermissions | null;
   lastUsedAt?: string | null;
 };
-export function TokensPanel() {
-  const [servers, setServers] = useState<ServerChoice[]>([]);
-  const [tokens, setTokens] = useState<GatewayToken[]>([]);
-  const [loading, setLoading] = useState(true);
+export function TokensPanel({ overview }: {
+  overview: { tokens: GatewayToken[]; servers: ServerChoice[] } | null;
+}) {
+  const { tokens, servers } = overview ?? { tokens: [], servers: [] };
+  const router = useRouter();
+  const [loading, startTransition] = useTransition();
+  const listError = !overview;
   const [creating, setCreating] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -28,31 +32,9 @@ export function TokensPanel() {
     null,
   );
   const [revokeId, setRevokeId] = useState<string | null>(null);
-  const [listError, setListError] = useState("");
-  const [revision, setRevision] = useState(0);
   function refresh() {
-    setLoading(true);
-    setListError("");
-    setRevision((value) => value + 1);
+    startTransition(() => router.refresh());
   }
-  useEffect(() => {
-    let active = true;
-    void apiRequest<{ tokens: GatewayToken[]; servers: ServerChoice[] }>("/mcp/tokens")
-      .then((data) => {
-        if (!active) return;
-        setTokens(data.tokens);
-        setServers(data.servers);
-        setLoading(false);
-      })
-      .catch((error) => {
-        if (!active) return;
-        setListError(errorMessage(error));
-        setLoading(false);
-      });
-    return () => {
-      active = false;
-    };
-  }, [revision]);
   async function create(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setBusy(true);
@@ -190,7 +172,7 @@ export function TokensPanel() {
           role="alert"
           className={errorStyle}
         >
-          Could not load tokens. {listError}
+          Could not load tokens.
           <Button variant="ghost" onClick={refresh}>
             Retry
           </Button>

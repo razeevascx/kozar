@@ -1,16 +1,14 @@
-import { serverChoices, validatePermissions } from "@/lib/auth/client-permissions";
+import { tokenOverview } from "@/lib/auth/token-overview";
+import { validatePermissions } from "@/lib/auth/client-permissions";
 import { clerkClient } from "@clerk/nextjs/server";
 import { gatewayConfig } from "@/lib/auth/gateway";
-import { issueGatewayToken, listGatewayTokens } from "@/lib/auth/gateway-tokens";
+import { issueGatewayToken } from "@/lib/auth/gateway-tokens";
 import { ApiError, apiError, privateHeaders, sessionUser } from "@/lib/auth/session";
 
 export async function GET(request: Request) {
   try {
     const userId = await sessionUser(request);
-    const { apiKeys } = await clerkClient();
-    const tokens = await listGatewayTokens(apiKeys, userId, gatewayConfig().resource);
-    const servers = await serverChoices(userId);
-    return Response.json({ tokens, servers }, { headers: privateHeaders });
+    return Response.json(await tokenOverview(userId), { headers: privateHeaders });
   } catch (error) {
     return apiError(error);
   }
