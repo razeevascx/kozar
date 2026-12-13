@@ -13,14 +13,20 @@ export default async function GatewayPage() {
   return (
     <div className="space-y-6">
       <GatewayPanel gatewayUrl={gatewayUrl} />
-      <Suspense fallback={<div role="status" className="rounded-2xl border border-border bg-card p-6 text-sm text-muted-foreground">Loading tokens…</div>}>
+      <Suspense
+        fallback={
+          <output className="block rounded-2xl border border-border bg-card p-6 text-sm text-muted-foreground">
+            Loading tokens…
+          </output>
+        }
+      >
         <TokenList userId={userId} />
       </Suspense>
     </div>
   );
 }
 
-async function TokenList({ userId }: { userId: string }) {
+async function TokenList({ userId }: Readonly<{ userId: string }>) {
   const overview = await tokenOverview(userId).catch(() => null);
   return <TokensPanel overview={overview} />;
 }

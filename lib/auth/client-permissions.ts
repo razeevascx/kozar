@@ -8,8 +8,9 @@ import {
 import { ApiError } from "./api-error";
 
 export async function serverChoices(userId: string) {
-  const rows =
-    await database(userId)`SELECT id, name FROM connections WHERE user_id = ${userId} ORDER BY name`;
+  const rows = await database(
+    userId,
+  )`SELECT id, name FROM connections WHERE user_id = ${userId} ORDER BY name`;
   return rows.map((row) => ({ id: String(row.id), name: String(row.name) }));
 }
 
@@ -26,8 +27,9 @@ export async function validatePermissions(userId: string, input: unknown) {
 }
 
 export async function clientAccess(userId: string, clientId: string) {
-  const [row] =
-    await database(userId)`SELECT permissions FROM gateway_agents WHERE user_id = ${userId} AND client_id = ${clientId}`;
+  const [row] = await database(
+    userId,
+  )`SELECT permissions FROM gateway_agents WHERE user_id = ${userId} AND client_id = ${clientId}`;
   return parsePermissions(row?.permissions);
 }
 

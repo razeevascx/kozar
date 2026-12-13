@@ -1,12 +1,20 @@
-import { ErrorCode, McpError, type CallToolResult } from "@modelcontextprotocol/sdk/types.js";
+import {
+  ErrorCode,
+  McpError,
+  type CallToolResult,
+} from "@modelcontextprotocol/sdk/types.js";
 import type { ToolCallLog } from "@/lib/connections/types";
 
 function failure(error: unknown, signal: AbortSignal): ToolCallLog["outcome"] {
   if (signal.aborted) return "cancelled";
   if (error instanceof McpError) {
-    return error.code === ErrorCode.RequestTimeout ? "timeout" : "protocol_error";
+    return error.code === ErrorCode.RequestTimeout
+      ? "timeout"
+      : "protocol_error";
   }
-  return error instanceof Error && error.name === "TimeoutError" ? "timeout" : "failed";
+  return error instanceof Error && error.name === "TimeoutError"
+    ? "timeout"
+    : "failed";
 }
 
 export async function trackToolCall(

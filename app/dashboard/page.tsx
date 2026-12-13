@@ -11,31 +11,28 @@ export const metadata = { title: "Overview · Kozar" };
 export default async function DashboardPage() {
   const { userId } = await auth.protect();
   return (
-    <>
-      <Suspense
-        fallback={
-          <div
-            className="h-32 rounded-2xl bg-muted motion-safe:animate-pulse"
-            role="status"
-            aria-label="Loading server totals"
-          />
-        }
-      >
-        <ServerSummary userId={userId} />
-      </Suspense>
-    </>
+    <Suspense
+      fallback={
+        <output
+          className="block h-32 rounded-2xl bg-muted motion-safe:animate-pulse"
+          aria-label="Loading server totals"
+        />
+      }
+    >
+      <ServerSummary userId={userId} />
+    </Suspense>
   );
 }
 
-async function ServerSummary({ userId }: { userId: string }) {
+async function ServerSummary({ userId }: Readonly<{ userId: string }>) {
   const servers = await listConnections(userId);
   if (!servers.length)
     return (
       <Card className="space-y-4 p-6">
         <h2 className="text-xl font-semibold">Connect your first app</h2>
         <p className="max-w-xl text-sm leading-6 text-muted-foreground">
-          Choose an app, then link your AI assistant to use its tools.
-          You can also add a custom MCP server if you have its URL.
+          Choose an app, then link your AI assistant to use its tools. You can
+          also add a custom MCP server if you have its URL.
         </p>
         <ServerActions />
       </Card>
@@ -68,25 +65,25 @@ async function ServerSummary({ userId }: { userId: string }) {
       {pending.length > 0 && (
         <Card>
           <h2 className="p-5 text-lg font-semibold">Needs attention</h2>
-          {pending.map(({ id, name, status, authType }) => (
-            <Link
-              key={id}
-              href={`/dashboard/connections#server-${id}`}
-              className="flex flex-wrap items-center justify-between gap-2 border-t border-border p-5 text-sm hover:bg-muted"
-            >
-              <span className="font-medium wrap-anywhere">{name}</span>
-              <span>
-                {status === "authorization_required"
-                  ? authType === "oauth"
-                    ? "Authorize"
-                    : "Review credentials"
-                  : status === "error"
-                    ? "Review error"
-                    : "Test connection"}{" "}
-                →
-              </span>
-            </Link>
-          ))}
+          {pending.map(({ id, name, status, authType }) => {
+            let actionLabel = "Test connection";
+            if (status === "authorization_required") {
+              actionLabel =
+                authType === "oauth" ? "Authorize" : "Review credentials";
+            } else if (status === "error") {
+              actionLabel = "Review error";
+            }
+            return (
+              <Link
+                key={id}
+                href={`/dashboard/connections#server-${id}`}
+                className="flex flex-wrap items-center justify-between gap-2 border-t border-border p-5 text-sm hover:bg-muted"
+              >
+                <span className="font-medium wrap-anywhere">{name}</span>
+                <span>{actionLabel} →</span>
+              </Link>
+            );
+          })}
         </Card>
       )}
       {connected.length > 0 && (

@@ -1,5 +1,6 @@
 export type ConnectionAuthType = "none" | "api_key" | "oauth";
-export type ConnectionStatus = "untested" | "connected" | "error" | "authorization_required";
+export type ConnectionStatus =
+  "untested" | "connected" | "error" | "authorization_required";
 
 export interface ConnectionCredential {
   apiKey?: string;
@@ -42,10 +43,16 @@ function publicServerUrl(value: string): string {
 
 export function publicConnection(connection: Connection): PublicConnection {
   return {
-    id: connection.id, name: connection.name, slug: connection.slug,
-    url: publicServerUrl(connection.url), authType: connection.authType, status: connection.status,
-    toolCount: connection.toolCount, lastTestedAt: connection.lastTestedAt,
-    lastError: connection.lastError, createdAt: connection.createdAt,
+    id: connection.id,
+    name: connection.name,
+    slug: connection.slug,
+    url: publicServerUrl(connection.url),
+    authType: connection.authType,
+    status: connection.status,
+    toolCount: connection.toolCount,
+    lastTestedAt: connection.lastTestedAt,
+    lastError: connection.lastError,
+    createdAt: connection.createdAt,
   };
 }
 
@@ -65,7 +72,13 @@ export type ToolCallLog = {
   finishedAt: string;
   durationMs: number;
   argumentCount: number;
-  outcome: "success" | "tool_error" | "protocol_error" | "cancelled" | "timeout" | "failed";
+  outcome:
+    | "success"
+    | "tool_error"
+    | "protocol_error"
+    | "cancelled"
+    | "timeout"
+    | "failed";
   response?: {
     count: number;
     types: string[];

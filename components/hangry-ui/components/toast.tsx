@@ -34,10 +34,26 @@ interface ToastProps {
 const statuses = {
   neutral: { icon: Info, color: "text-muted-foreground" },
   info: { icon: Info, color: "text-sky-700 dark:text-sky-400" },
-  success: { icon: CircleCheck, color: "text-emerald-700 dark:text-emerald-400" },
+  success: {
+    icon: CircleCheck,
+    color: "text-emerald-700 dark:text-emerald-400",
+  },
   warning: { icon: TriangleAlert, color: "text-amber-700 dark:text-amber-400" },
   error: { icon: CircleX, color: "text-red-700 dark:text-red-400" },
 };
+
+function toastMotionProps(reducedMotion: boolean | null) {
+  return {
+    initial: reducedMotion ? false : { opacity: 0, y: 16, scale: 0.98 },
+    animate: { opacity: 1, y: 0, scale: 1 },
+    exit: {
+      opacity: 0,
+      y: reducedMotion ? 0 : 12,
+      scale: reducedMotion ? 1 : 0.98,
+    },
+    transition: { duration: reducedMotion ? 0 : 0.2, ease: "easeOut" as const },
+  };
+}
 
 export const Toast = memo(function Toast({
   message = "Your changes have been saved.",
@@ -71,21 +87,22 @@ export const Toast = memo(function Toast({
     const timer = window.setTimeout(dismiss, Math.max(0, remaining.current));
     return () => {
       window.clearTimeout(timer);
-      remaining.current = Math.max(0, remaining.current - (Date.now() - started));
+      remaining.current = Math.max(
+        0,
+        remaining.current - (Date.now() - started),
+      );
     };
   }, [isOpen, paused, duration, message, dismiss]);
 
   return (
     <AnimatePresence initial={false}>
-      {isOpen && (
+      {isOpen ? (
         <motion.div
-          initial={reducedMotion ? false : { opacity: 0, y: 16, scale: 0.98 }}
-          animate={{ opacity: 1, y: 0, scale: 1 }}
-          exit={{ opacity: 0, y: reducedMotion ? 0 : 12, scale: reducedMotion ? 1 : 0.98 }}
-          transition={{ duration: reducedMotion ? 0 : 0.2, ease: "easeOut" }}
+          {...toastMotionProps(reducedMotion)}
           onPointerEnter={() => setInteracting(true)}
           onPointerLeave={(event) => {
-            if (!event.currentTarget.contains(document.activeElement)) setInteracting(false);
+            if (!event.currentTarget.contains(document.activeElement))
+              setInteracting(false);
           }}
           onFocusCapture={() => setInteracting(true)}
           onBlurCapture={(event) => {
@@ -103,30 +120,42 @@ export const Toast = memo(function Toast({
           }}
           className={`w-full max-w-sm ${className}`}
         >
-          <Card title="" description="" className="h-full w-full! max-w-none! p-4!">
+          <Card
+            title=""
+            description=""
+            className="h-full w-full! max-w-none! p-4!"
+          >
             <div className="flex items-start gap-3">
-              <Icon aria-hidden="true" className={`mt-0.5 size-5 shrink-0 ${color}`} />
+              <Icon
+                aria-hidden="true"
+                className={`mt-0.5 size-5 shrink-0 ${color}`}
+              />
               <div
                 className="min-w-0 flex-1"
-                role={variant === "error" ? "alert" : "status"}
+                role={variant === "error" ? "alert" : undefined}
+                aria-live={variant === "error" ? "assertive" : "polite"}
                 aria-atomic="true"
               >
-                <p className="text-base font-medium leading-6 text-foreground">{message}</p>
-                {description && <p className={`mt-1 typography-body`}>{description}</p>}
+                <p className="text-base leading-6 font-medium text-foreground">
+                  {message}
+                </p>
+                {description ? (
+                  <p className="mt-1 typography-body">{description}</p>
+                ) : null}
               </div>
               <Button
                 variant="ghost"
                 aria-label="Dismiss notification"
                 onClick={dismiss}
-                className="-mr-1 -mt-1 size-9 min-h-0! shrink-0 p-0!"
+                className="-mt-1 -mr-1 size-9 min-h-0! shrink-0 p-0!"
               >
                 <X aria-hidden="true" className="size-4" />
               </Button>
             </div>
-            {action && <div className="mt-3 pl-8">{action}</div>}
+            {action ? <div className="mt-3 pl-8">{action}</div> : null}
           </Card>
         </motion.div>
-      )}
+      ) : null}
     </AnimatePresence>
   );
 });
@@ -153,21 +182,20 @@ export const Toaster = memo(function Toaster() {
   const [expanded, setExpanded] = useState(false);
   const reducedMotion = useReducedMotion();
 
-  // A new batch must not inherit the previous stack's interaction state.
-  useEffect(() => {
-    if (notifications.length === 0) setExpanded(false);
-  }, [notifications.length]);
+  if (expanded && notifications.length === 0) {
+    setExpanded(false);
+  }
 
   return (
-    <div
-      role="region"
+    <section
       aria-label="Notifications"
       className="pointer-events-none fixed inset-x-4 bottom-4 z-100 mx-auto w-auto max-w-sm sm:left-auto sm:mx-0 sm:w-96"
     >
       <div
         onPointerEnter={() => setExpanded(true)}
         onPointerLeave={(event) => {
-          if (!event.currentTarget.contains(document.activeElement)) setExpanded(false);
+          if (!event.currentTarget.contains(document.activeElement))
+            setExpanded(false);
         }}
         onFocusCapture={() => setExpanded(true)}
         onBlurCapture={(event) => {
@@ -193,16 +221,34 @@ export const Toaster = memo(function Toaster() {
               exit={{
                 opacity: 0,
                 y: reducedMotion ? 0 : 8,
-                transition: { duration: reducedMotion ? 0 : 0.2, ease: "easeOut" },
+                transition: {
+                  duration: reducedMotion ? 0 : 0.2,
+                  ease: "easeOut",
+                },
               }}
               transition={
                 reducedMotion
                   ? { duration: 0 }
-                  : { type: "spring", stiffness: 280, damping: 30, opacity: { duration: 0.2 } }
+                  : {
+                      type: "spring",
+                      stiffness: 280,
+                      damping: 30,
+                      opacity: { duration: 0.2 },
+                    }
               }
               inert={!expanded && depth > 0}
-              style={{ zIndex: 3 - depth, order: -depth, transformOrigin: "center bottom" }}
-              className={`min-h-0 min-w-0 ${expanded ? "[grid-area:auto]" : `[grid-area:1/1] ${depth ? "h-full overflow-hidden contain-[size]" : ""}`}`}
+              style={{
+                zIndex: 3 - depth,
+                order: -depth,
+                transformOrigin: "center bottom",
+              }}
+              className={(() => {
+                if (expanded) return "min-h-0 min-w-0 [grid-area:auto]";
+                const stacked = depth
+                  ? "h-full overflow-hidden contain-[size]"
+                  : "";
+                return `min-h-0 min-w-0 [grid-area:1/1]${stacked}`;
+              })()}
             >
               <Toast
                 {...notification}
@@ -219,6 +265,6 @@ export const Toaster = memo(function Toaster() {
           ))}
         </AnimatePresence>
       </div>
-    </div>
+    </section>
   );
 });

@@ -46,20 +46,29 @@ export const Banner = memo(function Banner({
 
   return (
     <motion.div
-      role={variant === "error" ? "alert" : "status"}
+      role={variant === "error" ? "alert" : undefined}
+      aria-live={variant === "error" ? "assertive" : "polite"}
       initial={reducedMotion ? false : { opacity: 0, y: 10 }}
       whileInView={reducedMotion ? undefined : { opacity: 1, y: 0 }}
       viewport={{ once: true, amount: 0.2 }}
       whileHover={reducedMotion ? undefined : { y: -2, scale: 1.005 }}
       transition={{ duration: reducedMotion ? 0 : 0.2, ease: "easeOut" }}
-      className={`flex items-start gap-4 rounded-xl surface-raised surface-status px-5 py-4 text-base leading-7 ${statusStyles[variant]} ${className}`}
+      className={`flex items-start gap-4 rounded-xl surface-raised px-5 py-4 text-base leading-7 surface-status ${statusStyles[variant]} ${className}`}
     >
-      {Icon && <Icon aria-hidden="true" className="mt-0.5 size-6 shrink-0" strokeWidth={2} />}
+      {Icon ? (
+        <Icon
+          aria-hidden="true"
+          className="mt-0.5 size-6 shrink-0"
+          strokeWidth={2}
+        />
+      ) : null}
       <div className="min-w-0 flex-1">
         <div className="font-semibold">{children ?? message}</div>
-        {description && <p className="mt-1 text-sm leading-6 opacity-90">{description}</p>}
+        {description ? (
+          <p className="mt-1 text-sm leading-6 opacity-90">{description}</p>
+        ) : null}
       </div>
-      {dismissible && (
+      {dismissible ? (
         <button
           type="button"
           aria-label="Dismiss banner"
@@ -68,7 +77,7 @@ export const Banner = memo(function Banner({
         >
           <span aria-hidden="true">×</span>
         </button>
-      )}
+      ) : null}
     </motion.div>
   );
 });

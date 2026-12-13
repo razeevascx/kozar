@@ -13,12 +13,12 @@ export const LoginColumn = memo(function LoginColumn({
   signupHref = "/sign-up",
   forgotPasswordHref = "",
   ...props
-}: Omit<
-  NonNullable<ComponentProps<typeof LoginMinimal>>,
-  "helpHref"
-> = {}) {
+}: Omit<NonNullable<ComponentProps<typeof LoginMinimal>>, "helpHref"> = {}) {
   return (
-    <div data-slot="login-column" className="grid w-full overflow-clip text-foreground">
+    <div
+      data-slot="login-column"
+      className="grid w-full overflow-clip text-foreground"
+    >
       <div className="mx-auto flex w-full max-w-sm flex-col justify-center border-x border-border py-12">
         <LoginMinimal
           {...props}
@@ -33,7 +33,7 @@ export const LoginColumn = memo(function LoginColumn({
           termsHref=""
           privacyHref=""
           className={[
-            "relative before:pointer-events-none before:absolute before:inset-x-[-100vw] before:-top-4 before:border-t before:border-border space-y-3! [&_label]:sr-only [&_button]:rounded-xl [&_button[type=submit]]:bg-foreground! [&_button[type=submit]]:text-background! [&_button:disabled]:opacity-75",
+            "relative space-y-3! before:pointer-events-none before:absolute before:inset-x-[-100vw] before:-top-4 before:border-t before:border-border [&_button]:rounded-xl [&_button:disabled]:opacity-75 [&_button[type=submit]]:bg-foreground! [&_button[type=submit]]:text-background! [&_label]:sr-only",
             className,
           ]
             .filter(Boolean)

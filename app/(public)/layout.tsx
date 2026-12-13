@@ -1,7 +1,9 @@
 import type { ReactNode } from "react";
 import { SiteFooter, SiteHeader } from "@/components/public-site";
 
-export default function PublicLayout({ children }: { children: ReactNode }) {
+export default function PublicLayout({
+  children,
+}: Readonly<{ children: ReactNode }>) {
   return (
     <div id="top" className="text-foreground">
       <SiteHeader />

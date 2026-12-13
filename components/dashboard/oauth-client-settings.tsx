@@ -1,7 +1,7 @@
 "use client";
 import { OAuthClientFields } from "./oauth-client-fields";
 import { formStyle, errorStyle } from "./styles";
-import { useState, type FormEvent } from "react";
+import { useState, type SyntheticEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { apiRequest, errorMessage } from "./api";
 
@@ -9,14 +9,14 @@ export function OAuthClientSettings({
   connectionId,
   onSaved,
   onCancel,
-}: {
+}: Readonly<{
   connectionId: string;
   onSaved: () => Promise<void>;
   onCancel: () => void;
-}) {
+}>) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  async function submit(event: FormEvent<HTMLFormElement>) {
+  async function submit(event: SyntheticEvent<HTMLFormElement>) {
     event.preventDefault();
     setBusy(true);
     setError("");
@@ -38,20 +38,14 @@ export function OAuthClientSettings({
     }
   }
   return (
-    <form
-      onSubmit={submit}
-      className={formStyle}
-    >
+    <form onSubmit={submit} className={formStyle}>
       <h4>Registered OAuth client</h4>
       <OAuthClientFields requireClientId />
-      {error && (
-        <p
-          role="alert"
-          className={errorStyle}
-        >
+      {error ? (
+        <p role="alert" className={errorStyle}>
           {error}
         </p>
-      )}
+      ) : null}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Button
           type="button"

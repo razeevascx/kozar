@@ -4,7 +4,9 @@ import { createContext, use } from "react";
 
 export const OAuthCallback = createContext<string | null>(null);
 
-export function OAuthClientFields({ requireClientId = false }: { requireClientId?: boolean }) {
+export function OAuthClientFields({
+  requireClientId = false,
+}: Readonly<{ requireClientId?: boolean }>) {
   const callbackUrl = use(OAuthCallback);
   return (
     <>
@@ -31,7 +33,8 @@ export function OAuthClientFields({ requireClientId = false }: { requireClientId
         </label>
       </div>
       <p className="text-sm leading-6 wrap-anywhere text-muted-foreground">
-        Register <code>{callbackUrl}</code> as a redirect URL with your OAuth provider.
+        Register <code>{callbackUrl}</code> as a redirect URL with your OAuth
+        provider.
       </p>
     </>
   );

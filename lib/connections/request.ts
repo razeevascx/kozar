@@ -2,9 +2,13 @@ import "server-only";
 import type { ZodType } from "zod";
 import { ApiError } from "@/lib/auth/session";
 
-export async function readConnectionInput<T>(request: Request, schema: ZodType<T>): Promise<T> {
+export async function readConnectionInput<T>(
+  request: Request,
+  schema: ZodType<T>,
+): Promise<T> {
   const body = await request.text();
-  if (body.length > 16_384) throw new ApiError("Connection details are too large.", 413);
+  if (body.length > 16_384)
+    throw new ApiError("Connection details are too large.", 413);
   let json: unknown;
   try {
     json = JSON.parse(body);

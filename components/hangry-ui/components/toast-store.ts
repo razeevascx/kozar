@@ -35,7 +35,8 @@ function show(message: string, options: ToastOptions = {}) {
 export const toast = Object.assign(show, {
   neutral: (message: string, options?: ToastOptions) =>
     show(message, { ...options, variant: "neutral" }),
-  info: (message: string, options?: ToastOptions) => show(message, { ...options, variant: "info" }),
+  info: (message: string, options?: ToastOptions) =>
+    show(message, { ...options, variant: "info" }),
   success: (message: string, options?: ToastOptions) =>
     show(message, { ...options, variant: "success" }),
   warning: (message: string, options?: ToastOptions) =>
@@ -43,7 +44,9 @@ export const toast = Object.assign(show, {
   error: (message: string, options?: ToastOptions) =>
     show(message, { ...options, variant: "error" }),
   dismiss: (id?: number) =>
-    publish(id === undefined ? empty : notifications.filter((item) => item.id !== id)),
+    publish(
+      id === undefined ? empty : notifications.filter((item) => item.id !== id),
+    ),
 });
 
 export const toastStore = {

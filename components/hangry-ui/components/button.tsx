@@ -2,15 +2,22 @@ import { memo, type ComponentProps } from "react";
 
 type ButtonProps = {
   variant?: "primary" | "secondary" | "ghost" | "destructive" | "outline";
-} & ((ComponentProps<"button"> & { href?: never }) | (ComponentProps<"a"> & { href: string }));
+} & (
+  | (ComponentProps<"button"> & { href?: never })
+  | (ComponentProps<"a"> & { href: string })
+);
 
-export function buttonClassName(variant: ButtonProps["variant"] = "primary", className = "") {
+export function buttonClassName(
+  variant: ButtonProps["variant"] = "primary",
+  className = "",
+) {
   const styles = {
     primary:
       "[--button-color:var(--accent)] [--button-top:var(--accent)] [--button-stroke-top:color-mix(in_srgb,var(--accent)_70%,white)] [--button-stroke-bottom:color-mix(in_srgb,var(--accent)_70%,black)] text-white",
     secondary: "[--button-color:var(--secondary)] text-secondary-foreground",
     ghost: "bg-transparent text-foreground hover:bg-muted",
-    destructive: "[--button-color:var(--destructive)] text-destructive-foreground",
+    destructive:
+      "[--button-color:var(--destructive)] text-destructive-foreground",
     outline:
       "[--button-color:var(--background)] [--button-top:var(--background)] [--button-bottom:var(--muted)] [--button-stroke-top:var(--border)] [--button-stroke-bottom:color-mix(in_srgb,var(--foreground)_25%,var(--border))] text-foreground hover:[--button-top:var(--muted)]",
   };

@@ -1,7 +1,7 @@
 "use client";
 import { OAuthClientFields } from "./oauth-client-fields";
 import { formStyle, errorStyle } from "./styles";
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type SyntheticEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
 import { apiRequest, errorMessage } from "./api";
@@ -18,7 +18,21 @@ type Props = {
   onCreated: (connection: PublicConnection) => void | Promise<void>;
   onCancel: () => void;
 };
-export function ConnectionDialog({ preset, onCreated, onCancel }: Props) {
+function authDescription(authType: string) {
+  if (authType === "oauth") {
+    return "Continue to sign in and approve access. You’ll return here to see your tools.";
+  }
+  if (authType === "none") {
+    return "No sign-in needed. Kozar will check the connection and show the available tools.";
+  }
+  return "Kozar will use your key to check the connection and load the available tools.";
+}
+
+export function ConnectionDialog({
+  preset,
+  onCreated,
+  onCancel,
+}: Readonly<Props>) {
   const dialog = useRef<HTMLDialogElement>(null);
   const [authType, setAuthType] = useState<string>(
     preset?.authType ?? "api_key",
@@ -38,7 +52,7 @@ export function ConnectionDialog({ preset, onCreated, onCancel }: Props) {
     }
   }, [preset]);
 
-  async function submit(event: FormEvent<HTMLFormElement>) {
+  async function submit(event: SyntheticEvent<HTMLFormElement>) {
     event.preventDefault();
     setBusy(true);
     setError("");
@@ -139,15 +153,11 @@ export function ConnectionDialog({ preset, onCreated, onCancel }: Props) {
               <Icon name="close" />
             </Button>
           </div>
-          {preset && (
-            <p className="text-sm leading-6 text-muted-foreground wrap-anywhere">
-              {authType === "oauth"
-                ? "Continue to sign in and approve access. You’ll return here to see your tools."
-                : authType === "none"
-                  ? "No sign-in needed. Kozar will check the connection and show the available tools."
-                  : "Kozar will use your key to check the connection and load the available tools."}
+          {preset ? (
+            <p className="text-sm leading-6 wrap-anywhere text-muted-foreground">
+              {authDescription(authType)}
             </p>
-          )}
+          ) : null}
           {preset ? (
             <details className="space-y-4 text-sm">
               <summary className="cursor-pointer wrap-anywhere">
@@ -158,69 +168,85 @@ export function ConnectionDialog({ preset, onCreated, onCancel }: Props) {
           ) : (
             settings
           )}
-          {authType === "api_key" && (
-            <>
-              <label>
-                {preset?.name === "GitHub"
-                  ? "GitHub personal access token"
-                  : "API key"}
-                <input
-                  name="apiKey"
-                  type="password"
-                  required
-                  autoComplete="off"
-                  placeholder="Paste your server API key"
-                />
-              </label>
-              <details className="space-y-4 text-sm [&_summary]:cursor-pointer">
-                <summary>Custom authentication header</summary>
-                <div className="grid gap-4 lg:grid-cols-2">
-                  <label>
-                    Header name
-                    <input name="headerName" defaultValue="Authorization" />
-                  </label>
-                  <label>
-                    Value prefix
-                    <input
-                      name="headerPrefix"
-                      defaultValue="Bearer"
-                      placeholder="Leave empty for a raw key"
-                    />
-                  </label>
-                </div>
-              </details>
-            </>
-          )}
-          {authType === "oauth" && (
-            <>
-              <details className="space-y-4 text-sm [&_summary]:cursor-pointer">
-                <summary>Advanced OAuth settings</summary>
-                <OAuthClientFields />
-              </details>
-            </>
-          )}
-          {error && (
+          <ConnectionAuthFields authType={authType} presetName={preset?.name} />
+          {error ? (
             <p role="alert" className={errorStyle}>
               {error}
             </p>
-          )}
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <span className="text-sm leading-6 text-muted-foreground">
-              {authType === "oauth"
-                ? "Review permissions before sign-in."
-                : "Remote HTTPS servers only."}
-            </span>
-            <Button type="submit" disabled={busy}>
-              {busy
-                ? "Connecting…"
-                : authType === "oauth"
-                  ? "Save and review access"
-                  : "Save and test"}
-              <Icon name="arrow" />
-            </Button>
-          </div>
+          ) : null}
+          <ConnectionDialogFooter authType={authType} busy={busy} />
         </fieldset>
       </form>
     </dialog>
   );
+}
+
+function ConnectionDialogFooter({
+  authType,
+  busy,
+}: Readonly<{ authType: string; busy: boolean }>) {
+  let submitLabel =
+    authType === "oauth" ? "Save and review access" : "Save and test";
+  if (busy) submitLabel = "Connecting…";
+  return (
+    <div className="flex flex-wrap items-center justify-between gap-3">
+      <span className="text-sm leading-6 text-muted-foreground">
+        {authType === "oauth"
+          ? "Review permissions before sign-in."
+          : "Remote HTTPS servers only."}
+      </span>
+      <Button type="submit" disabled={busy}>
+        {submitLabel}
+        <Icon name="arrow" />
+      </Button>
+    </div>
+  );
+}
+
+function ConnectionAuthFields({
+  authType,
+  presetName,
+}: Readonly<{ authType: string; presetName?: string }>) {
+  if (authType === "api_key") {
+    return (
+      <>
+        <label>
+          {presetName === "GitHub" ? "GitHub personal access token" : "API key"}
+          <input
+            name="apiKey"
+            type="password"
+            required
+            autoComplete="off"
+            placeholder="Paste your server API key"
+          />
+        </label>
+        <details className="space-y-4 text-sm [&_summary]:cursor-pointer">
+          <summary>Custom authentication header</summary>
+          <div className="grid gap-4 lg:grid-cols-2">
+            <label>
+              Header name
+              <input name="headerName" defaultValue="Authorization" />
+            </label>
+            <label>
+              Value prefix
+              <input
+                name="headerPrefix"
+                defaultValue="Bearer"
+                placeholder="Leave empty for a raw key"
+              />
+            </label>
+          </div>
+        </details>
+      </>
+    );
+  }
+  if (authType === "oauth") {
+    return (
+      <details className="space-y-4 text-sm [&_summary]:cursor-pointer">
+        <summary>Advanced OAuth settings</summary>
+        <OAuthClientFields />
+      </details>
+    );
+  }
+  return null;
 }

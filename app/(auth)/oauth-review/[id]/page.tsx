@@ -10,15 +10,15 @@ import { ReviewForm } from "./review-form";
 
 type Props = { params: Promise<{ id: string }> };
 
-export default function Page({ params }: Props) {
+export default function Page({ params }: Readonly<Props>) {
   return (
-    <Suspense fallback={<p role="status">Checking requested permissions…</p>}>
+    <Suspense fallback={<output>Checking requested permissions…</output>}>
       <Review params={params} />
     </Suspense>
   );
 }
 
-async function Review({ params }: Props) {
+async function Review({ params }: Readonly<Props>) {
   const { userId } = await auth.protect();
   const { id } = await params;
   const connection = await getConnection(userId, id);

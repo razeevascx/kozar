@@ -11,7 +11,10 @@ import {
 } from "react";
 import { cn } from "cn";
 
-interface TabsProps extends Omit<ComponentProps<"div">, "defaultValue" | "onChange"> {
+interface TabsProps extends Omit<
+  ComponentProps<"div">,
+  "defaultValue" | "onChange"
+> {
   value?: string;
   defaultValue?: string;
   onValueChange?: (value: string) => void;
@@ -28,7 +31,8 @@ const TabsContext = createContext<{
 
 function useTabs() {
   const context = useContext(TabsContext);
-  if (!context) throw new Error("Tabs components must be rendered inside Tabs.");
+  if (!context)
+    throw new Error("Tabs components must be rendered inside Tabs.");
   return context;
 }
 
@@ -40,7 +44,7 @@ export function Tabs({
   orientation = "horizontal",
   children,
   ...props
-}: TabsProps) {
+}: Readonly<TabsProps>) {
   const id = useId();
   const [selected, setSelected] = useState(defaultValue);
   const select = useCallback(
@@ -51,7 +55,13 @@ export function Tabs({
     [value, onValueChange],
   );
   const context = useMemo(
-    () => ({ id, value: value ?? selected, orientation, variant: "default" as const, select }),
+    () => ({
+      id,
+      value: value ?? selected,
+      orientation,
+      variant: "default" as const,
+      select,
+    }),
     [id, value, selected, orientation, select],
   );
   return (
@@ -71,10 +81,14 @@ export function Tabs({
   );
 }
 
-function tabsListVariants({ variant = "default" }: { variant?: "default" | "line" } = {}) {
+function tabsListVariants({
+  variant = "default",
+}: { variant?: "default" | "line" } = {}) {
   return cn(
     "group/tabs-list inline-flex w-fit items-center justify-center text-muted-foreground group-data-[orientation=vertical]/tabs:h-fit group-data-[orientation=vertical]/tabs:flex-col",
-    variant === "line" ? "gap-1 bg-transparent" : "rounded-lg bg-muted dark:bg-[#131313] p-0.5",
+    variant === "line"
+      ? "gap-1 bg-transparent"
+      : "rounded-lg bg-muted dark:bg-[#131313] p-0.5",
   );
 }
 
@@ -86,11 +100,13 @@ export function TabsList({
 }: ComponentProps<"div"> & { variant?: "default" | "line" }) {
   const tabs = useTabs();
   const { orientation } = tabs;
+  const contextValue = useMemo(() => ({ ...tabs, variant }), [tabs, variant]);
   return (
-    <TabsContext.Provider value={{ ...tabs, variant }}>
+    <TabsContext.Provider value={contextValue}>
       <div
         {...props}
         role="tablist"
+        tabIndex={0}
         aria-orientation={orientation}
         data-slot="tabs-list"
         data-variant={variant}
@@ -102,21 +118,22 @@ export function TabsList({
             ...event.currentTarget.querySelectorAll<HTMLButtonElement>(
               '[role="tab"]:not(:disabled)',
             ),
-          ].filter((tab) => tab.closest('[role="tablist"]') === event.currentTarget);
+          ].filter(
+            (tab) => tab.closest('[role="tablist"]') === event.currentTarget,
+          );
           const index = triggers.indexOf(event.target as HTMLButtonElement);
           if (index < 0) return;
-          const forward = orientation === "horizontal" ? "ArrowRight" : "ArrowDown";
-          const backward = orientation === "horizontal" ? "ArrowLeft" : "ArrowUp";
-          const next =
-            event.key === "Home"
-              ? triggers[0]
-              : event.key === "End"
-                ? triggers.at(-1)
-                : event.key === forward
-                  ? triggers[(index + 1) % triggers.length]
-                  : event.key === backward
-                    ? triggers[(index - 1 + triggers.length) % triggers.length]
-                    : undefined;
+          const forward =
+            orientation === "horizontal" ? "ArrowRight" : "ArrowDown";
+          const backward =
+            orientation === "horizontal" ? "ArrowLeft" : "ArrowUp";
+          let next: HTMLButtonElement | undefined;
+          if (event.key === "Home") next = triggers[0];
+          else if (event.key === "End") next = triggers.at(-1);
+          else if (event.key === forward)
+            next = triggers[(index + 1) % triggers.length];
+          else if (event.key === backward)
+            next = triggers[(index - 1 + triggers.length) % triggers.length];
           if (!next) return;
           event.preventDefault();
           next.focus();
@@ -150,10 +167,10 @@ export function TabsTrigger({
       data-slot="tabs-trigger"
       data-active={active ? "" : undefined}
       className={cn(
-        "relative inline-flex min-h-8 items-center justify-center gap-1.5 rounded-md border border-transparent text-sm font-medium whitespace-nowrap text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0 group-data-[orientation=vertical]/tabs:w-full group-data-[orientation=vertical]/tabs:justify-start",
+        "relative inline-flex min-h-8 items-center justify-center gap-1.5 rounded-md border border-transparent text-sm font-medium whitespace-nowrap text-muted-foreground transition-colors group-data-[orientation=vertical]/tabs:w-full group-data-[orientation=vertical]/tabs:justify-start hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0",
         tabs.variant === "line"
-          ? "flex-none px-3 pb-2.5 pt-1 data-active:bg-transparent data-active:text-foreground after:absolute after:bg-foreground after:opacity-0 after:transition-opacity data-active:after:opacity-100 group-data-[orientation=horizontal]/tabs:after:inset-x-0 group-data-[orientation=horizontal]/tabs:after:bottom-0 group-data-[orientation=horizontal]/tabs:after:h-0.5 group-data-[orientation=vertical]/tabs:after:inset-y-0 group-data-[orientation=vertical]/tabs:after:-right-1 group-data-[orientation=vertical]/tabs:after:w-0.5"
-          : "flex-1 px-3 py-1 data-active:bg-secondary/15 dark:data-active:bg-[#282727] data-active:text-foreground",
+          ? "flex-none px-3 pt-1 pb-2.5 after:absolute after:bg-foreground after:opacity-0 after:transition-opacity group-data-[orientation=horizontal]/tabs:after:inset-x-0 group-data-[orientation=horizontal]/tabs:after:bottom-0 group-data-[orientation=horizontal]/tabs:after:h-0.5 group-data-[orientation=vertical]/tabs:after:inset-y-0 group-data-[orientation=vertical]/tabs:after:-right-1 group-data-[orientation=vertical]/tabs:after:w-0.5 data-active:bg-transparent data-active:text-foreground data-active:after:opacity-100"
+          : "flex-1 px-3 py-1 data-active:bg-secondary/15 data-active:text-foreground dark:data-active:bg-[#282727]",
         className,
       )}
       onClick={(event) => {

@@ -28,12 +28,14 @@ export default async function AgentsPage() {
   );
 }
 
-function AgentHeader({ count }: { count?: number }) {
+function AgentHeader({ count }: Readonly<{ count?: number }>) {
   return (
     <h2 className="mt-10 mb-5 text-lg font-semibold">
       Client access and activity
       {count !== undefined && (
-        <span className="ml-2 rounded-md bg-muted px-2 py-1 text-xs tabular-nums">{count}</span>
+        <span className="ml-2 rounded-md bg-muted px-2 py-1 text-xs tabular-nums">
+          {count}
+        </span>
       )}
     </h2>
   );
@@ -43,7 +45,11 @@ function AgentListSkeleton() {
   return (
     <>
       <AgentHeader />
-      <Card role="status" aria-label="Loading clients" className="h-60 p-5">
+      <Card
+        aria-live="polite"
+        aria-label="Loading clients"
+        className="h-60 p-5"
+      >
         <div className="h-11 w-44 rounded-lg bg-muted motion-safe:animate-pulse" />
         <div className="mt-6 h-28 rounded-lg bg-muted motion-safe:animate-pulse" />
       </Card>
@@ -51,8 +57,11 @@ function AgentListSkeleton() {
   );
 }
 
-async function AgentList({ userId }: { userId: string }) {
-  const [agents, servers] = await Promise.all([listAgents(userId), serverChoices(userId)]);
+async function AgentList({ userId }: Readonly<{ userId: string }>) {
+  const [agents, servers] = await Promise.all([
+    listAgents(userId),
+    serverChoices(userId),
+  ]);
 
   return (
     <>
@@ -62,8 +71,9 @@ async function AgentList({ userId }: { userId: string }) {
           <Icon name="agents" width={32} height={32} />
           <h3 className="text-lg font-semibold">No client activity yet</h3>
           <p className="max-w-md text-sm leading-6 text-muted-foreground">
-            Add your gateway URL to an MCP client and sign in. Already connected?
-            Refresh the tool list in your client, then reload this page.
+            Add your gateway URL to an MCP client and sign in. Already
+            connected? Refresh the tool list in your client, then reload this
+            page.
           </p>
         </Card>
       ) : (
@@ -78,27 +88,45 @@ async function AgentList({ userId }: { userId: string }) {
                   <div className="min-w-0 wrap-anywhere">
                     <h3 className="font-semibold">{agent.name}</h3>
                     <p className="text-sm text-muted-foreground">
-                      {agent.token ? "Gateway token" : "OAuth"}{agent.version && ` · Version ${agent.version}`}
+                      {agent.token ? "Gateway token" : "OAuth"}
+                      {agent.version ? ` · Version ${agent.version}` : null}
                     </p>
                   </div>
                 </header>
-                {!agent.token && <ClientAccess clientId={agent.clientId} initial={agent.permissions} servers={servers} />}
-                <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-3 border-t border-border p-5 text-sm tabular-nums [&_dt]:text-muted-foreground [&_dd]:text-right [&_dd]:wrap-anywhere">
+                {!agent.token && (
+                  <ClientAccess
+                    clientId={agent.clientId}
+                    initial={agent.permissions}
+                    servers={servers}
+                  />
+                )}
+                <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-3 border-t border-border p-5 text-sm tabular-nums [&_dd]:text-right [&_dd]:wrap-anywhere [&_dt]:text-muted-foreground">
                   <dt>Last seen</dt>
-                  <dd>{agent.requests ? timestamp.format(agent.lastSeen) + " UTC" : "Awaiting connection"}</dd>
+                  <dd>
+                    {agent.requests
+                      ? timestamp.format(agent.lastSeen) + " UTC"
+                      : "Awaiting connection"}
+                  </dd>
                   <dt>First seen</dt>
-                  <dd>{agent.requests ? timestamp.format(agent.firstSeen) + " UTC" : "—"}</dd>
+                  <dd>
+                    {agent.requests
+                      ? timestamp.format(agent.firstSeen) + " UTC"
+                      : "—"}
+                  </dd>
                   <dt>Requests</dt>
                   <dd>{agent.requests.toLocaleString("en-GB")}</dd>
                   <dt>{agent.token ? "Token ID" : "Client ID"}</dt>
-                  <dd className="font-mono text-xs">{agent.clientId.replace(/^token:/, "")}</dd>
+                  <dd className="font-mono text-xs">
+                    {agent.clientId.replace(/^token:/, "")}
+                  </dd>
                 </dl>
               </Card>
             ))}
           </div>
           <p className="mt-5 text-sm text-muted-foreground">
-            Each card represents one OAuth client or gateway token. Past activity can remain visible
-            after a client disconnects or loses access.
+            Each card represents one OAuth client or gateway token. Past
+            activity can remain visible after a client disconnects or loses
+            access.
           </p>
         </>
       )}

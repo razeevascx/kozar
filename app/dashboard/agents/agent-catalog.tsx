@@ -1,5 +1,10 @@
 import {
-  ClaudeAI, ClaudeCode, CodexLight, CursorLight, OpenAILight, VisualStudioCode,
+  ClaudeAI,
+  ClaudeCode,
+  CodexLight,
+  CursorLight,
+  OpenAILight,
+  VisualStudioCode,
 } from "@ridemountainpig/svgl-react";
 import { ChevronRight, ExternalLink } from "lucide-react";
 import { CodeBlock } from "@/components/hangry-ui/components/code-block";
@@ -77,10 +82,15 @@ const guides = [
 
 export async function AgentCatalog() {
   const url = await getGatewayUrl();
-  const local = ["localhost", "127.0.0.1", "[::1]"].includes(new URL(url).hostname);
+  const local = ["localhost", "127.0.0.1", "[::1]"].includes(
+    new URL(url).hostname,
+  );
 
   return (
-    <section aria-label="Client setup" className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+    <section
+      aria-label="Client setup"
+      className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3"
+    >
       {guides.map(({ name, logo: Logo, method, steps, docs }) => (
         <Sheet
           key={name}
@@ -94,32 +104,66 @@ export async function AgentCatalog() {
               </span>
               <span className="min-w-0">
                 <span className="block font-semibold">{name}</span>
-                <span className="block text-sm text-muted-foreground">{method}</span>
+                <span className="block text-sm text-muted-foreground">
+                  {method}
+                </span>
               </span>
-              <ChevronRight className="ml-auto text-muted-foreground" size={18} aria-hidden="true" />
+              <ChevronRight
+                className="ml-auto text-muted-foreground"
+                size={18}
+                aria-hidden="true"
+              />
             </>
           }
           title={`Connect ${name}`}
           description="Choose which servers this client can access during sign-in. If no prompt appears, return to Agents to set permissions and refresh the client’s tools."
         >
           <div className="space-y-6">
-            {local && (name === "ChatGPT" || name === "Claude") ? (
-              <p className="text-sm text-amber-800 dark:text-amber-300">
-                {name} can’t reach Kozar on this computer. Open your hosted Kozar
-                dashboard over HTTPS, then return to Agents and choose {name} to
-                copy the public gateway URL.
-              </p>
-            ) : name === "Cursor" ? (
-              <CodeBlock language="json" filename="mcp.json" code={gatewayJson(url)} />
-            ) : name === "Claude Code" ? (
-              <CodeBlock language="bash" filename="Terminal" code={`claude mcp add --transport http kozar ${url}`} />
-            ) : (
-              <CodeBlock language="text" filename="Gateway URL" code={url} />
-            )}
+            {(() => {
+              if (local && (name === "ChatGPT" || name === "Claude")) {
+                return (
+                  <p className="text-sm text-amber-800 dark:text-amber-300">
+                    {name} can’t reach Kozar on this computer. Open your hosted
+                    Kozar dashboard over HTTPS, then return to Agents and choose{" "}
+                    {name} to copy the public gateway URL.
+                  </p>
+                );
+              }
+              if (name === "Cursor") {
+                return (
+                  <CodeBlock
+                    language="json"
+                    filename="mcp.json"
+                    code={gatewayJson(url)}
+                  />
+                );
+              }
+              if (name === "Claude Code") {
+                return (
+                  <CodeBlock
+                    language="bash"
+                    filename="Terminal"
+                    code={`claude mcp add --transport http kozar ${url}`}
+                  />
+                );
+              }
+              return (
+                <CodeBlock language="text" filename="Gateway URL" code={url} />
+              );
+            })()}
             <ol className="list-decimal space-y-4 pl-5 text-sm leading-6 marker:font-semibold">
-              {steps.map((step) => <li key={step} className="pl-2">{step}</li>)}
+              {steps.map((step) => (
+                <li key={step} className="pl-2">
+                  {step}
+                </li>
+              ))}
             </ol>
-            <a href={docs} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 text-sm font-medium hover:underline">
+            <a
+              href={docs}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2 text-sm font-medium hover:underline"
+            >
               {name} setup guide <ExternalLink size={15} aria-hidden="true" />
             </a>
           </div>

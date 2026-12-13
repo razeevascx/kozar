@@ -40,14 +40,17 @@ export const Sheet = memo(function Sheet({
       ? "calc(-100% - var(--spacing) * 4)"
       : "calc(100% + var(--spacing) * 4)";
   const placement = {
-    bottom: "inset-x-0 bottom-4 top-auto mx-auto max-h-[85dvh] w-full sm:max-w-xl",
+    bottom:
+      "inset-x-0 bottom-4 top-auto mx-auto max-h-[85dvh] w-full sm:max-w-xl",
     top: "inset-x-0 top-4 bottom-auto mx-auto max-h-[85dvh] w-full sm:max-w-xl",
     left: "top-1/2 bottom-auto left-4 right-auto -translate-y-1/2 max-h-[calc(100dvh-var(--spacing)*8)] w-[calc(100%-var(--spacing)*8)] sm:max-w-md",
     right:
       "top-1/2 bottom-auto right-4 left-auto -translate-y-1/2 max-h-[calc(100dvh-var(--spacing)*8)] w-[calc(100%-var(--spacing)*8)] sm:max-w-md",
   }[side];
   const expandedWidth = horizontal ? "calc(100% - var(--spacing) * 8)" : "100%";
-  const expandedHeight = horizontal ? "calc(100dvh - var(--spacing) * 8)" : "auto";
+  const expandedHeight = horizontal
+    ? "calc(100dvh - var(--spacing) * 8)"
+    : "auto";
 
   const openSheet = () => {
     const sheet = dialog.current;
@@ -83,7 +86,7 @@ export const Sheet = memo(function Sheet({
         type="button"
         aria-haspopup="dialog"
         className={triggerClassName}
-        onClick={() => void openSheet()}
+        onClick={() => openSheet()}
       >
         {triggerLabel}
       </button>
@@ -103,19 +106,19 @@ export const Sheet = memo(function Sheet({
         data-side={side}
         className={`fixed my-0 max-w-none overflow-x-hidden overflow-y-auto rounded-lg surface-raised p-0 text-card-foreground backdrop:bg-black/60 ${placement}`}
       >
-        {horizontal && (
+        {horizontal ? (
           <div
             aria-hidden="true"
             data-slot="sheet-handle"
             className={`pointer-events-none absolute top-1/2 z-10 h-10 w-1 -translate-y-1/2 bg-muted-foreground/40 ${side === "left" ? "right-2" : "left-2"}`}
           />
-        )}
+        ) : null}
         <Card
           title=""
           description=""
           className={`relative max-w-none! border-0! ${horizontal ? "min-h-full" : ""}`}
         >
-          <div className="absolute right-3 top-3 z-10">
+          <div className="absolute top-3 right-3 z-10">
             <Button
               type="button"
               variant="ghost"
@@ -134,13 +137,13 @@ export const Sheet = memo(function Sheet({
             />
           )}
           <div className="min-w-0">
-            <h2 id={`${id}-title`} className="typography-section-title pr-12">
+            <h2 id={`${id}-title`} className="pr-12 typography-section-title">
               {title}
             </h2>
             <p id={`${id}-description`} className="mt-3 typography-body">
               {description}
             </p>
-            {children && <div className="mt-6">{children}</div>}
+            {children ? <div className="mt-6">{children}</div> : null}
           </div>
         </Card>
       </m.dialog>

@@ -57,15 +57,38 @@ const languageIcons: Record<string, ComponentType<SVGProps<SVGSVGElement>>> = {
   py: Python,
 };
 
+type PackageManager = "bun" | "npm" | "pnpm" | "yarn";
+
 interface CodeBlockProps {
   code?: string;
   language?: string;
   filename?: string;
   showLineNumbers?: boolean;
-  commands?: Record<"bun" | "npm" | "pnpm" | "yarn", string>;
-  packageManager?: "bun" | "npm" | "pnpm" | "yarn";
-  onPackageManagerChange?: (manager: "bun" | "npm" | "pnpm" | "yarn") => void;
+  commands?: Record<PackageManager, string>;
+  packageManager?: PackageManager;
+  onPackageManagerChange?: (manager: PackageManager) => void;
   className?: string;
+}
+
+function copyAriaLabel(filename: string) {
+  return filename ? `Copy ${filename}` : "Copy code";
+}
+
+function copySuccessMessage(commands: unknown, language: string) {
+  if (commands) return "Install command copied";
+  return language === "text" ? "Text copied" : "Code copied";
+}
+
+function shouldShowLineNumbers(
+  showLineNumbers: boolean | undefined,
+  commands: unknown,
+  language: string,
+) {
+  return (
+    showLineNumbers ??
+    (!commands &&
+      !["text", "bash", "sh", "shell"].includes(language.toLowerCase()))
+  );
 }
 
 export function CodeBlock({
@@ -77,25 +100,25 @@ export function CodeBlock({
   packageManager,
   onPackageManagerChange,
   className = "",
-}: CodeBlockProps = {}) {
-  const [manager, setManager] = useState<"bun" | "npm" | "pnpm" | "yarn">("bun");
+}: Readonly<CodeBlockProps> = {}) {
+  const [manager, setManager] = useState<"bun" | "npm" | "pnpm" | "yarn">(
+    "bun",
+  );
   const selectedManager = packageManager ?? manager;
   const displayedCode = commands ? commands[selectedManager] : code;
   const displayedLanguage = commands ? "bash" : language;
-  const [copyResult, setCopyResult] = useState<{ code: string; success: boolean }>();
-  const currentResult = copyResult?.code === displayedCode ? copyResult : undefined;
+  const [copyResult, setCopyResult] = useState<{
+    code: string;
+    success: boolean;
+  }>();
+  const currentResult =
+    copyResult?.code === displayedCode ? copyResult : undefined;
 
   async function copyCode() {
     try {
       await navigator.clipboard.writeText(displayedCode);
       setCopyResult({ code: displayedCode, success: true });
-      toast.success(
-        commands
-          ? "Install command copied"
-          : displayedLanguage === "text"
-            ? "Text copied"
-            : "Code copied",
-      );
+      toast.success(copySuccessMessage(commands, displayedLanguage));
     } catch {
       setCopyResult({ code: displayedCode, success: false });
       toast.error("Could not copy. Select the text and copy it manually.");
@@ -103,38 +126,37 @@ export function CodeBlock({
   }
 
   const content = (
-    <div className={!commands ? "relative pr-12" : undefined}>
+    <div className={commands ? undefined : "relative pr-12"}>
       {!commands && (
-        <button
-          type="button"
-          aria-label={filename ? `Copy ${filename}` : "Copy code"}
-          title={currentResult?.success ? "Copied!" : "Copy code"}
-          onClick={copyCode}
-          className="absolute right-2 top-2 inline-flex size-9 items-center justify-center hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring"
-        >
-          <CopyFeedback copied={currentResult?.success} />
-        </button>
+        <CodeBlockCopyButton
+          label={copyAriaLabel(filename)}
+          copied={currentResult?.success}
+          onCopy={copyCode}
+        />
       )}
-      {!commands && filename && (
+      {!commands && filename ? (
         <div className="px-4 pt-4 [&+pre]:pt-0">
           <CodeLanguageLabel language={displayedLanguage} filename={filename} />
         </div>
-      )}
+      ) : null}
       <CodeBlockRenderer
         code={displayedCode}
         language={displayedLanguage}
         filename={filename}
-        showLineNumbers={
-          showLineNumbers ??
-          (!commands && !["text", "bash", "sh", "shell"].includes(language.toLowerCase()))
-        }
+        showLineNumbers={shouldShowLineNumbers(
+          showLineNumbers,
+          commands,
+          language,
+        )}
         packageManager={commands ? selectedManager : undefined}
       />
     </div>
   );
 
   return (
-    <div className={`lazy-code-block relative w-full min-w-0 text-card-foreground ${className}`}>
+    <div
+      className={`lazy-code-block relative w-full min-w-0 text-card-foreground ${className}`}
+    >
       {commands ? (
         <Tabs
           value={selectedManager}
@@ -156,27 +178,52 @@ export function CodeBlock({
           ))}
         </Tabs>
       ) : (
-        <div className="overflow-hidden rounded-lg surface-raised">{content}</div>
+        <div className="overflow-hidden rounded-lg surface-raised">
+          {content}
+        </div>
       )}
-      <span
-        role="status"
+      <output
         className={
           currentResult && !currentResult.success
             ? "block border-t border-border px-4 py-2 text-xs text-muted-foreground"
             : "sr-only"
         }
       >
-        {currentResult?.success
-          ? "Code copied to clipboard."
-          : currentResult
-            ? "Could not copy. Select the code and copy it manually."
-            : ""}
-      </span>
+        {copyStatusText(currentResult)}
+      </output>
     </div>
   );
 }
 
-function CodeBlockHeader({ copied, onCopy }: { copied?: boolean; onCopy: () => void }) {
+function copyStatusText(result: { success: boolean } | undefined) {
+  if (!result) return "";
+  return result.success
+    ? "Code copied to clipboard."
+    : "Could not copy. Select the code and copy it manually.";
+}
+
+function CodeBlockCopyButton({
+  label,
+  copied,
+  onCopy,
+}: Readonly<{ label: string; copied?: boolean; onCopy: () => void }>) {
+  return (
+    <button
+      type="button"
+      aria-label={label}
+      title={copied ? "Copied!" : "Copy code"}
+      onClick={onCopy}
+      className="absolute top-2 right-2 inline-flex size-9 items-center justify-center hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring"
+    >
+      <CopyFeedback copied={copied} />
+    </button>
+  );
+}
+
+function CodeBlockHeader({
+  copied,
+  onCopy,
+}: Readonly<{ copied?: boolean; onCopy: () => void }>) {
   return (
     <div className="flex items-center justify-between gap-3">
       <PackageManagerTabs />
@@ -199,13 +246,13 @@ const CodeBlockRenderer = memo(function CodeBlockRenderer({
   filename,
   showLineNumbers,
   packageManager,
-}: {
+}: Readonly<{
   code: string;
   language: string;
   filename: string;
   showLineNumbers: boolean;
   packageManager?: string;
-}) {
+}>) {
   const languageId =
     (
       {
@@ -227,25 +274,32 @@ const CodeBlockRenderer = memo(function CodeBlockRenderer({
   return (
     <pre
       tabIndex={0}
-      aria-label={
-        filename
-          ? `Code from ${filename}`
-          : packageManager
-            ? `${packageManager} installation command`
-            : `${language || "Plain text"} code`
-      }
-      className="flex max-w-full gap-4 overflow-x-auto scrollbar-none [&::-webkit-scrollbar]:hidden p-4 font-mono text-sm leading-6 focus-visible:outline-2 focus-visible:outline-ring"
+      aria-label={(() => {
+        if (filename) return `Code from ${filename}`;
+        if (packageManager) return `${packageManager} installation command`;
+        return `${language || "Plain text"} code`;
+      })()}
+      className="flex max-w-full scrollbar-none gap-4 overflow-x-auto p-4 font-mono text-sm leading-6 focus-visible:outline-2 focus-visible:outline-ring [&::-webkit-scrollbar]:hidden"
     >
-      {showLineNumbers && (
-        <span aria-hidden="true" className="shrink-0 select-none text-right text-muted-foreground">
-          {code.split("\n").map((_, index) => index + 1).join("\n")}
+      {showLineNumbers ? (
+        <span
+          aria-hidden="true"
+          className="shrink-0 text-right text-muted-foreground select-none"
+        >
+          {code
+            .split("\n")
+            .map((_, index) => index + 1)
+            .join("\n")}
         </span>
-      )}
+      ) : null}
       {highlighted === null ? (
-        <code className="font-mono whitespace-pre-wrap wrap-anywhere">{code}</code>
+        <code className="font-mono wrap-anywhere whitespace-pre-wrap">
+          {code}
+        </code>
       ) : (
         <code
-          className="hljs min-w-max font-mono [&_.hljs-attr]:text-violet-700 dark:[&_.hljs-attr]:text-violet-300 [&_.hljs-string]:text-blue-700 dark:[&_.hljs-string]:text-sky-300 [&_.hljs-keyword]:text-emerald-700 dark:[&_.hljs-keyword]:text-emerald-300 [&_.hljs-comment]:text-muted-foreground [&_.hljs-punctuation]:text-muted-foreground"
+          className="hljs min-w-max font-mono [&_.hljs-attr]:text-violet-700 dark:[&_.hljs-attr]:text-violet-300 [&_.hljs-comment]:text-muted-foreground [&_.hljs-keyword]:text-emerald-700 dark:[&_.hljs-keyword]:text-emerald-300 [&_.hljs-punctuation]:text-muted-foreground [&_.hljs-string]:text-blue-700 dark:[&_.hljs-string]:text-sky-300"
+          // eslint-disable-next-line react/no-danger -- hljs-highlighted HTML
           dangerouslySetInnerHTML={{ __html: highlighted }}
         />
       )}
@@ -288,7 +342,7 @@ const CodeLanguageLabel = memo(function CodeLanguageLabel({
       className="flex min-w-0 items-center gap-2 font-mono text-sm leading-6"
       style={commentStyle}
     >
-      <span aria-hidden="true">{"//"}</span>
+      <span aria-hidden="true">&#47;&#47;</span>
       <LanguageIcon
         width={16}
         height={16}

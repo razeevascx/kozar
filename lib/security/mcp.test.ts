@@ -6,7 +6,7 @@ import { parseRemoteUrl, isPublicAddress } from "./remote-url";
 import { scopeChallenge } from "../mcp/scope-challenge";
 import { bindState, stateCookie, verifyBrowser } from "../mcp/oauth-browser";
 
-test("gateway browser origins require the app origin or an exact configured origin", () => {
+await test("gateway browser origins require the app origin or an exact configured origin", () => {
   const resource = "https://gateway.example/mcp";
   const extra = "https://client.example, http://localhost:7000";
   for (const origin of [
@@ -27,7 +27,7 @@ test("gateway browser origins require the app origin or an exact configured orig
   }
 });
 
-test("consent permits loopback redirects while upstream requests require public HTTPS", () => {
+await test("consent permits loopback redirects while upstream requests require public HTTPS", () => {
   assert.ok(validConsentRedirect("http://127.0.0.1:4321/return"));
   assert.ok(validConsentRedirect("https://app.example/callback"));
   for (const value of [
@@ -47,11 +47,13 @@ test("consent permits loopback redirects while upstream requests require public 
   ]) {
     assert.throws(() => parseRemoteUrl(value));
   }
+  // eslint-disable-next-line sonarjs/no-hardcoded-ip -- test fixture IPv6 address
   assert.equal(isPublicAddress("2001::1"), false);
+  // eslint-disable-next-line sonarjs/no-hardcoded-ip -- test fixture IPv6 address
   assert.equal(isPublicAddress("2606:4700:4700::1111"), true);
 });
 
-test("OAuth browser state is authenticated and unambiguous", () => {
+await test("OAuth browser state is authenticated and unambiguous", () => {
   const original = process.env.ENCRYPTION_KEY;
   process.env.ENCRYPTION_KEY = randomBytes(32).toString("base64");
   try {
@@ -75,7 +77,7 @@ test("OAuth browser state is authenticated and unambiguous", () => {
   }
 });
 
-test("scope challenges retain only advertised permissions without provider error details", () => {
+await test("scope challenges retain only advertised permissions without provider error details", () => {
   const headers = {
     "WWW-Authenticate":
       'Bearer error="insufficient_scope", scope="docs:read unknown", error_description="private"',

@@ -9,13 +9,15 @@ export const sections = [
     href: "/dashboard/apps",
     label: "Apps",
     icon: "library",
-    description: "Connect a remote MCP server to make its tools available to your agents.",
+    description:
+      "Connect a remote MCP server to make its tools available to your agents.",
   },
   {
     href: "/dashboard/connections",
     label: "Connections",
     icon: "server",
-    description: "Connect each remote MCP server once and reuse it through Kozar.",
+    description:
+      "Connect each remote MCP server once and reuse it through Kozar.",
   },
   {
     href: "/dashboard/agents",
@@ -31,4 +33,7 @@ export const sections = [
   },
 ] as const;
 
-export const connectionLogs = { label: "Connection logs", description: "Review the latest 50 tool calls and 50 connection updates." };
+export const connectionLogs = {
+  label: "Connection logs",
+  description: "Review the latest 50 tool calls and 50 connection updates.",
+};

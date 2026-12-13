@@ -23,7 +23,8 @@ export const categories = [
       {
         name: "PostHog",
         logo: PostHog,
-        description: "Analyze product usage, explore insights and manage feature flags.",
+        description:
+          "Analyze product usage, explore insights and manage feature flags.",
         url: "https://mcp.posthog.com/mcp",
         authType: "oauth",
         docs: "https://posthog.com/docs/model-context-protocol",
@@ -45,7 +46,8 @@ export const categories = [
       {
         name: "Cloudflare",
         logo: Cloudflare,
-        description: "Explore Cloudflare services and manage resources in your account.",
+        description:
+          "Explore Cloudflare services and manage resources in your account.",
         url: "https://mcp.cloudflare.com/mcp",
         authType: "oauth",
         docs: "https://developers.cloudflare.com/agents/model-context-protocol/mcp-servers-for-cloudflare/",
@@ -53,7 +55,8 @@ export const categories = [
       {
         name: "Neon",
         logo: Neon,
-        description: "Explore Postgres schemas, run queries and manage database branches.",
+        description:
+          "Explore Postgres schemas, run queries and manage database branches.",
         url: "https://mcp.neon.tech/mcp",
         authType: "oauth",
         docs: "https://neon.com/docs/ai/neon-mcp-server",
@@ -61,7 +64,8 @@ export const categories = [
       {
         name: "Supabase",
         logo: Supabase,
-        description: "Inspect tables, query Postgres and manage project migrations.",
+        description:
+          "Inspect tables, query Postgres and manage project migrations.",
         url: "https://mcp.supabase.com/mcp",
         authType: "oauth",
         docs: "https://supabase.com/docs/guides/getting-started/mcp",
@@ -69,7 +73,8 @@ export const categories = [
       {
         name: "Vercel",
         logo: VercelLight,
-        description: "Check deployment status, inspect build logs and manage projects.",
+        description:
+          "Check deployment status, inspect build logs and manage projects.",
         url: "https://mcp.vercel.com",
         authType: "oauth",
         docs: "https://vercel.com/docs/mcp/vercel-mcp",
@@ -83,7 +88,8 @@ export const categories = [
       {
         name: "Figma",
         logo: Figma,
-        description: "Read design files and inspect component details and variables.",
+        description:
+          "Read design files and inspect component details and variables.",
         url: "https://mcp.figma.com/mcp",
         authType: "oauth",
         docs: "https://developers.figma.com/docs/figma-mcp-server/remote-server-installation/",
@@ -113,7 +119,8 @@ export const categories = [
       {
         name: "GitHub",
         logo: GitHubLight,
-        description: "Browse repositories, review pull requests and manage issues.",
+        description:
+          "Browse repositories, review pull requests and manage issues.",
         url: "https://api.githubcopilot.com/mcp/",
         authType: "api_key",
         docs: "https://github.com/github/github-mcp-server#remote-github-mcp-server",
@@ -121,7 +128,8 @@ export const categories = [
       {
         name: "Sentry",
         logo: Sentry,
-        description: "Investigate errors and find related events across your projects.",
+        description:
+          "Investigate errors and find related events across your projects.",
         url: "https://mcp.sentry.dev/mcp",
         authType: "oauth",
         docs: "https://mcp.sentry.dev/",
@@ -143,7 +151,8 @@ export const categories = [
       {
         name: "Atlassian",
         logo: Atlassian,
-        description: "Find Jira issues and search team knowledge in Confluence.",
+        description:
+          "Find Jira issues and search team knowledge in Confluence.",
         url: "https://mcp.atlassian.com/v2/mcp",
         authType: "oauth",
         docs: "https://support.atlassian.com/atlassian-rovo-mcp-server/docs/getting-started-with-the-atlassian-remote-mcp-server/",
@@ -151,7 +160,8 @@ export const categories = [
       {
         name: "Linear",
         logo: Linear,
-        description: "Find issues, create tasks and track progress across projects.",
+        description:
+          "Find issues, create tasks and track progress across projects.",
         url: "https://mcp.linear.app/mcp",
         authType: "oauth",
         docs: "https://linear.app/docs/mcp",

@@ -2,6 +2,7 @@ import { allowedGatewayOrigin } from "../security/origins";
 import type { TokenPermissions } from "../auth/token-permissions";
 import { WebStandardStreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/webStandardStreamableHttp.js";
 import type { ClerkClient } from "@clerk/backend";
+// eslint-disable-next-line sonarjs/deprecation -- low-level Server is required for raw request handlers
 import type { Server } from "@modelcontextprotocol/sdk/server/index.js";
 import { clerkInstrumentHandler } from "@clerk/mcp-tools/next";
 import type { AuthInfo } from "@modelcontextprotocol/sdk/server/auth/types.js";
@@ -13,52 +14,99 @@ function corsHeaders(origin: string | null): Headers {
   const headers = new Headers({
     Vary: "Origin",
     "Access-Control-Allow-Methods": "POST, GET, DELETE, OPTIONS",
-    "Access-Control-Allow-Headers": "Authorization, Content-Type, Accept, MCP-Protocol-Version, MCP-Session-Id, Last-Event-ID",
-    "Access-Control-Expose-Headers": "WWW-Authenticate, MCP-Session-Id, MCP-Protocol-Version",
+    "Access-Control-Allow-Headers":
+      "Authorization, Content-Type, Accept, MCP-Protocol-Version, MCP-Session-Id, Last-Event-ID",
+    "Access-Control-Expose-Headers":
+      "WWW-Authenticate, MCP-Session-Id, MCP-Protocol-Version",
     "Cache-Control": "no-store",
   });
   if (origin) headers.set("Access-Control-Allow-Origin", origin);
   return headers;
 }
 
-type ServerFactory = (userId: string, permissions: TokenPermissions | null) => Server;
-type Caller = { permissions: TokenPermissions | null; userId: string; clientId?: string; authInfo?: AuthInfo };
+// eslint-disable-next-line sonarjs/deprecation -- low-level Server is required for raw request handlers
+type ServerFactory = (
+  userId: string,
+  permissions: TokenPermissions | null,
+) => Server;
+type Caller = {
+  permissions: TokenPermissions | null;
+  userId: string;
+  clientId?: string;
+  authInfo?: AuthInfo;
+};
 
 function unauthorized(config: GatewayConfig) {
-  return Response.json({ error: "Invalid gateway credentials." }, {
-    status: 401,
-    headers: { "WWW-Authenticate": `Bearer resource_metadata="${config.metadataUrl}", error="invalid_token"` },
-  });
+  return Response.json(
+    { error: "Invalid gateway credentials." },
+    {
+      status: 401,
+      headers: {
+        "WWW-Authenticate": `Bearer resource_metadata="${config.metadataUrl}", error="invalid_token"`,
+      },
+    },
+  );
 }
 
 export async function handleRequest(
-  request: Request, config: GatewayConfig, clerk: ClerkClient,
-  createGatewayServer: ServerFactory, reporting = true,
+  request: Request,
+  config: GatewayConfig,
+  clerk: ClerkClient,
+  createGatewayServer: ServerFactory,
+  reporting = true,
 ): Promise<Response> {
   const origin = request.headers.get("origin");
   if (origin !== null && !allowedGatewayOrigin(origin, config.resource)) {
-    return new Response(null, { status: 403, headers: { Vary: "Origin", "Cache-Control": "no-store" } });
+    return new Response(null, {
+      status: 403,
+      headers: { Vary: "Origin", "Cache-Control": "no-store" },
+    });
   }
   const headers = corsHeaders(origin);
-  if (request.method === "OPTIONS") return new Response(null, { status: 204, headers });
+  if (request.method === "OPTIONS")
+    return new Response(null, { status: 204, headers });
 
   let response: Response;
-  const token = /^Bearer +(ak_\S+)$/i.exec(request.headers.get("authorization") ?? "")?.[1];
+  const token = /^Bearer +(ak_\S+)$/i.exec(
+    request.headers.get("authorization") ?? "",
+  )?.[1];
   if (request.url !== config.resource) {
     response = unauthorized(config);
   } else if (token) {
-    const caller = await verifyGatewayToken(clerk.apiKeys, token, config.resource);
+    const caller = await verifyGatewayToken(
+      clerk.apiKeys,
+      token,
+      config.resource,
+    );
     response = caller
       ? await serve(request, createGatewayServer, caller, reporting)
       : unauthorized(config);
   } else {
-    const route = clerkInstrumentHandler(async (req, { authInfo }) => {
-      const userId = gatewayUser(authInfo, config);
-      if (!userId || !authInfo?.clientId || authInfo.clientId.startsWith("token:")) return unauthorized(config);
-      const { clientAccess } = await import("../auth/client-permissions");
-      const permissions = await clientAccess(userId, authInfo.clientId);
-      return serve(req, createGatewayServer, { permissions, userId, clientId: authInfo?.clientId, authInfo }, reporting);
-    }, { resourceUrl: config.resource, clerkClient: clerk, reporting, discoverable: false });
+    const route = clerkInstrumentHandler(
+      async (req, { authInfo }) => {
+        const userId = gatewayUser(authInfo, config);
+        if (
+          !userId ||
+          !authInfo?.clientId ||
+          authInfo.clientId.startsWith("token:")
+        )
+          return unauthorized(config);
+        const { clientAccess } = await import("../auth/client-permissions");
+        const permissions = await clientAccess(userId, authInfo.clientId);
+        return serve(
+          req,
+          createGatewayServer,
+          { permissions, userId, clientId: authInfo?.clientId, authInfo },
+          reporting,
+        );
+      },
+      {
+        resourceUrl: config.resource,
+        clerkClient: clerk,
+        reporting,
+        discoverable: false,
+      },
+    );
     response = await route(request);
   }
   response.headers.delete("Access-Control-Allow-Origin");
@@ -67,12 +115,21 @@ export async function handleRequest(
 }
 
 async function serve(
-  request: Request, createGatewayServer: ServerFactory,
-  { userId, clientId, authInfo, permissions }: Caller, reporting: boolean,
+  request: Request,
+  createGatewayServer: ServerFactory,
+  { userId, clientId, authInfo, permissions }: Caller,
+  reporting: boolean,
 ) {
-  if (request.method !== "POST") return Response.json({ error: "This stateless gateway accepts MCP requests using POST." }, { status: 405, headers: { Allow: "POST, OPTIONS" } });
+  if (request.method !== "POST")
+    return Response.json(
+      { error: "This stateless gateway accepts MCP requests using POST." },
+      { status: 405, headers: { Allow: "POST, OPTIONS" } },
+    );
   const server = createGatewayServer(userId, permissions);
-  const transport = new WebStandardStreamableHTTPServerTransport({ enableJsonResponse: true, maxRequestBodySize: 1024 * 1024 });
+  const transport = new WebStandardStreamableHTTPServerTransport({
+    enableJsonResponse: true,
+    maxRequestBodySize: 1024 * 1024,
+  });
   try {
     await server.connect(transport);
     const response = await transport.handleRequest(request, { authInfo });
@@ -89,7 +146,10 @@ async function serve(
     }
     return response;
   } catch {
-    return Response.json({ error: "The gateway could not process this request." }, { status: 500 });
+    return Response.json(
+      { error: "The gateway could not process this request." },
+      { status: 500 },
+    );
   } finally {
     await server.close().catch(() => undefined);
   }

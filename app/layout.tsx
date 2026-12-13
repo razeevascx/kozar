@@ -5,7 +5,8 @@ import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = {
   title: "Kozar · Your personal MCP gateway",
-  description: "Connect your MCP servers once and use them from every AI client.",
+  description:
+    "Connect your MCP servers once and use them from every AI client.",
   icons: { icon: "/la.svg" },
 };
 
@@ -16,7 +17,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       data-scroll-behavior="smooth"
       className={cn("h-full antialiased", "font-sans")}
     >
-      <body className="min-h-full flex flex-col"><ClerkProvider>{children}</ClerkProvider></body>
+      <body className="flex min-h-full flex-col">
+        <ClerkProvider>{children}</ClerkProvider>
+      </body>
     </html>
   );
 }

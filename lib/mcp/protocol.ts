@@ -1,4 +1,5 @@
 import { clerkInstrumentServer } from "@clerk/mcp-tools/next";
+// eslint-disable-next-line sonarjs/deprecation -- low-level Server is required for raw request handlers
 import { Server } from "@modelcontextprotocol/sdk/server/index.js";
 import {
   CallToolRequestSchema,
@@ -18,10 +19,13 @@ export interface GatewayOperations {
 }
 
 /** Request-local protocol state. Storage and upstream IO stay behind scoped operations. */
+
 export function gatewayProtocol(
   operations: GatewayOperations,
   instructions?: string,
+  // eslint-disable-next-line sonarjs/deprecation -- low-level Server is required for raw request handlers
 ): Server {
+  // eslint-disable-next-line sonarjs/deprecation -- low-level Server is required for raw request handlers
   const server = new Server(
     { name: "kozar", version: "0.1.0" },
     {

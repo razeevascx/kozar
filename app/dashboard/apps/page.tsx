@@ -10,7 +10,11 @@ import { listConnections } from "@/lib/connections/store";
 
 export const metadata = { title: "Apps · Kozar" };
 
-const labels = { api_key: "Personal access token", oauth: "Sign in with OAuth", none: "No sign-in needed" };
+const labels = {
+  api_key: "Personal access token",
+  oauth: "Sign in with OAuth",
+  none: "No sign-in needed",
+};
 
 export default async function AppsPage() {
   const { userId } = await auth.protect();
@@ -19,7 +23,11 @@ export default async function AppsPage() {
     <>
       <nav aria-label="App categories" className="mb-8 flex flex-wrap gap-2">
         {categories.map(({ id, title }) => (
-          <a key={id} href={`#${id}`} className="rounded-lg border border-border bg-card px-3 py-2 text-sm hover:bg-muted">
+          <a
+            key={id}
+            href={`#${id}`}
+            className="rounded-lg border border-border bg-card px-3 py-2 text-sm hover:bg-muted"
+          >
             {title}
           </a>
         ))}
@@ -29,37 +37,55 @@ export default async function AppsPage() {
           <section key={id} aria-labelledby={id}>
             <h2 id={id} className="mb-4 scroll-mt-6 text-lg font-semibold">
               {title}
-              <span className="ml-2 text-sm font-normal text-muted-foreground">{apps.length}</span>
+              <span className="ml-2 text-sm font-normal text-muted-foreground">
+                {apps.length}
+              </span>
             </h2>
             <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,19rem),1fr))] gap-5">
-              {apps.map(({ name, logo: Logo, description, docs, url, authType }) => (
-                <Card key={name} className="flex flex-col gap-4 p-5">
-                  <header className="flex items-center gap-3">
-                    <span className="grid size-11 shrink-0 place-items-center rounded-xl border border-border bg-white">
-                      <Logo className="size-6" aria-hidden="true" />
-                    </span>
-                    <div>
-                      <h3 className="font-semibold">{name}</h3>
-                      <p className="text-xs text-muted-foreground">{labels[authType]}</p>
-                    </div>
-                  </header>
-                  <p className="flex-1 text-sm leading-6 text-muted-foreground">{description}</p>
-                  <footer className="flex flex-wrap items-center justify-between gap-2">
-                    <a
-                      href={docs}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      aria-label={`${name} setup guide`}
-                      className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground"
-                    >
-                      Setup guide <Icon name="external" width={14} height={14} />
-                    </a>
-                    <Suspense fallback={<Button variant="secondary" disabled>Checking…</Button>}>
-                      <AppAction saved={saved} preset={{ name, url, authType }} />
-                    </Suspense>
-                  </footer>
-                </Card>
-              ))}
+              {apps.map(
+                ({ name, logo: Logo, description, docs, url, authType }) => (
+                  <Card key={name} className="flex flex-col gap-4 p-5">
+                    <header className="flex items-center gap-3">
+                      <span className="grid size-11 shrink-0 place-items-center rounded-xl border border-border bg-white">
+                        <Logo className="size-6" aria-hidden="true" />
+                      </span>
+                      <div>
+                        <h3 className="font-semibold">{name}</h3>
+                        <p className="text-xs text-muted-foreground">
+                          {labels[authType]}
+                        </p>
+                      </div>
+                    </header>
+                    <p className="flex-1 text-sm leading-6 text-muted-foreground">
+                      {description}
+                    </p>
+                    <footer className="flex flex-wrap items-center justify-between gap-2">
+                      <a
+                        href={docs}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        aria-label={`${name} setup guide`}
+                        className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground"
+                      >
+                        Setup guide{" "}
+                        <Icon name="external" width={14} height={14} />
+                      </a>
+                      <Suspense
+                        fallback={
+                          <Button variant="secondary" disabled>
+                            Checking…
+                          </Button>
+                        }
+                      >
+                        <AppAction
+                          saved={saved}
+                          preset={{ name, url, authType }}
+                        />
+                      </Suspense>
+                    </footer>
+                  </Card>
+                ),
+              )}
             </div>
           </section>
         ))}
@@ -68,16 +94,24 @@ export default async function AppsPage() {
   );
 }
 
-async function AppAction({ saved, preset }: {
+async function AppAction({
+  saved,
+  preset,
+}: Readonly<{
   saved: ReturnType<typeof listConnections>;
   preset: ConnectionPreset;
-}) {
+}>) {
   const url = new URL(preset.url).href;
-  const existing = (await saved).find((server) => URL.parse(server.url)?.href === url);
+  const existing = (await saved).find(
+    (server) => URL.parse(server.url)?.href === url,
+  );
   if (!existing) return <AddServer preset={preset} />;
   return (
-    <Button variant="secondary" href={`/dashboard/connections#server-${existing.id}`}
-      aria-label={`Manage ${preset.name}`}>
+    <Button
+      variant="secondary"
+      href={`/dashboard/connections#server-${existing.id}`}
+      aria-label={`Manage ${preset.name}`}
+    >
       Manage
     </Button>
   );

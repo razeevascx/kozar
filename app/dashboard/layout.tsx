@@ -3,14 +3,19 @@ import { UserButton } from "@clerk/nextjs";
 import { Menu } from "lucide-react";
 import { Suspense, type ReactNode } from "react";
 import { MobileSidebar, Sidebar } from "@/components/dashboard/sidebar";
-import { WorkspaceTitle, WorkspaceHeading } from "@/components/dashboard/workspace-navigation";
+import {
+  WorkspaceTitle,
+  WorkspaceHeading,
+} from "@/components/dashboard/workspace-navigation";
 import { SetupState } from "@/components/dashboard/setup-state";
 import { ThemeSwitcher } from "@/components/hangry-ui/components/theme-switcher";
 import { OAuthCallback } from "@/components/dashboard/oauth-client-fields";
 import { oauthCallbackUrl } from "@/lib/mcp/paths";
 import { getSetupStatus } from "@/lib/config";
 
-export default function DashboardLayout({ children }: { children: ReactNode }) {
+export default function DashboardLayout({
+  children,
+}: Readonly<{ children: ReactNode }>) {
   const setup = getSetupStatus();
   if (!setup.ready) return <SetupState missing={setup.missing} />;
 
@@ -29,7 +34,11 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
             <Menu size={20} />
           </button>
           <MobileSidebar />
-          <Suspense fallback={<span className="text-sm text-muted-foreground">Workspace</span>}>
+          <Suspense
+            fallback={
+              <span className="text-sm text-muted-foreground">Workspace</span>
+            }
+          >
             <WorkspaceTitle />
           </Suspense>
           <div className="ml-auto flex items-center gap-4">
@@ -38,7 +47,14 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
           </div>
         </header>
         <main className="mx-auto max-w-6xl px-4 py-9 sm:px-8 lg:p-12">
-          <Suspense fallback={<div className="mb-8 h-18 rounded-lg bg-muted" aria-label="Loading page heading" role="status" />}>
+          <Suspense
+            fallback={
+              <output
+                className="mb-8 block h-18 rounded-lg bg-muted"
+                aria-label="Loading page heading"
+              />
+            }
+          >
             <WorkspaceHeading />
           </Suspense>
           <OAuthCallback value={oauthCallbackUrl()}>{children}</OAuthCallback>

@@ -12,10 +12,10 @@ import { ConnectionDialog, type ConnectionPreset } from "./connection-form";
 export function AddServer({
   preset,
   onAdded,
-}: {
+}: Readonly<{
   preset?: ConnectionPreset;
   onAdded?: (connection: PublicConnection) => void;
-}) {
+}>) {
   const [open, setOpen] = useState(false);
   const router = useRouter();
 
@@ -58,22 +58,22 @@ export function AddServer({
         <Icon name="plus" />
         {preset ? "Connect" : "Add by URL"}
       </Button>
-      {open && (
+      {open ? (
         <ConnectionDialog
           preset={preset}
           onCancel={() => setOpen(false)}
           onCreated={saved}
         />
-      )}
+      ) : null}
     </>
   );
 }
 
 export function ServerActions({
   onAdded,
-}: {
+}: Readonly<{
   onAdded?: (connection: PublicConnection) => void;
-}) {
+}>) {
   return (
     <div className="flex flex-wrap gap-2">
       <Button href="/dashboard/apps">Browse apps</Button>

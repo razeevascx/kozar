@@ -18,6 +18,32 @@ export function unavailable(message: string): CallToolResult {
   return { isError: true, content: [{ type: "text", text: message }] };
 }
 
+async function inspectToolSchema<T extends { slug: string; name: string }>(
+  connection: T,
+  name: string,
+  discover: (connection: T) => Promise<Tool[]>,
+) {
+  try {
+    const tools = await discover(connection);
+    const tool = tools.find(
+      (t) => gatewayToolName(connection.slug, t.name) === name,
+    );
+    if (!tool)
+      return unavailable("Tool unavailable. Search again with search_tools.");
+    return toolData({
+      name,
+      description: tool.description,
+      inputSchema: tool.inputSchema,
+      outputSchema: tool.outputSchema,
+      annotations: tool.annotations,
+    });
+  } catch {
+    return unavailable(
+      `Could not load tools from ${connection.name}. Check its status in Kozar.`,
+    );
+  }
+}
+
 export function scopedGateway<
   T extends { id: string; slug: string; name: string },
 >(
@@ -66,15 +92,15 @@ export function scopedGateway<
         if (!inspecting && !permissions.runTools)
           return unavailable("This client can only list tools.");
         // Clients with a cached pre-discovery tool list can still call an authorized prefixed name.
+        const callArgs =
+          operation === "call_tool"
+            ? args
+            : { name: operation, arguments: args };
         const input = inspecting
           ? inspectInput
               .transform((value) => ({ ...value, arguments: undefined }))
               .safeParse(args)
-          : callInput.safeParse(
-              operation === "call_tool"
-                ? args
-                : { name: operation, arguments: args },
-            );
+          : callInput.safeParse(callArgs);
         if (!input.success)
           return unavailable(
             "Use an exact name from search_tools and an object for arguments.",
@@ -90,27 +116,7 @@ export function scopedGateway<
         const connection = matches[0];
         if (!inspecting)
           return forward(connection, name, input.data.arguments, signal);
-        try {
-          const tools = await discover(connection);
-          const tool = tools.find(
-            (t) => gatewayToolName(connection.slug, t.name) === name,
-          );
-          if (!tool)
-            return unavailable(
-              "Tool unavailable. Search again with search_tools.",
-            );
-          return toolData({
-            name,
-            description: tool.description,
-            inputSchema: tool.inputSchema,
-            outputSchema: tool.outputSchema,
-            annotations: tool.annotations,
-          });
-        } catch {
-          return unavailable(
-            `Could not load tools from ${connection.name}. Check its status in Kozar.`,
-          );
-        }
+        return inspectToolSchema(connection, name, discover);
       },
     },
     instructions,

@@ -1,9 +1,14 @@
 "use client";
 import type { TokenPermissions } from "@/lib/auth/token-permissions";
-import { PermissionFields, permissionSummary, readPermissions, type ServerChoice } from "./permission-fields";
+import {
+  PermissionFields,
+  permissionSummary,
+  readPermissions,
+  type ServerChoice,
+} from "./permission-fields";
 import { formStyle, endpointStyle, errorStyle } from "./styles";
 import { useRouter } from "next/navigation";
-import { useTransition, useState, type FormEvent } from "react";
+import { useTransition, useState, type SyntheticEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardHeader } from "@/components/ui/card";
 import { CopyButton } from "@/components/ui/copy-button";
@@ -18,9 +23,11 @@ type GatewayToken = {
   permissions: TokenPermissions | null;
   lastUsedAt?: string | null;
 };
-export function TokensPanel({ overview }: {
+export function TokensPanel({
+  overview,
+}: Readonly<{
   overview: { tokens: GatewayToken[]; servers: ServerChoice[] } | null;
-}) {
+}>) {
   const { tokens, servers } = overview ?? { tokens: [], servers: [] };
   const router = useRouter();
   const [loading, startTransition] = useTransition();
@@ -35,7 +42,7 @@ export function TokensPanel({ overview }: {
   function refresh() {
     startTransition(() => router.refresh());
   }
-  async function create(event: FormEvent<HTMLFormElement>) {
+  async function create(event: SyntheticEvent<HTMLFormElement>) {
     event.preventDefault();
     setBusy(true);
     setError("");
@@ -76,7 +83,9 @@ export function TokensPanel({ overview }: {
         <div>
           <h2>Access tokens</h2>
           <p>
-            For clients that support bearer tokens, send a token as Authorization: Bearer &lt;token&gt;. Choose which servers and actions each token allows.
+            For clients that support bearer tokens, send a token as
+            Authorization: Bearer &lt;token&gt;. Choose which servers and
+            actions each token allows.
           </p>
         </div>
         <Button
@@ -92,26 +101,19 @@ export function TokensPanel({ overview }: {
           Generate token
         </Button>
       </CardHeader>
-      {error && (
-        <p
-          role="alert"
-          className={errorStyle}
-        >
+      {error ? (
+        <p role="alert" className={errorStyle}>
           {error}
         </p>
-      )}
-      {creating && (
-        <form
-          className={formStyle}
-          onSubmit={create}
-        >
+      ) : null}
+      {creating ? (
+        <form className={formStyle} onSubmit={create}>
           <label>
             Token name
             <input
               name="name"
               required
               maxLength={80}
-              autoFocus
               placeholder="e.g. My desktop client"
             />
           </label>
@@ -132,113 +134,168 @@ export function TokensPanel({ overview }: {
             </Button>
           </div>
         </form>
-      )}
-      {secret && (
-        <div className="m-5 space-y-3 rounded-xl border border-border bg-muted/40 p-5 [&_p]:text-sm">
-          <div className="flex items-center justify-between gap-3 [&_h3]:text-base [&_h3]:font-semibold">
-            <strong>Copy your token now</strong>
+      ) : null}
+      {secret ? (
+        <TokenSecretAlert
+          token={secret.token}
+          busy={busy}
+          onDismiss={() => setSecret(null)}
+        />
+      ) : null}
+      <TokensList
+        loading={loading}
+        listError={listError}
+        tokens={tokens}
+        servers={servers}
+        revokeId={revokeId}
+        busy={busy}
+        creating={creating}
+        onRefresh={refresh}
+        onRevoke={(id) => void revoke(id)}
+        onSetRevokeId={(id) => {
+          setError("");
+          setRevokeId(id);
+        }}
+      />
+    </Card>
+  );
+}
+
+function TokenSecretAlert({
+  token,
+  busy,
+  onDismiss,
+}: Readonly<{
+  token: string;
+  busy: boolean;
+  onDismiss: () => void;
+}>) {
+  return (
+    <div className="m-5 space-y-3 rounded-xl border border-border bg-muted/40 p-5 [&_p]:text-sm">
+      <div className="flex items-center justify-between gap-3 [&_h3]:text-base [&_h3]:font-semibold">
+        <strong>Copy your token now</strong>
+        <Button
+          variant="ghost"
+          onClick={onDismiss}
+          aria-label="Dismiss token"
+          disabled={busy}
+        >
+          <Icon name="close" />
+        </Button>
+      </div>
+      <p>
+        This token is shown only once. Save it before closing this message to
+        generate another token.
+      </p>
+      <div className={endpointStyle}>
+        <input aria-label="New gateway token" value={token} readOnly />
+        <CopyButton value={token} />
+      </div>
+    </div>
+  );
+}
+
+function TokensList({
+  loading,
+  listError,
+  tokens,
+  servers,
+  revokeId,
+  busy,
+  creating,
+  onRefresh,
+  onRevoke,
+  onSetRevokeId,
+}: Readonly<{
+  loading: boolean;
+  listError: boolean;
+  tokens: GatewayToken[];
+  servers: ServerChoice[];
+  revokeId: string | null;
+  busy: boolean;
+  creating: boolean;
+  onRefresh: () => void;
+  onRevoke: (id: string) => void;
+  onSetRevokeId: (id: string | null) => void;
+}>) {
+  if (loading) {
+    return (
+      <output className="flex flex-col items-center gap-4 px-6 py-16 text-center text-sm text-muted-foreground [&_svg]:size-7">
+        Loading tokens…
+      </output>
+    );
+  }
+  if (listError) {
+    return (
+      <div role="alert" className={errorStyle}>
+        Could not load tokens.
+        <Button variant="ghost" onClick={onRefresh}>
+          Retry
+        </Button>
+      </div>
+    );
+  }
+  if (tokens.length === 0) {
+    return (
+      <div className="flex flex-col items-center gap-4 px-6 py-16 text-center text-sm text-muted-foreground [&_svg]:size-7">
+        <Icon name="key" />
+        <p>No gateway tokens yet.</p>
+      </div>
+    );
+  }
+  return (
+    <ul className="divide-y divide-border [&_li]:flex [&_li]:flex-wrap [&_li]:items-center [&_li]:gap-4 [&_li]:p-6">
+      {tokens.map((token) => (
+        <li key={token.id}>
+          <span className="rounded-lg bg-muted p-3">
+            <Icon name="key" />
+          </span>
+          <div className="min-w-32 flex-1 wrap-anywhere [&_span]:mt-1 [&_span]:block [&_span]:text-xs [&_span]:text-muted-foreground">
+            <strong>{token.name}</strong>
+            {token.usable && token.permissions ? (
+              <span>{permissionSummary(token.permissions, servers)}</span>
+            ) : null}
+            {!token.usable && (
+              <span>
+                Inactive for this gateway. Generate a new token to connect.
+              </span>
+            )}
+            <span>
+              Created {new Date(token.createdAt).toLocaleDateString()}
+              {token.lastUsedAt
+                ? ` · Last used ${new Date(token.lastUsedAt).toLocaleDateString()}`
+                : " · Not used yet"}
+            </span>
+          </div>
+          {revokeId === token.id ? (
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="small">Revoke access?</span>
+              <Button
+                variant="ghost"
+                onClick={() => onSetRevokeId(null)}
+                disabled={busy}
+              >
+                Cancel
+              </Button>
+              <Button
+                variant="destructive"
+                onClick={() => onRevoke(token.id)}
+                disabled={busy}
+              >
+                {busy ? "Revoking…" : "Revoke"}
+              </Button>
+            </div>
+          ) : (
             <Button
               variant="ghost"
-              onClick={() => setSecret(null)}
-              aria-label="Dismiss token"
-              disabled={busy}
+              disabled={busy || creating}
+              onClick={() => onSetRevokeId(token.id)}
             >
-              <Icon name="close" />
+              Revoke
             </Button>
-          </div>
-          <p>
-            This token is shown only once. Save it before closing this message
-            to generate another token.
-          </p>
-          <div className={endpointStyle}>
-            <input
-              aria-label="New gateway token"
-              value={secret.token}
-              readOnly
-            />
-            <CopyButton value={secret.token} />
-          </div>
-        </div>
-      )}
-      {loading ? (
-        <p
-          className="flex flex-col items-center gap-4 px-6 py-16 text-center text-sm text-muted-foreground [&_svg]:size-7"
-          role="status"
-        >
-          Loading tokens…
-        </p>
-      ) : listError ? (
-        <div
-          role="alert"
-          className={errorStyle}
-        >
-          Could not load tokens.
-          <Button variant="ghost" onClick={refresh}>
-            Retry
-          </Button>
-        </div>
-      ) : tokens.length === 0 ? (
-        <div className="flex flex-col items-center gap-4 px-6 py-16 text-center text-sm text-muted-foreground [&_svg]:size-7">
-          <Icon name="key" />
-          <p>
-            No gateway tokens yet.
-          </p>
-        </div>
-      ) : (
-        <ul className="divide-y divide-border [&_li]:flex [&_li]:flex-wrap [&_li]:items-center [&_li]:gap-4 [&_li]:p-6">
-          {tokens.map((token) => (
-            <li key={token.id}>
-              <span className="rounded-lg bg-muted p-3">
-                <Icon name="key" />
-              </span>
-              <div className="min-w-32 flex-1 wrap-anywhere [&_span]:mt-1 [&_span]:block [&_span]:text-xs [&_span]:text-muted-foreground">
-                <strong>{token.name}</strong>
-                {token.usable && token.permissions && <span>{permissionSummary(token.permissions, servers)}</span>}
-                {!token.usable && <span>Inactive for this gateway. Generate a new token to connect.</span>}
-                <span>
-                  Created {new Date(token.createdAt).toLocaleDateString()}
-                  {token.lastUsedAt
-                    ? ` · Last used ${new Date(token.lastUsedAt).toLocaleDateString()}`
-                    : " · Not used yet"}
-                </span>
-              </div>
-              {revokeId === token.id ? (
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="small">Revoke access?</span>
-                  <Button
-                    variant="ghost"
-                    onClick={() => {
-                      setError("");
-                      setRevokeId(null);
-                    }}
-                    disabled={busy}
-                  >
-                    Cancel
-                  </Button>
-                  <Button
-                    variant="destructive"
-                    onClick={() => void revoke(token.id)}
-                    disabled={busy}
-                  >
-                    {busy ? "Revoking…" : "Revoke"}
-                  </Button>
-                </div>
-              ) : (
-                <Button
-                  variant="ghost"
-                  disabled={busy || creating}
-                  onClick={() => {
-                    setError("");
-                    setRevokeId(token.id);
-                  }}
-                >
-                  Revoke
-                </Button>
-              )}
-            </li>
-          ))}
-        </ul>
-      )}
-    </Card>
+          )}
+        </li>
+      ))}
+    </ul>
   );
 }

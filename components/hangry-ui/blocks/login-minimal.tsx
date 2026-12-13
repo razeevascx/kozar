@@ -62,12 +62,14 @@ export function LoginMinimal({
           description=""
           className={cn(
             "mx-auto max-w-md! gap-0!",
-            "rounded-md! border-0! [background:transparent]! p-4! @xs:p-6! @sm:p-10! text-foreground shadow-none!",
+            "rounded-md! border-0! p-4! text-foreground shadow-none! [background:transparent]! @xs:p-6! @sm:p-10!",
           )}
         >
-          {logo && <div className="mb-6">{logo}</div>}
-          {title && <h2 className={"typography-section-title"}>{title}</h2>}
-          {description && <p className={`mt-2 typography-body`}>{description}</p>}
+          {logo ? <div className="mb-6">{logo}</div> : null}
+          {title ? <h2 className="typography-section-title">{title}</h2> : null}
+          {description ? (
+            <p className="mt-2 typography-body">{description}</p>
+          ) : null}
           <div className="mt-8">
             <LoginForm
               {...props}
@@ -89,7 +91,7 @@ export function LoginMinimal({
               {children}
             </LoginForm>
           </div>
-          {(helpHref || termsHref || privacyHref) && (
+          {helpHref || termsHref || privacyHref ? (
             <footer className="mt-8">
               <nav
                 aria-label="Login resources"
@@ -102,7 +104,10 @@ export function LoginMinimal({
                 ]
                   .filter(([, href]) => href)
                   .map(([label, href], index) => (
-                    <span key={label} className="inline-flex items-center gap-3">
+                    <span
+                      key={label}
+                      className="inline-flex items-center gap-3"
+                    >
                       {index > 0 && <span aria-hidden="true">/</span>}
                       <a
                         href={href}
@@ -114,7 +119,7 @@ export function LoginMinimal({
                   ))}
               </nav>
             </footer>
-          )}
+          ) : null}
         </Card>
       </div>
     </div>
@@ -149,12 +154,12 @@ function LoginForm({
         onSubmit?.(event);
       }}
     >
-      {error && (
+      {error ? (
         <div role="alert">
           <Banner variant="error" dismissible={false} message={error} />
         </div>
-      )}
-      {showSocial && (
+      ) : null}
+      {showSocial ? (
         <div>
           <div className={emailFirst ? "grid" : "grid gap-3 @3xs:grid-cols-2"}>
             <Button
@@ -189,7 +194,7 @@ function LoginForm({
             <span className="h-px flex-1 bg-border" />
           </div>
         </div>
-      )}
+      ) : null}
       <div className="space-y-2">
         <label htmlFor={`${id}-email`} className="block text-sm font-medium">
           Email
@@ -206,7 +211,11 @@ function LoginForm({
         />
       </div>
       {!emailFirst && (
-        <PasswordField id={id} loading={loading} forgotPasswordHref={forgotPasswordHref} />
+        <PasswordField
+          id={id}
+          loading={loading}
+          forgotPasswordHref={forgotPasswordHref}
+        />
       )}
       {children}
       <Button
@@ -215,15 +224,13 @@ function LoginForm({
         disabled={loading || !onSubmit}
         aria-busy={loading}
       >
-        {emailFirst
-          ? loading
-            ? "Continuing…"
-            : "Continue with email"
-          : loading
-            ? loadingLabel
-            : submitLabel}
+        {(() => {
+          if (emailFirst)
+            return loading ? "Continuing…" : "Continue with email";
+          return loading ? loadingLabel : submitLabel;
+        })()}
       </Button>
-      {signupHref && (
+      {signupHref ? (
         <p className="text-center text-sm leading-6 text-muted-foreground">
           {accountPrompt}{" "}
           <a
@@ -233,7 +240,7 @@ function LoginForm({
             {accountLinkLabel}
           </a>
         </p>
-      )}
+      ) : null}
     </form>
   );
 }
@@ -253,14 +260,14 @@ function PasswordField({
         <label htmlFor={`${id}-password`} className="text-sm font-medium">
           Password
         </label>
-        {forgotPasswordHref && (
+        {forgotPasswordHref ? (
           <a
             href={forgotPasswordHref}
             className="text-xs text-muted-foreground hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
           >
             Forgot password?
           </a>
-        )}
+        ) : null}
       </div>
       <div className="flex items-center rounded-md border border-border bg-background focus-within:outline-2 focus-within:outline-ring">
         <input
@@ -280,7 +287,11 @@ function PasswordField({
           aria-pressed={visible}
           onClick={() => setVisible((current) => !current)}
         >
-          {visible ? <EyeOff size={16} aria-hidden="true" /> : <Eye size={16} aria-hidden="true" />}
+          {visible ? (
+            <EyeOff size={16} aria-hidden="true" />
+          ) : (
+            <Eye size={16} aria-hidden="true" />
+          )}
         </Button>
       </div>
     </div>

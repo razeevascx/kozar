@@ -66,6 +66,33 @@ function page(items: unknown[], offset: number) {
   };
 }
 
+function collectMatchingTools(
+  connection: { slug: string; name: string },
+  tools: Tool[],
+  terms: string[],
+  matches: Map<string, { name: string; server: string; description: string }>,
+) {
+  for (const tool of tools) {
+    const name = gatewayToolName(connection.slug, tool.name);
+    const text = [
+      connection.name,
+      name,
+      tool.name,
+      tool.title,
+      tool.description,
+    ]
+      .join(" ")
+      .toLowerCase();
+    if (terms.every((term) => text.includes(term))) {
+      matches.set(name, {
+        name,
+        server: connection.slug,
+        description: (tool.description || tool.title || "").slice(0, 220),
+      });
+    }
+  }
+}
+
 export async function searchTools<T extends { slug: string; name: string }>(
   connections: T[],
   discover: (connection: T) => Promise<Tool[]>,
@@ -101,25 +128,7 @@ export async function searchTools<T extends { slug: string; name: string }>(
         failures.push(connection.name);
         continue;
       }
-      for (const tool of result.value) {
-        const name = gatewayToolName(connection.slug, tool.name);
-        const text = [
-          connection.name,
-          name,
-          tool.name,
-          tool.title,
-          tool.description,
-        ]
-          .join(" ")
-          .toLowerCase();
-        if (terms.every((term) => text.includes(term))) {
-          matches.set(name, {
-            name,
-            server: connection.slug,
-            description: (tool.description || tool.title || "").slice(0, 220),
-          });
-        }
-      }
+      collectMatchingTools(connection, result.value, terms, matches);
     }
   }
   const { items, ...pagination } = page([...matches.values()], offset);

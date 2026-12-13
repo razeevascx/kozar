@@ -13,6 +13,7 @@ export const ThemeSwitcher = memo(function ThemeSwitcher() {
       ? savedTheme === "dark"
       : window.matchMedia("(prefers-color-scheme: dark)").matches;
     document.documentElement.classList.toggle("dark", useDark);
+    // eslint-disable-next-line react-you-might-not-need-an-effect/no-initialize-state -- reads localStorage/matchMedia after hydration
     setDark(useDark);
   }, []);
 
@@ -24,7 +25,9 @@ export const ThemeSwitcher = memo(function ThemeSwitcher() {
       onClick={() => {
         const nextDark = !dark;
         document.documentElement.classList.toggle("dark", nextDark);
-        document.documentElement.style.colorScheme = nextDark ? "dark" : "light";
+        document.documentElement.style.colorScheme = nextDark
+          ? "dark"
+          : "light";
         try {
           localStorage.setItem("kozar-theme", nextDark ? "dark" : "light");
         } catch {

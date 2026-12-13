@@ -4,9 +4,16 @@ import { memo } from "react";
 import * as motion from "motion/react-client";
 import { useReducedMotion } from "motion/react";
 
-export const CopyFeedback = memo(function CopyFeedback({ copied = false }: { copied?: boolean }) {
+export const CopyFeedback = memo(function CopyFeedback({
+  copied = false,
+}: {
+  copied?: boolean;
+}) {
   const reducedMotion = useReducedMotion();
-  const transition = { duration: reducedMotion ? 0 : 0.22, ease: "easeInOut" as const };
+  const transition = {
+    duration: reducedMotion ? 0 : 0.22,
+    ease: "easeInOut" as const,
+  };
 
   return (
     <motion.svg

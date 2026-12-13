@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState, type FormEvent } from "react";
+import { useState, type SyntheticEvent } from "react";
 import type { TokenPermissions } from "@/lib/auth/token-permissions";
 import { apiRequest, errorMessage } from "./api";
 import {
@@ -24,7 +24,7 @@ export function ClientAccess({
   servers,
   initial,
   onContinue,
-}: Props) {
+}: Readonly<Props>) {
   const router = useRouter();
   const [editing, setEditing] = useState(!!onContinue);
   const [busy, setBusy] = useState(false);
@@ -50,27 +50,41 @@ export function ClientAccess({
     }
   }
 
-  function submit(event: FormEvent<HTMLFormElement>) {
+  function submit(event: SyntheticEvent<HTMLFormElement>) {
     event.preventDefault();
     void save(readPermissions(new FormData(event.currentTarget)));
   }
 
-  return editing ? (
+  if (!editing) {
+    return (
+      <div className="space-y-3 border-t border-border p-5 text-sm wrap-anywhere">
+        <p>
+          {current
+            ? permissionSummary(current, servers)
+            : "No tool access. Choose permissions to allow this client."}
+        </p>
+        <Button variant="secondary" onClick={() => setEditing(true)}>
+          {current ? "Edit permissions" : "Choose permissions"}
+        </Button>
+      </div>
+    );
+  }
+
+  return (
     <form onSubmit={submit} className="space-y-4 border-t border-border p-5">
       <fieldset disabled={busy} className="min-w-0 space-y-4">
         <PermissionFields servers={servers} initial={current} />
-        {error && (
+        {error ? (
           <p role="alert" className="text-sm text-red-600">
             {error}
           </p>
-        )}
+        ) : null}
         <div className="flex flex-wrap gap-2">
           <Button type="submit">
-            {busy
-              ? "Saving…"
-              : onContinue
-                ? "Save and continue"
-                : "Save permissions"}
+            {(() => {
+              if (busy) return "Saving…";
+              return onContinue ? "Save and continue" : "Save permissions";
+            })()}
           </Button>
           {onContinue ? (
             <Button href="/dashboard/agents" variant="secondary">
@@ -87,24 +101,13 @@ export function ClientAccess({
               Cancel
             </Button>
           )}
-          {current && !onContinue && (
+          {current && !onContinue ? (
             <Button variant="destructive" onClick={() => void save(null)}>
               Block access
             </Button>
-          )}
+          ) : null}
         </div>
       </fieldset>
     </form>
-  ) : (
-    <div className="space-y-3 border-t border-border p-5 text-sm wrap-anywhere">
-      <p>
-        {current
-          ? permissionSummary(current, servers)
-          : "No tool access. Choose permissions to allow this client."}
-      </p>
-      <Button variant="secondary" onClick={() => setEditing(true)}>
-        {current ? "Edit permissions" : "Choose permissions"}
-      </Button>
-    </div>
   );
 }

@@ -8,23 +8,25 @@ type Params = Promise<Record<string, string | string[] | undefined>>;
 
 export default function ConsentPage({
   searchParams,
-}: {
+}: Readonly<{
   searchParams: Params;
-}) {
+}>) {
   return (
-    <Suspense fallback={<p role="status">Loading permissions…</p>}>
+    <Suspense fallback={<output>Loading permissions…</output>}>
       <Request params={searchParams} />
     </Suspense>
   );
 }
 
-async function Request({ params }: { params: Params }) {
+async function Request({ params }: Readonly<{ params: Params }>) {
   const { userId } = await auth.protect();
   const request = await params;
   const { client_id: id, redirect_uri: redirect, scope } = request;
   if (
     typeof id !== "string" ||
-    !id || id.length > 2048 || id.startsWith("token:") ||
+    !id ||
+    id.length > 2048 ||
+    id.startsWith("token:") ||
     Object.values(request).some(Array.isArray) ||
     typeof redirect !== "string" ||
     !validConsentRedirect(redirect) ||

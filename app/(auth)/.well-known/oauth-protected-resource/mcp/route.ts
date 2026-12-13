@@ -5,9 +5,12 @@ export function GET() {
 }
 
 export function OPTIONS() {
-  return new Response(null, { status: 204, headers: {
-    "Access-Control-Allow-Origin": "*",
-    "Access-Control-Allow-Methods": "GET, OPTIONS",
-    "Access-Control-Allow-Headers": "MCP-Protocol-Version, Content-Type",
-  } });
+  return new Response(null, {
+    status: 204,
+    headers: {
+      "Access-Control-Allow-Origin": "*",
+      "Access-Control-Allow-Methods": "GET, OPTIONS",
+      "Access-Control-Allow-Headers": "MCP-Protocol-Version, Content-Type",
+    },
+  });
 }

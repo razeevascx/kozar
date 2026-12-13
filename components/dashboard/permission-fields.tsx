@@ -18,10 +18,10 @@ export function readPermissions(form: FormData): TokenPermissions {
 export function PermissionFields({
   servers,
   initial,
-}: {
+}: Readonly<{
   servers: ServerChoice[];
   initial?: TokenPermissions | null;
-}) {
+}>) {
   const [all, setAll] = useState(initial?.servers === "all");
   const [run, setRun] = useState(initial?.runTools ?? false);
   return (

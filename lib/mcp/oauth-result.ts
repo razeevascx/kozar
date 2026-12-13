@@ -1,5 +1,6 @@
 export const callbackErrors = {
-  browser: "Start authorization again in this browser and finish it in the same tab.",
+  browser:
+    "Start authorization again in this browser and finish it in the same tab.",
   denied: "Access was declined. Authorize again when you’re ready.",
   provider:
     "The provider returned an authorization error. Check your account and app permissions.",

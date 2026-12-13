@@ -11,7 +11,9 @@ export const metadata = { title: "Connection logs · Kozar" };
 
 type Params = Promise<{ id: string }>;
 
-export default async function LogsPage({ params }: { params: Params }) {
+export default async function LogsPage({
+  params,
+}: Readonly<{ params: Params }>) {
   const { userId } = await auth.protect();
   return (
     <>
@@ -22,18 +24,26 @@ export default async function LogsPage({ params }: { params: Params }) {
         <ArrowLeft size={16} aria-hidden="true" />
         Back to Connections
       </Link>
-      <Suspense fallback={
-        <Card role="status" className="min-h-40 p-6 text-muted-foreground">
-          Loading connection logs…
-        </Card>
-      }>
+      <Suspense
+        fallback={
+          <Card
+            aria-live="polite"
+            className="min-h-40 p-6 text-muted-foreground"
+          >
+            Loading connection logs…
+          </Card>
+        }
+      >
         <History userId={userId} params={params} />
       </Suspense>
     </>
   );
 }
 
-async function History({ userId, params }: { userId: string; params: Params }) {
+async function History({
+  userId,
+  params,
+}: Readonly<{ userId: string; params: Params }>) {
   const { id } = await params;
   const history = await getConnectionLogs(userId, id);
   if (!history) notFound();

@@ -40,7 +40,7 @@ export default function OAuthReturn() {
   }
   return (
     <form ref={form} action="/mcp/oauth/callback" method="post">
-      <p role="status">Finishing authorization and checking your tools…</p>
+      <output>Finishing authorization and checking your tools…</output>
     </form>
   );
 }

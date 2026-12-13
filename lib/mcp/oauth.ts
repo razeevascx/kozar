@@ -93,10 +93,7 @@ export async function completeOAuth(
     throw new CallbackError("invalid");
   const connectionId = state.split(".")[0];
   const connection = await getConnection(userId, connectionId);
-  if (
-    connection?.authType !== "oauth" ||
-    connection.credentialUnavailable
-  )
+  if (connection?.authType !== "oauth" || connection.credentialUnavailable)
     throw new CallbackError("connection");
   const provider = new ConnectionOAuthProvider(connection);
   const discovery = provider.discoveryState();

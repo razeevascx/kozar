@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useState, type SyntheticEvent } from "react";
 import { apiRequest, errorMessage } from "@/components/dashboard/api";
 import { Button } from "@/components/ui/button";
 
@@ -8,7 +8,7 @@ export function ReviewForm({
   id,
   back,
   review,
-}: {
+}: Readonly<{
   id: string;
   back: string;
   review: {
@@ -18,10 +18,10 @@ export function ReviewForm({
     fingerprint: string;
     provider: string;
   };
-}) {
+}>) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  async function submit(event: FormEvent<HTMLFormElement>) {
+  async function submit(event: SyntheticEvent<HTMLFormElement>) {
     event.preventDefault();
     const scopes = new FormData(event.currentTarget).getAll("scope");
     if (review.scopes.length && !scopes.length)
@@ -92,11 +92,11 @@ export function ReviewForm({
           </p>
         )}
       </fieldset>
-      {error && (
+      {error ? (
         <p role="alert" className="text-red-600">
           {error}
         </p>
-      )}
+      ) : null}
       <div className="flex flex-wrap gap-2">
         <Button type="submit" disabled={busy}>
           {busy ? "Connecting…" : "Continue to provider"}

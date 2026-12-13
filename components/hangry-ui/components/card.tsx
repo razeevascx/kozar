@@ -36,33 +36,50 @@ const Card = memo(function Card({
   );
   const content = (
     <>
-      {(title || description) && (
+      {title || description ? (
         <CardHeader>
-          {title && <CardTitle>{title}</CardTitle>}
-          {description && <CardDescription>{description}</CardDescription>}
+          {title ? <CardTitle>{title}</CardTitle> : null}
+          {description ? (
+            <CardDescription>{description}</CardDescription>
+          ) : null}
         </CardHeader>
-      )}
-      {hasLegacyContent ? children && <CardContent>{children}</CardContent> : children}
-      {footer && <CardFooter>{footer}</CardFooter>}
+      ) : null}
+      {hasLegacyContent
+        ? children && <CardContent>{children}</CardContent>
+        : children}
+      {footer ? <CardFooter>{footer}</CardFooter> : null}
     </>
   );
   if (props.as === "a") {
     const { as: Tag, ...anchorProps } = props;
     return (
-      <Tag data-slot="card" data-size={size} className={classes} {...anchorProps}>
+      <Tag
+        data-slot="card"
+        data-size={size}
+        className={classes}
+        {...anchorProps}
+      >
         {content}
       </Tag>
     );
   }
   const { as: Tag = "article", ...articleProps } = props;
   return (
-    <Tag data-slot="card" data-size={size} className={classes} {...articleProps}>
+    <Tag
+      data-slot="card"
+      data-size={size}
+      className={classes}
+      {...articleProps}
+    >
       {content}
     </Tag>
   );
 });
 
-const CardHeader = memo(function CardHeader({ className, ...props }: ComponentProps<"header">) {
+const CardHeader = memo(function CardHeader({
+  className,
+  ...props
+}: ComponentProps<"header">) {
   return (
     <header
       data-slot="card-header"
@@ -75,9 +92,19 @@ const CardHeader = memo(function CardHeader({ className, ...props }: ComponentPr
   );
 });
 
-const CardTitle = memo(function CardTitle({ className, ...props }: ComponentProps<"h3">) {
+const CardTitle = memo(function CardTitle({
+  className,
+  children,
+  ...props
+}: ComponentProps<"h3">) {
   return (
-    <h3 data-slot="card-title" className={cn("typography-section-title", className)} {...props} />
+    <h3
+      data-slot="card-title"
+      className={cn("typography-section-title", className)}
+      {...props}
+    >
+      {children}
+    </h3>
   );
 });
 
@@ -94,21 +121,33 @@ const CardDescription = memo(function CardDescription({
   );
 });
 
-const CardAction = memo(function CardAction({ className, ...props }: ComponentProps<"div">) {
+const CardAction = memo(function CardAction({
+  className,
+  ...props
+}: ComponentProps<"div">) {
   return (
     <div
       data-slot="card-action"
-      className={cn("col-start-2 row-span-2 row-start-1 self-start justify-self-end", className)}
+      className={cn(
+        "col-start-2 row-span-2 row-start-1 self-start justify-self-end",
+        className,
+      )}
       {...props}
     />
   );
 });
 
-const CardContent = memo(function CardContent({ className, ...props }: ComponentProps<"div">) {
+const CardContent = memo(function CardContent({
+  className,
+  ...props
+}: ComponentProps<"div">) {
   return <div data-slot="card-content" className={className} {...props} />;
 });
 
-const CardFooter = memo(function CardFooter({ className, ...props }: ComponentProps<"footer">) {
+const CardFooter = memo(function CardFooter({
+  className,
+  ...props
+}: ComponentProps<"footer">) {
   return (
     <footer
       data-slot="card-footer"
@@ -118,4 +157,12 @@ const CardFooter = memo(function CardFooter({ className, ...props }: ComponentPr
   );
 });
 
-export { Card, CardAction, CardContent, CardDescription, CardFooter, CardHeader, CardTitle };
+export {
+  Card,
+  CardAction,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+};
