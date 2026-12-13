@@ -1,4 +1,4 @@
-import { LegalLinks } from "@/components/public-site";
+import { LegalLinks } from "@/components/footer";
 import { Suspense, type ReactNode } from "react";
 import { Brand } from "@/components/brand";
 import { ThemeSwitcher } from "@/components/hangry-ui/components/theme-switcher";

@@ -4,11 +4,12 @@ import { Brand } from "@/components/brand";
 import { ThemeSwitcher } from "@/components/hangry-ui/components/theme-switcher";
 
 const navLinks =
-  "flex items-center justify-center gap-6 text-sm text-muted-foreground [&_a:hover]:text-foreground [&_a:hover]:underline underline-offset-4";
+  "flex items-center justify-center gap-6 text-sm font-medium text-muted-foreground [&_a]:transition-colors [&_a]:duration-150 [@media(hover:hover)]:[&_a:hover]:text-foreground";
 export const primaryLink =
-  "inline-flex min-h-11 items-center rounded-full bg-foreground px-5 text-sm font-medium text-background hover:opacity-85";
+  "inline-flex min-h-11 items-center rounded-full bg-foreground px-5 text-sm font-medium text-background transition-[transform,opacity] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] active:scale-[0.97] [@media(hover:hover)]:hover:opacity-85";
 
 const product = [
+  ["Features", "/#features"],
   ["How it works", "/#how-it-works"],
   ["Setup", "/#setup"],
   ["FAQ", "/#faq"],
@@ -91,16 +92,18 @@ export function SiteFooter() {
 
 export function SiteHeader() {
   return (
-    <header className="mx-auto flex w-[min(1120px,92%)] flex-wrap items-center justify-between gap-y-3 border-b border-border py-4 sm:py-5 [&>nav]:max-sm:order-last [&>nav]:max-sm:w-full">
-      <Brand />
-      <nav aria-label="Main" className={navLinks}>
-        <Links items={product} />
-      </nav>
-      <div className="flex flex-wrap items-center justify-center gap-2 sm:gap-4">
-        <ThemeSwitcher />
-        <Link className={primaryLink} href="/dashboard">
-          Dashboard
-        </Link>
+    <header className="sticky top-0 z-40 border-b border-border/80 bg-background/85 backdrop-blur-md">
+      <div className="mx-auto flex w-[min(1120px,92%)] flex-wrap items-center justify-between gap-y-3 py-3.5 sm:py-4 [&>nav]:max-sm:order-last [&>nav]:max-sm:w-full">
+        <Brand />
+        <nav aria-label="Main" className={navLinks}>
+          <Links items={product} />
+        </nav>
+        <div className="flex items-center gap-2 sm:gap-3">
+          <ThemeSwitcher />
+          <Link className={primaryLink} href="/dashboard">
+            Dashboard
+          </Link>
+        </div>
       </div>
     </header>
   );
