@@ -1,5 +1,5 @@
+import { DashboardToolbar } from "@/components/dashboard/dashboard-toolbar";
 import type { ReactNode } from "react";
-import { Menu } from "lucide-react";
 import { Toaster } from "@/components/hangry-ui/components/toast";
 import { MobileSidebar, Sidebar } from "@/components/dashboard/sidebar";
 import { SetupState } from "@/components/dashboard/setup-state";
@@ -16,21 +16,18 @@ export default function DashboardLayout({
 
   return (
     <div
-      className={`${styles.workspace} md:grid md:grid-cols-[auto_minmax(0,1fr)]`}
+      className={`${styles.workspace} flow-root md:grid md:grid-cols-[auto_minmax(0,1fr)]`}
     >
       <Toaster />
       <Sidebar />
       <MobileSidebar />
-      <main className="mx-auto w-[92%] max-w-6xl min-w-0 pt-4 pb-20 md:pt-9">
-        <button
-          type="button"
-          popoverTarget="workspace-menu"
-          aria-label="Open workspace sidebar"
-          className="mb-4 grid size-10 place-items-center rounded-md border border-border bg-card md:hidden"
+      <main className="@container mx-auto my-2 flex h-[calc(100dvh-1rem)] w-[calc(100%-1rem)] max-w-7xl min-w-0 flex-col overflow-hidden rounded-md border border-border md:my-4 md:h-[calc(100dvh-2rem)] md:w-[calc(100%-2rem)]">
+        <DashboardToolbar />
+        <div
+          className={`${styles.scrollArea} min-h-0 flex-1 overflow-y-auto overscroll-contain px-3 pt-4 pb-10 sm:px-6 md:pt-6`}
         >
-          <Menu size={20} />
-        </button>
-        <OAuthCallback value={oauthCallbackUrl()}>{children}</OAuthCallback>
+          <OAuthCallback value={oauthCallbackUrl()}>{children}</OAuthCallback>
+        </div>
       </main>
     </div>
   );

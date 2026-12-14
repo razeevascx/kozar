@@ -4,7 +4,6 @@ import { appAnchor } from "@/lib/apps/anchor";
 import type { AppCategory } from "@/lib/apps/catalog";
 import type { ConnectionPreset } from "@/components/dashboard/connection-form";
 import { Card } from "@/components/ui/card";
-import { Icon } from "@/components/ui/icon";
 
 const labels = {
   api_key: "Personal access token",
@@ -41,11 +40,15 @@ export function AppCatalog({
                 {apps.length}
               </span>
             </h2>
-            <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,19rem),1fr))] gap-5">
-              {apps.map(({ name, logo, description, docs, url, authType }) => (
+            <div
+              data-collection=""
+              className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,19rem),1fr))] gap-5"
+            >
+              {apps.map(({ name, logo, description, url, authType }) => (
                 <Card
                   key={name}
                   id={appAnchor(name)}
+                  data-app-card=""
                   className="flex scroll-mt-32 flex-col gap-4 p-5 target:ring-2 target:ring-accent"
                 >
                   <header className="flex items-center gap-3">
@@ -65,17 +68,7 @@ export function AppCatalog({
                   <p className="flex-1 text-sm leading-6 text-muted-foreground">
                     {description}
                   </p>
-                  <footer className="flex flex-wrap items-center justify-between gap-2">
-                    <a
-                      href={docs}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      aria-label={`${name} setup guide`}
-                      className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground"
-                    >
-                      Setup guide{" "}
-                      <Icon name="external" width={14} height={14} />
-                    </a>
+                  <footer className="flex items-center justify-end">
                     {renderAction({ name, url, authType })}
                   </footer>
                 </Card>

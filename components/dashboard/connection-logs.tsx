@@ -39,7 +39,7 @@ export function ConnectionLogs({
   calls: ToolCallLog[];
 }>) {
   return (
-    <div className="space-y-6">
+    <div data-collection="" className="grid items-start gap-6 xl:grid-cols-2">
       <ToolCallLogs calls={calls} name={name} />
       <Card>
         <CardHeader>

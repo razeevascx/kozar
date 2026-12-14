@@ -51,7 +51,10 @@ async function ServerSummary({ userId }: Readonly<{ userId: string }>) {
   ];
   return (
     <div className="space-y-5">
-      <dl className="grid grid-cols-3 divide-x divide-border rounded-md border border-border bg-card py-6">
+      <dl
+        data-summary=""
+        className="grid grid-cols-3 divide-x divide-border rounded-md border border-border bg-card py-6"
+      >
         {stats.map(({ label, value, Icon }) => (
           <div
             key={label}
@@ -70,25 +73,27 @@ async function ServerSummary({ userId }: Readonly<{ userId: string }>) {
       {pending.length > 0 && (
         <Card>
           <h2 className="p-5 text-lg font-semibold">Needs attention</h2>
-          {pending.map(({ id, name, status, authType }) => {
-            let actionLabel = "Test connection";
-            if (status === "authorization_required") {
-              actionLabel =
-                authType === "oauth" ? "Authorize" : "Review credentials";
-            } else if (status === "error") {
-              actionLabel = "Review error";
-            }
-            return (
-              <Link
-                key={id}
-                href={`/dashboard/connections#server-${id}`}
-                className="flex flex-wrap items-center justify-between gap-2 border-t border-border p-5 text-sm hover:bg-muted"
-              >
-                <span className="font-medium wrap-anywhere">{name}</span>
-                <span>{actionLabel} →</span>
-              </Link>
-            );
-          })}
+          <div data-server-rows="">
+            {pending.map(({ id, name, status, authType }) => {
+              let actionLabel = "Test connection";
+              if (status === "authorization_required") {
+                actionLabel =
+                  authType === "oauth" ? "Authorize" : "Review credentials";
+              } else if (status === "error") {
+                actionLabel = "Review error";
+              }
+              return (
+                <Link
+                  key={id}
+                  href={`/dashboard/connections#server-${id}`}
+                  className="flex flex-wrap items-center justify-between gap-2 border-t border-border p-5 text-sm hover:bg-muted"
+                >
+                  <span className="font-medium wrap-anywhere">{name}</span>
+                  <span>{actionLabel} →</span>
+                </Link>
+              );
+            })}
+          </div>
         </Card>
       )}
       {connected.length > 0 && (
@@ -113,22 +118,24 @@ async function ServerSummary({ userId }: Readonly<{ userId: string }>) {
               Manage servers
             </Button>
           </header>
-          {connected.map(({ id, name, toolCount }) => (
-            <Link
-              key={id}
-              href={`/dashboard/connections#server-${id}`}
-              className="flex items-center gap-3 border-t border-border px-5 py-4 hover:bg-muted"
-            >
-              <span className="status-dot text-emerald-600" />
-              <span className="min-w-0 flex-1 truncate font-medium">
-                {name}
-              </span>
-              <span className="text-sm text-muted-foreground">
-                {toolCount} {toolCount === 1 ? "tool" : "tools"}
-              </span>
-              <ArrowUpRight size={16} />
-            </Link>
-          ))}
+          <div data-server-rows="">
+            {connected.map(({ id, name, toolCount }) => (
+              <Link
+                key={id}
+                href={`/dashboard/connections#server-${id}`}
+                className="flex items-center gap-3 border-t border-border px-5 py-4 hover:bg-muted"
+              >
+                <span className="status-dot text-emerald-600" />
+                <span className="min-w-0 flex-1 truncate font-medium">
+                  {name}
+                </span>
+                <span className="text-sm text-muted-foreground">
+                  {toolCount} {toolCount === 1 ? "tool" : "tools"}
+                </span>
+                <ArrowUpRight size={16} />
+              </Link>
+            ))}
+          </div>
         </Card>
       ) : (
         <Button variant="secondary" href="/dashboard/connections">

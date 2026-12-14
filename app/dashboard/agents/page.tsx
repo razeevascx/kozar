@@ -86,7 +86,10 @@ async function AgentList({ userId }: Readonly<{ userId: string }>) {
         </Card>
       ) : (
         <>
-          <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,23rem),1fr))] gap-5">
+          <div
+            data-collection=""
+            className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,23rem),1fr))] gap-5"
+          >
             {agents.map((agent) => (
               <Card key={agent.clientId}>
                 <header className="flex items-center gap-3 p-5">

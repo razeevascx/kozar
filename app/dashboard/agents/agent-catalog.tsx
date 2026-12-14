@@ -129,6 +129,7 @@ export function AgentCatalog({
 
   return (
     <section
+      data-collection=""
       aria-label="Client setup"
       className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3"
     >

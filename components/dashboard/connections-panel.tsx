@@ -1,12 +1,15 @@
 "use client";
 import { callbackErrors } from "@/lib/mcp/oauth-result";
 import { errorStyle } from "./styles";
-import { useEffect, useRef, useState } from "react";
+import { createElement, useEffect, useRef, useState } from "react";
 import type { PublicConnection } from "@/lib/connections/types";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Icon } from "@/components/ui/icon";
-import { ScrollText } from "lucide-react";
+import { ChevronDown, ScrollText, Server } from "lucide-react";
+import { ConnectionMenu, type Action, type CardMode } from "./connection-menu";
+import { categories } from "@/lib/apps/catalog";
+import { logos } from "@/components/apps/logos";
 import { ConnectionTools } from "./connection-tools";
 import { ServerActions } from "./add-server";
 import { toast } from "@/components/hangry-ui/components/toast-store";
@@ -20,7 +23,6 @@ const statusLabels = {
   error: "Connection failed",
   authorization_required: "Authorization needed",
 };
-type Action = "authorize" | "test" | "remove";
 
 export function ConnectionsPanel({
   initial,
@@ -137,7 +139,10 @@ export function ConnectionsPanel({
         )}
         <ServerActions onAdded={added} />
       </div>
-      <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,23rem),1fr))] items-start gap-5">
+      <div
+        data-collection=""
+        className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,22rem),28rem))] items-start justify-start gap-5"
+      >
         {connections.map((connection) => (
           <ConnectionCard
             key={connection.id}
@@ -153,7 +158,11 @@ export function ConnectionsPanel({
   );
 }
 
-type CardMode = "actions" | "settings" | "confirm";
+const appIcons = new Map(
+  categories.flatMap(({ apps }) =>
+    apps.map((app) => [new URL(app.url).href, logos[app.logo]] as const),
+  ),
+);
 
 function ConnectionCard({
   authorizing,
@@ -171,17 +180,17 @@ function ConnectionCard({
   );
   const [mode, setMode] = useState<CardMode>("actions");
   const { id, authType, status, lastError } = connection;
+  const requiresAuth =
+    status === "authorization_required" && authType === "oauth";
+  function show(next: CardMode) {
+    setError(null);
+    setMode(next);
+  }
 
-  useEffect(() => {
-    const card = document.getElementById(`server-${id}`);
-    // eslint-disable-next-line react-you-might-not-need-an-effect/no-event-handler -- syncs DOM focus with URL hash on mount
-    if (window.location.hash === `#server-${id}` && card) {
-      card.focus({ preventScroll: true });
-      card.scrollIntoView({ block: "nearest" });
-    }
-  }, [id]);
+  useConnectionFocus(id);
 
   async function action(kind: Action) {
+    if (kind !== "remove") setMode("actions");
     setActionInProgress(kind);
     setError(null);
     try {
@@ -211,51 +220,36 @@ function ConnectionCard({
       tabIndex={-1}
       aria-labelledby={`server-name-${id}`}
       aria-busy={!!busy}
-      className="flex scroll-mt-5 flex-col wrap-anywhere target:ring-2 target:ring-foreground/30"
+      className="flex min-h-32 w-full max-w-md scroll-mt-5 flex-col wrap-anywhere target:ring-2 target:ring-foreground/30"
     >
-      <div className="flex-1 space-y-5 p-4 sm:p-5">
-        <div className="flex flex-wrap items-center gap-3">
-          <span
-            aria-hidden="true"
-            className="grid size-10 place-items-center rounded-md bg-muted font-semibold"
-          >
-            {connection.name.slice(0, 1).toUpperCase()}
-          </span>
-          <h3
-            id={`server-name-${id}`}
-            className="flex-auto text-base font-semibold"
-          >
-            {connection.name}
-          </h3>
-          <output
-            data-status={status}
-            className="inline-flex items-center gap-2 rounded-md bg-muted px-2.5 py-1 text-xs font-medium text-muted-foreground data-[status=authorization_required]:bg-amber-500/10 data-[status=authorization_required]:text-amber-800 data-[status=connected]:bg-emerald-500/10 data-[status=connected]:text-emerald-700 data-[status=error]:bg-red-500/10 data-[status=error]:text-red-700 dark:data-[status=authorization_required]:text-amber-300 dark:data-[status=connected]:text-emerald-300 dark:data-[status=error]:text-red-300"
-          >
-            <span className="status-dot" />
-            {authorizing ? "Connecting…" : statusLabels[status]}
-          </output>
+      <ConnectionSummary
+        connection={connection}
+        busy={busy}
+        mode={mode}
+        show={show}
+        action={action}
+      />
+      {mode === "actions" && !error && (
+        <div className="flex flex-wrap items-center gap-2 border-t border-border px-4 py-3">
+          <Button variant="secondary" href={`/dashboard/connections/${id}/logs`}>
+            <ScrollText size={16} aria-hidden="true" />
+            Logs
+          </Button>
+          {authType === "oauth" ? (
+            <Button
+              variant={requiresAuth ? "primary" : "secondary"}
+              disabled={!!busy}
+              onClick={() => void action("authorize")}
+            >
+              {requiresAuth ? "Authorize" : "Reauthorize"}
+            </Button>
+          ) : status !== "connected" ? (
+            <Button disabled={!!busy} onClick={() => void action("test")}>
+              Test connection
+            </Button>
+          ) : null}
         </div>
-        <p className="flex items-start gap-2 text-sm text-muted-foreground">
-          <Icon name="link" className="mt-0.5 size-4 shrink-0" />
-          {connection.url}
-        </p>
-        <dl className="flex flex-wrap justify-between gap-4 text-sm font-medium [&_dt]:mb-1 [&_dt]:text-xs [&_dt]:font-normal [&_dt]:text-muted-foreground">
-          <div>
-            <dt>Authentication</dt>
-            <dd>
-              {authType === "api_key" && "API key"}
-              {authType === "oauth" && "OAuth"}
-              {authType === "none" && "Public"}
-            </dd>
-          </div>
-          <div>
-            <dt>Tool prefix</dt>
-            <dd>
-              <code>{connection.slug}_</code>
-            </dd>
-          </div>
-        </dl>
-      </div>
+      )}
       {error ? (
         <div role="alert" className={errorStyle}>
           {error.message}
@@ -274,155 +268,163 @@ function ConnectionCard({
           </p>
         )
       )}
-      {!authorizing && status === "authorization_required" && (
-        <p className="border-t border-border px-5 py-3 text-sm text-muted-foreground">
-          {authType === "oauth"
-            ? "Authorize this server to see its tools."
-            : "Check the authentication method. To change credentials, add the server again."}
-        </p>
+      {mode === "tools" && status === "connected" && (
+        <ConnectionTools key={connection.lastTestedAt} id={id} />
       )}
-      {status === "untested" && (
-        <p className="border-t border-border px-5 py-3 text-sm text-muted-foreground">
-          Test the connection to discover available tools.
-        </p>
-      )}
-      {status === "connected" && (
-        <ConnectionTools
-          count={connection.toolCount}
-          key={connection.lastTestedAt}
-          id={id}
+      {mode === "details" && (
+        <ConnectionDetails
+          connection={connection}
+          close={() => show("actions")}
         />
       )}
-      <ConnectionCardFooter
-        connection={connection}
-        busy={busy}
-        mode={mode}
-        setMode={setMode}
-        setError={setError}
-        onAction={action}
-        onChange={onChange}
-      />
+      {mode === "settings" && (
+        <OAuthClientSettings
+          connectionId={id}
+          onSaved={async () =>
+            onChange({
+              ...connection,
+              status: "authorization_required",
+              toolCount: 0,
+              lastError: null,
+            })
+          }
+          onCancel={() => show("actions")}
+        />
+      )}
+      {mode === "confirm" && (
+        <div className="flex flex-wrap items-center gap-2 border-t border-border px-4 py-3 [&_button]:px-3">
+          <span className="w-full text-sm font-medium">
+            Remove this connection?
+          </span>
+          <Button
+            variant="ghost"
+            className="ml-auto"
+            onClick={() => show("actions")}
+            disabled={!!busy}
+          >
+            Cancel
+          </Button>
+          <Button
+            variant="destructive"
+            onClick={() => void action("remove")}
+            disabled={!!busy}
+          >
+            {busy === "remove" ? "Removing…" : "Remove"}
+          </Button>
+        </div>
+      )}
     </Card>
   );
 }
 
-function ConnectionCardFooter({
+function ConnectionSummary({
   connection,
   busy,
   mode,
-  setMode,
-  setError,
-  onAction,
-  onChange,
+  show,
+  action,
 }: Readonly<{
   connection: PublicConnection;
   busy: Action | null;
-  mode: "actions" | "settings" | "confirm";
-  setMode: (mode: "actions" | "settings" | "confirm") => void;
-  setError: (error: { kind: Action; message: string } | null) => void;
-  onAction: (kind: Action) => Promise<void>;
-  onChange: (updated: PublicConnection | null) => void;
+  mode: CardMode;
+  show: (mode: CardMode) => void;
+  action: (kind: Action) => void;
 }>) {
-  const { id, authType, status } = connection;
-
-  if (mode === "settings") {
-    return (
-      <OAuthClientSettings
-        connectionId={id}
-        onSaved={async () =>
-          onChange({
-            ...connection,
-            status: "authorization_required",
-            toolCount: 0,
-            lastError: null,
-          })
-        }
-        onCancel={() => setMode("actions")}
-      />
-    );
-  }
-
-  if (mode === "confirm") {
-    return (
-      <div className="flex flex-wrap items-center gap-2 border-t border-border px-4 py-3 [&_button]:px-3">
-        <span className="w-full text-sm font-medium">
-          Remove this connection?
-        </span>
-        <Button
-          variant="ghost"
-          className="ml-auto"
-          onClick={() => {
-            setError(null);
-            setMode("actions");
-          }}
-          disabled={!!busy}
-        >
-          Cancel
-        </Button>
-        <Button
-          variant="destructive"
-          onClick={() => void onAction("remove")}
-          disabled={!!busy}
-        >
-          {busy === "remove" ? "Removing…" : "Remove"}
-        </Button>
-      </div>
-    );
-  }
-
+  const { id, status, toolCount } = connection;
+  const Mark = appIcons.get(URL.parse(connection.url)?.href ?? "");
+  const label = busy
+    ? { authorize: "Connecting…", test: "Testing…", remove: "Removing…" }[busy]
+    : statusLabels[status];
   return (
-    <div className="flex flex-wrap items-center gap-2 border-t border-border px-4 py-3 [&_button]:px-3">
-      {authType === "oauth" && (
-        <>
-          <Button
-            variant={
-              status === "authorization_required" ? "primary" : "secondary"
-            }
-            onClick={() => void onAction("authorize")}
-            disabled={!!busy}
+    <div className="flex items-center gap-3 p-4">
+      <span className="grid size-10 shrink-0 place-items-center rounded-md border border-border bg-white text-zinc-800">
+        {Mark ? (
+          createElement(Mark, { className: "size-6", "aria-hidden": true })
+        ) : (
+          <Server size={19} aria-hidden="true" />
+        )}
+      </span>
+      <div className="min-w-0 flex-1">
+        <h3 id={`server-name-${id}`} className="font-semibold">
+          {connection.name}
+        </h3>
+        <div className="flex flex-wrap items-center gap-x-2 text-xs text-muted-foreground">
+          <output
+            data-status={status}
+            className="inline-flex items-center gap-1.5 data-[status=connected]:text-emerald-700 data-[status=error]:text-red-600 dark:data-[status=connected]:text-emerald-400 dark:data-[status=error]:text-red-400"
           >
-            {status === "connected" ? "Reauthorize" : "Authorize"}
-            <Icon name="arrow" />
-          </Button>
-          {status !== "connected" && (
-            <Button
-              variant="ghost"
-              onClick={() => {
-                setError(null);
-                setMode("settings");
-              }}
-              disabled={!!busy}
-            >
-              Client details
-            </Button>
+            <span className="status-dot" />
+            {label}
+          </output>
+          {status === "connected" && (
+            <>
+              <span aria-hidden="true">·</span>
+              <button
+                type="button"
+                className="inline-flex items-center gap-1 py-1 hover:text-foreground"
+                aria-expanded={mode === "tools"}
+                disabled={!!busy}
+                onClick={() => show(mode === "tools" ? "actions" : "tools")}
+              >
+                {toolCount} {toolCount === 1 ? "tool" : "tools"}{" "}
+                <ChevronDown
+                  size={13}
+                  className={mode === "tools" ? "rotate-180" : ""}
+                />
+              </button>
+            </>
           )}
-        </>
-      )}
-      {(authType !== "oauth" || status !== "authorization_required") && (
-        <Button
-          variant={status === "connected" ? "secondary" : "primary"}
-          onClick={() => void onAction("test")}
-          disabled={!!busy}
-        >
-          <Icon name="refresh" />
-          {busy === "test" ? "Testing…" : "Test connection"}
-        </Button>
-      )}
-      <Button variant="secondary" href={`/dashboard/connections/${id}/logs`}>
-        <ScrollText size={16} aria-hidden="true" />
-        Logs
-      </Button>
-      <Button
-        variant="ghost"
-        className="ml-auto hover:text-red-600"
-        onClick={() => {
-          setError(null);
-          setMode("confirm");
-        }}
+        </div>
+      </div>
+      <ConnectionMenu
+        connection={connection}
         disabled={!!busy}
-      >
-        Remove
+        onMode={show}
+        onAction={action}
+      />
+    </div>
+  );
+}
+
+function ConnectionDetails({
+  connection,
+  close,
+}: Readonly<{ connection: PublicConnection; close: () => void }>) {
+  const { authType } = connection;
+  return (
+    <div className="border-t border-border p-4 text-sm">
+      <dl className="space-y-3 [&_dt]:text-xs [&_dt]:text-muted-foreground">
+        <div>
+          <dt>Server URL</dt>
+          <dd>{connection.url}</dd>
+        </div>
+        <div>
+          <dt>Authentication</dt>
+          <dd>
+            {{ api_key: "API key", oauth: "OAuth", none: "Public" }[authType]}
+          </dd>
+        </div>
+        <div>
+          <dt>Tool prefix</dt>
+          <dd>
+            <code>{connection.slug}_</code>
+          </dd>
+        </div>
+      </dl>
+      <Button variant="ghost" className="mt-2" onClick={close}>
+        Close
       </Button>
     </div>
   );
+}
+
+function useConnectionFocus(id: string) {
+  useEffect(() => {
+    const card = document.getElementById(`server-${id}`);
+    // eslint-disable-next-line react-you-might-not-need-an-effect/no-event-handler -- syncs DOM focus with URL hash on mount
+    if (window.location.hash === `#server-${id}` && card) {
+      card.focus({ preventScroll: true });
+      card.scrollIntoView({ block: "nearest" });
+    }
+  }, [id]);
 }

@@ -6,17 +6,12 @@ import { apiRequest } from "./api";
 
 type Tool = { name: string; gatewayName: string; description?: string };
 
-export function ConnectionTools({
-  id,
-  count,
-}: Readonly<{ id: string; count: number }>) {
-  const [opened, setOpened] = useState(false);
+export function ConnectionTools({ id }: Readonly<{ id: string }>) {
   const [tools, setTools] = useState<Tool[] | null>(null);
   const [failed, setFailed] = useState(false);
   const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
-    if (!opened) return;
     const controller = new AbortController();
     const { signal } = controller;
     void apiRequest<{ tools: Tool[] }>(`/mcp/connections/${id}/tools`, {
@@ -30,21 +25,10 @@ export function ConnectionTools({
         if (!signal.aborted) setFailed(true);
       });
     return () => controller.abort();
-  }, [id, attempt, opened]);
+  }, [id, attempt]);
 
   return (
-    <details
-      onToggle={(event) => {
-        if (event.currentTarget.open) setOpened(true);
-      }}
-      className="border-t border-border text-sm"
-    >
-      <summary className="cursor-pointer px-5 py-3 font-medium">
-        Tools
-        <span className="ml-2 rounded-md bg-muted px-2 py-0.5 text-xs tabular-nums">
-          {tools?.length ?? count}
-        </span>
-      </summary>
+    <div className="border-t border-border pt-4 text-sm">
       {(() => {
         if (failed) {
           return (
@@ -89,6 +73,6 @@ export function ConnectionTools({
           </ul>
         );
       })()}
-    </details>
+    </div>
   );
 }
