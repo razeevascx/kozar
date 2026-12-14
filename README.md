@@ -76,6 +76,9 @@ bun test          # run unit and protocol tests
 bun run build     # create a production build
 ```
 
+Use `bun run check` to run lint, type checking, and tests in parallel with Turborepo. Use `bun run build:cached` for a cached production build. The original commands above still run directly. Local task results live in `.turbo/`.
+
+
 ## Database isolation
 
 Run `bun run db:migrate` with a PostgreSQL 16+ table owner that can create roles. The migration uses `DATABASE_MIGRATION_URL` when present, with `DATABASE_URL` as a bootstrap fallback. For local development keep `DATABASE_MIGRATION_URL` in the ignored `.env.migration.local` file with owner-only file permissions. Supply that variable only to the migration job in deployment.

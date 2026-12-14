@@ -1,0 +1,39 @@
+{
+  "$schema": "https://turbo.build/schema.json",
+  "tasks": {
+    "build": {
+      "inputs": ["$TURBO_DEFAULT$", ".env*"],
+      "env": [
+        "APP_URL",
+        "CLERK_*",
+        "DATABASE_URL",
+        "ENCRYPTION_KEY",
+        "MCP_ALLOWED_ORIGINS",
+        "NEXT_PUBLIC_*"
+      ],
+      "outputs": [
+        ".next/**",
+        "!.next/cache/**",
+        "!.next/dev/**",
+        "!.next/diagnostics/**",
+        "!.next/trace*"
+      ]
+    },
+    "dev": {
+      "cache": false,
+      "persistent": true,
+      "passThroughEnv": [
+        "APP_URL",
+        "CLERK_*",
+        "DATABASE_URL",
+        "ENCRYPTION_KEY",
+        "MCP_ALLOWED_ORIGINS",
+        "NEXT_PUBLIC_*",
+        "PORT"
+      ]
+    },
+    "lint": {},
+    "typecheck": {},
+    "test": { "inputs": ["$TURBO_DEFAULT$", ".env*"] }
+  }
+}
