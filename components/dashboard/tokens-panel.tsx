@@ -78,7 +78,7 @@ export function TokensPanel({
     }
   }
   return (
-    <Card id="tokens">
+    <Card>
       <CardHeader>
         <div>
           <h2>Access tokens</h2>

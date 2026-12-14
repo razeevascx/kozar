@@ -24,7 +24,7 @@ const columns = [
     title: "Workspace",
     links: [
       ["Connections", "/dashboard/connections"],
-      ["Gateway", "/dashboard/gateway"],
+      ["Agents", "/dashboard/agents"],
     ],
   },
   { title: "Legal", links: legal },

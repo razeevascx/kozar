@@ -1,0 +1,33 @@
+import {
+  Asana,
+  Atlassian,
+  Cloudflare,
+  Figma,
+  GitHubLight,
+  Linear,
+  Microsoft,
+  Neon,
+  Notion,
+  PostHog,
+  Sentry,
+  Stripe,
+  Supabase,
+  VercelLight,
+} from "@ridemountainpig/svgl-react";
+
+export const logos = {
+  Asana,
+  Atlassian,
+  Cloudflare,
+  Figma,
+  GitHubLight,
+  Linear,
+  Microsoft,
+  Neon,
+  Notion,
+  PostHog,
+  Sentry,
+  Stripe,
+  Supabase,
+  VercelLight,
+};

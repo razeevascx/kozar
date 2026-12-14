@@ -10,7 +10,8 @@ type ButtonProps = {
 );
 
 const variants = {
-  primary: "bg-foreground text-background hover:opacity-85",
+  primary:
+    "bg-[var(--workspace-primary,var(--foreground))] text-[color:var(--workspace-ink,var(--background))] hover:brightness-95",
   secondary: "border border-border bg-background hover:bg-muted",
   ghost: "text-muted-foreground hover:bg-muted hover:text-foreground",
   destructive: "bg-red-700 text-white hover:bg-red-800",

@@ -1,20 +1,3 @@
-import {
-  Asana,
-  Atlassian,
-  Cloudflare,
-  Figma,
-  GitHubLight,
-  Linear,
-  Microsoft,
-  Neon,
-  Notion,
-  PostHog,
-  Sentry,
-  Stripe,
-  Supabase,
-  VercelLight,
-} from "@ridemountainpig/svgl-react";
-
 export const categories = [
   {
     id: "business-analytics",
@@ -22,7 +5,7 @@ export const categories = [
     apps: [
       {
         name: "PostHog",
-        logo: PostHog,
+        logo: "PostHog",
         description:
           "Analyze product usage, explore insights and manage feature flags.",
         url: "https://mcp.posthog.com/mcp",
@@ -31,7 +14,7 @@ export const categories = [
       },
       {
         name: "Stripe",
-        logo: Stripe,
+        logo: "Stripe",
         description: "Look up customers, review payments and create invoices.",
         url: "https://mcp.stripe.com",
         authType: "oauth",
@@ -45,7 +28,7 @@ export const categories = [
     apps: [
       {
         name: "Cloudflare",
-        logo: Cloudflare,
+        logo: "Cloudflare",
         description:
           "Explore Cloudflare services and manage resources in your account.",
         url: "https://mcp.cloudflare.com/mcp",
@@ -54,7 +37,7 @@ export const categories = [
       },
       {
         name: "Neon",
-        logo: Neon,
+        logo: "Neon",
         description:
           "Explore Postgres schemas, run queries and manage database branches.",
         url: "https://mcp.neon.tech/mcp",
@@ -63,7 +46,7 @@ export const categories = [
       },
       {
         name: "Supabase",
-        logo: Supabase,
+        logo: "Supabase",
         description:
           "Inspect tables, query Postgres and manage project migrations.",
         url: "https://mcp.supabase.com/mcp",
@@ -72,7 +55,7 @@ export const categories = [
       },
       {
         name: "Vercel",
-        logo: VercelLight,
+        logo: "VercelLight",
         description:
           "Check deployment status, inspect build logs and manage projects.",
         url: "https://mcp.vercel.com",
@@ -87,7 +70,7 @@ export const categories = [
     apps: [
       {
         name: "Figma",
-        logo: Figma,
+        logo: "Figma",
         description:
           "Read design files and inspect component details and variables.",
         url: "https://mcp.figma.com/mcp",
@@ -96,7 +79,7 @@ export const categories = [
       },
       {
         name: "Microsoft Learn",
-        logo: Microsoft,
+        logo: "Microsoft",
         description: "Search Microsoft documentation and look up code samples.",
         url: "https://learn.microsoft.com/api/mcp",
         authType: "none",
@@ -104,7 +87,7 @@ export const categories = [
       },
       {
         name: "Notion",
-        logo: Notion,
+        logo: "Notion",
         description: "Search your workspace and update pages and databases.",
         url: "https://mcp.notion.com/mcp",
         authType: "oauth",
@@ -118,7 +101,7 @@ export const categories = [
     apps: [
       {
         name: "GitHub",
-        logo: GitHubLight,
+        logo: "GitHubLight",
         description:
           "Browse repositories, review pull requests and manage issues.",
         url: "https://api.githubcopilot.com/mcp/",
@@ -127,7 +110,7 @@ export const categories = [
       },
       {
         name: "Sentry",
-        logo: Sentry,
+        logo: "Sentry",
         description:
           "Investigate errors and find related events across your projects.",
         url: "https://mcp.sentry.dev/mcp",
@@ -142,7 +125,7 @@ export const categories = [
     apps: [
       {
         name: "Asana",
-        logo: Asana,
+        logo: "Asana",
         description: "Organize projects, assign tasks and check due dates.",
         url: "https://mcp.asana.com/v2/mcp",
         authType: "oauth",
@@ -150,7 +133,7 @@ export const categories = [
       },
       {
         name: "Atlassian",
-        logo: Atlassian,
+        logo: "Atlassian",
         description:
           "Find Jira issues and search team knowledge in Confluence.",
         url: "https://mcp.atlassian.com/v2/mcp",
@@ -159,7 +142,7 @@ export const categories = [
       },
       {
         name: "Linear",
-        logo: Linear,
+        logo: "Linear",
         description:
           "Find issues, create tasks and track progress across projects.",
         url: "https://mcp.linear.app/mcp",
@@ -170,6 +153,9 @@ export const categories = [
   },
 ] as const;
 
-export function appAnchor(name: string) {
-  return "app-" + name.toLowerCase().replaceAll(" ", "-");
-}
+export type CatalogApp = (typeof categories)[number]["apps"][number];
+export type AppCategory = {
+  id: string;
+  title: string;
+  apps: readonly CatalogApp[];
+};

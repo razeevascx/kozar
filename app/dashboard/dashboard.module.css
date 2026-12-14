@@ -1,0 +1,24 @@
+.workspace {
+  --workspace-bg: #faf8f8;
+  --workspace-primary: var(--accent);
+  --workspace-ink: #1b080b;
+  min-height: 100dvh;
+  background: var(--workspace-bg);
+  color: var(--foreground);
+}
+:global(.dark) .workspace {
+  --workspace-bg: var(--background);
+}
+.workspace > aside {
+  background: linear-gradient(
+    155deg,
+    color-mix(in srgb, var(--accent) 8%, var(--background)),
+    var(--background) 34%
+  );
+}
+.workspace main :is(h2, h3) {
+  letter-spacing: -0.025em;
+}
+.workspace main :is(section, article)[id] {
+  scroll-margin-top: 2rem;
+}

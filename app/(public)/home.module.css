@@ -1,48 +1,55 @@
-:global(#top):has(.home) {
+.homeFrame {
   --night: #170e12;
+  --nav-height: 64px;
+  background: linear-gradient(var(--night) 0 120px, var(--background) 120px);
   --width: min(92%, 1152px);
 }
-:global(#top):has(.home) > main {
+.homeFrame > main {
   width: 100%;
   max-width: none;
 }
-:global(#top):has(.home) > header {
-  background: var(--night);
+.homeFrame > header {
   color: white;
-  border-color: #ffffff18;
   --body-copy: #efdcdd;
   --muted-foreground: #efdcdd;
   --foreground: white;
   --background: var(--night);
   --muted: #44272c;
 }
-:global(#top):has(.home) > header > div {
+.homeFrame > header > div {
   padding: 10px 2%;
   border-inline: 1px solid #ffffff12;
 }
-:global(#top):has(.home) > header a[href="/dashboard"] {
+.homeFrame > header a[href="/dashboard"] {
   border-radius: var(--radius-md);
   min-height: 38px;
 }
-:global(#top):has(.home) > footer {
-  background: var(--night);
-}
-:global(#top):has(.home) > footer > div > div:first-child {
-  background: radial-gradient(ellipse at 50% 120%, #af2432, transparent 72%);
-  flex-direction: column;
-  text-align: center;
-  padding: 84px 24px;
-  border-inline: 1px solid #ffffff12;
-}
 .home section {
-  scroll-margin-top: 68px;
+  scroll-margin-top: var(--nav-height);
 }
 .sky {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-rows: 1fr auto;
+  min-height: calc(100dvh - var(--nav-height));
   color: var(--foreground);
   text-align: center;
   background: var(--background);
 }
+.sky::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: var(--width);
+  margin-inline: auto;
+  border-inline: 1px solid white;
+  mix-blend-mode: difference;
+  opacity: 0.14;
+  pointer-events: none;
+}
 .glow {
+  display: grid;
   color: white;
   background:
     radial-gradient(ellipse at 50% 48%, #ff665420, transparent 49%),
@@ -79,8 +86,10 @@
 }
 .frame {
   position: relative;
-  border-inline: 1px solid #ffffff18;
-  padding: clamp(84px, 8vw, 130px) 0 135px;
+  display: grid;
+  align-items: center;
+  margin-block: 0;
+  padding: clamp(16px, 4dvh, 64px) 0 112px;
 }
 .home h1,
 .home h2 {
@@ -187,7 +196,14 @@
 .split,
 .section {
   padding: clamp(68px, 8vw, 120px) 4%;
-  border-inline: 1px solid color-mix(in srgb, currentColor 8%, transparent);
+  border-inline: 1px solid var(--section-border);
+}
+.home > section + section {
+  --section-border: color-mix(in srgb, currentColor 12%, transparent);
+  border-top: 1px solid var(--section-border);
+}
+.home > section:last-child {
+  border-bottom: 1px solid var(--section-border);
 }
 .split {
   display: grid;
@@ -372,10 +388,12 @@
     gap: 5%;
   }
 }
-@media (max-width: 760px) {
-  .home section {
-    scroll-margin-top: 100px;
+@media (width < 48rem) {
+  .homeFrame {
+    --nav-height: 92px;
   }
+}
+@media (max-width: 760px) {
   .frame {
     padding: 72px 0 115px;
   }

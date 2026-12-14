@@ -66,7 +66,7 @@ const steps = [
 const questions = [
   [
     "Which AI clients can I use?",
-    "Use an MCP client that supports remote Streamable HTTP connections with OAuth or a bearer token. Copy the endpoint from your Gateway page into its MCP settings.",
+    "Use an MCP client that supports remote Streamable HTTP connections with OAuth or a bearer token. Copy the gateway URL from Custom AI in Agents into its MCP settings.",
   ],
   [
     "Can I connect a server running on my laptop?",
@@ -86,7 +86,7 @@ const questions = [
   ],
   [
     "How do I disconnect a client?",
-    "Withdraw its OAuth authorization in Clerk or revoke its token on the Gateway page. To stop sharing a server with every client, remove it from Connections.",
+    "Withdraw its OAuth authorization in Clerk or revoke its token in Agents under Custom AI. To stop sharing a server with every client, remove it from Connections.",
   ],
 ];
 
@@ -195,16 +195,18 @@ function Gateway() {
 
 function Features() {
   return (
-    <section className={styles.section} id="features">
-      <h2>Your tools, on your terms.</h2>
-      <div className={styles.features}>
-        {features.map(({ Icon, title, body }) => (
-          <article key={title}>
-            <Icon size={28} strokeWidth={1.6} className="text-accent" />
-            <h3>{title}</h3>
-            <p>{body}</p>
-          </article>
-        ))}
+    <section id="features">
+      <div className={styles.section}>
+        <h2>Your tools, on your terms.</h2>
+        <div className={styles.features}>
+          {features.map(({ Icon, title, body }) => (
+            <article key={title}>
+              <Icon size={28} strokeWidth={1.6} className="text-accent" />
+              <h3>{title}</h3>
+              <p>{body}</p>
+            </article>
+          ))}
+        </div>
       </div>
     </section>
   );
@@ -262,7 +264,7 @@ function Setup() {
             </div>
           ))}
           <Link
-            href="/dashboard/apps"
+            href="/apps"
             className="mt-5 flex items-center justify-center gap-2 rounded-md bg-accent p-3 font-medium text-zinc-950 hover:bg-[#ff7375]"
           >
             <Plus size={17} />
@@ -276,20 +278,22 @@ function Setup() {
 
 function Questions() {
   return (
-    <section id="faq" className={styles.split}>
-      <div className="self-start">
-        <h2>Frequently asked questions.</h2>
-      </div>
-      <div>
-        {questions.map(([question, answer]) => (
-          <details key={question} name="faq">
-            <summary>
-              {question}
-              <Plus size={20} />
-            </summary>
-            <p>{answer}</p>
-          </details>
-        ))}
+    <section id="faq">
+      <div className={styles.split}>
+        <div className="self-start">
+          <h2>Frequently asked questions.</h2>
+        </div>
+        <div>
+          {questions.map(([question, answer]) => (
+            <details key={question} name="faq">
+              <summary>
+                {question}
+                <Plus size={20} />
+              </summary>
+              <p>{answer}</p>
+            </details>
+          ))}
+        </div>
       </div>
     </section>
   );

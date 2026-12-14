@@ -1,3 +1,4 @@
+import { productLinks } from "./navbar";
 import Link from "next/link";
 import { Brand } from "@/components/brand";
 
@@ -12,18 +13,13 @@ const legal = [
 const columns = [
   {
     title: "Product",
-    links: [
-      ["Features", "/#features"],
-      ["How it works", "/#how-it-works"],
-      ["Setup", "/#setup"],
-      ["FAQ", "/#faq"],
-    ],
+    links: productLinks,
   },
   {
     title: "Workspace",
     links: [
       ["Connections", "/dashboard/connections"],
-      ["Gateway", "/dashboard/gateway"],
+      ["Agents", "/dashboard/agents"],
     ],
   },
   { title: "Legal", links: legal },

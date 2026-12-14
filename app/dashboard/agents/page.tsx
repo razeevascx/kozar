@@ -1,3 +1,6 @@
+import { TokensPanel } from "@/components/dashboard/tokens-panel";
+import { getGatewayUrl } from "@/lib/mcp/gateway-url";
+import { tokenOverview } from "@/lib/auth/token-overview";
 import { ClientAccess } from "@/components/dashboard/client-access";
 import { serverChoices } from "@/lib/auth/client-permissions";
 import { Suspense } from "react";
@@ -17,10 +20,15 @@ const timestamp = new Intl.DateTimeFormat("en-GB", {
 
 export default async function AgentsPage() {
   const { userId } = await auth.protect();
+  const gatewayUrl = await getGatewayUrl();
 
   return (
     <>
-      <AgentCatalog />
+      <AgentCatalog url={gatewayUrl}>
+        <Suspense fallback={<output>Loading tokens…</output>}>
+          <TokenList userId={userId} />
+        </Suspense>
+      </AgentCatalog>
       <Suspense fallback={<AgentListSkeleton />}>
         <AgentList userId={userId} />
       </Suspense>
@@ -132,4 +140,9 @@ async function AgentList({ userId }: Readonly<{ userId: string }>) {
       )}
     </>
   );
+}
+
+async function TokenList({ userId }: Readonly<{ userId: string }>) {
+  const overview = await tokenOverview(userId).catch(() => null);
+  return <TokensPanel overview={overview} />;
 }

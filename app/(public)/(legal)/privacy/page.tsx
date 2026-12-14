@@ -52,9 +52,9 @@ export default function PrivacyPage() {
         connection deletes its active database record and associated OAuth
         states. You can{" "}
         <Link href="/dashboard/connections">remove connections</Link> and{" "}
-        <Link href="/dashboard/gateway#tokens">revoke tokens</Link> separately.
-        External providers may retain their own copies of data under their
-        policies.
+        <Link href="/dashboard/agents?panel=tokens">revoke tokens</Link>{" "}
+        separately. External providers may retain their own copies of data under
+        their policies.
       </p>
       <h2>Account details</h2>
       <p>

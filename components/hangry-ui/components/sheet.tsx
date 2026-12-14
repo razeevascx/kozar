@@ -1,6 +1,6 @@
 "use client";
 
-import { memo, useId, useRef, type ReactNode } from "react";
+import { memo, useEffect, useId, useRef, type ReactNode } from "react";
 import { X } from "lucide-react";
 import { useAnimationControls, useReducedMotion } from "motion/react";
 import * as m from "motion/react-client";
@@ -8,6 +8,7 @@ import { Button } from "./button";
 import { Card } from "./card";
 
 interface SheetProps {
+  panelId?: string;
   side?: "top" | "right" | "bottom" | "left";
   triggerLabel?: ReactNode;
   triggerClassName?: string;
@@ -17,7 +18,33 @@ interface SheetProps {
   className?: string;
 }
 
+function useSheetTrigger(panelId?: string) {
+  const trigger = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (!panelId) return;
+    const revealTarget = () => {
+      const url = new URL(location.href);
+      const fromQuery = url.searchParams.get("panel") === panelId;
+      if (!fromQuery && url.hash !== "#" + panelId) return;
+      trigger.current?.click();
+      const target = document.getElementById(panelId);
+      if (target && target.closest("dialog[open]")) {
+        target.scrollIntoView({ block: "start", behavior: "instant" });
+      }
+      if (fromQuery) url.searchParams.delete("panel");
+      if (url.hash === "#" + panelId) url.hash = "";
+      history.replaceState(history.state, "", url);
+    };
+    revealTarget();
+    window.addEventListener("hashchange", revealTarget);
+    return () => window.removeEventListener("hashchange", revealTarget);
+  }, [panelId]);
+
+  return trigger;
+}
+
 export const Sheet = memo(function Sheet({
+  panelId,
   side = "bottom",
   triggerLabel = "Open sheet",
   triggerClassName,
@@ -27,6 +54,7 @@ export const Sheet = memo(function Sheet({
   className = "",
 }: SheetProps = {}) {
   const dialog = useRef<HTMLDialogElement>(null);
+  const trigger = useSheetTrigger(panelId);
   const id = useId();
   const animation = useAnimationControls();
   const reducedMotion = useReducedMotion();
@@ -84,6 +112,7 @@ export const Sheet = memo(function Sheet({
     <div className={className}>
       <button
         type="button"
+        ref={trigger}
         aria-haspopup="dialog"
         className={triggerClassName}
         onClick={() => openSheet()}

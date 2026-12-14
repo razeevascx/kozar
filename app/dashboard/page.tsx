@@ -2,6 +2,7 @@ import { auth } from "@clerk/nextjs/server";
 import { Suspense } from "react";
 import { listConnections } from "@/lib/connections/store";
 import Link from "next/link";
+import { Boxes, Cable, Server, ArrowUpRight } from "lucide-react";
 import { ServerActions } from "@/components/dashboard/add-server";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -40,25 +41,29 @@ async function ServerSummary({ userId }: Readonly<{ userId: string }>) {
   const pending = servers.filter((server) => server.status !== "connected");
   const connected = servers.filter((server) => server.status === "connected");
   const stats = [
-    ["Saved servers", servers.length],
-    ["Connected", connected.length],
-    [
-      "Tools at last test",
-      connected.reduce((sum, server) => sum + server.toolCount, 0),
-    ],
+    { label: "Saved servers", value: servers.length, Icon: Server },
+    { label: "Connected", value: connected.length, Icon: Cable },
+    {
+      label: "Tools at last test",
+      value: connected.reduce((sum, server) => sum + server.toolCount, 0),
+      Icon: Boxes,
+    },
   ];
   return (
     <div className="space-y-5">
       <dl className="grid grid-cols-3 divide-x divide-border rounded-md border border-border bg-card py-6">
-        {stats.map(([label, value]) => (
+        {stats.map(({ label, value, Icon }) => (
           <div
             key={label}
             className="flex flex-col-reverse justify-end gap-1 px-3 sm:px-8"
           >
-            <dt className="text-xs text-muted-foreground sm:text-sm">
+            <dt className="flex items-center gap-2 text-xs text-muted-foreground sm:text-sm">
+              <Icon size={16} className="hidden text-accent sm:block" />
               {label}
             </dt>
-            <dd className="text-3xl font-semibold tabular-nums">{value}</dd>
+            <dd className="text-3xl font-medium tracking-tight tabular-nums sm:text-4xl">
+              {value}
+            </dd>
           </div>
         ))}
       </dl>
@@ -91,20 +96,45 @@ async function ServerSummary({ userId }: Readonly<{ userId: string }>) {
           <div>
             <h2 className="text-lg font-semibold">Use your tools</h2>
             <p className="mt-1 text-sm text-muted-foreground">
-              Choose an agent for setup instructions or copy your gateway URL.
+              Choose an agent for setup instructions or open Custom AI for your
+              gateway URL and tokens.
             </p>
           </div>
           <div className="flex flex-wrap gap-2">
             <Button href="/dashboard/agents">View agents</Button>
-            <Button variant="secondary" href="/dashboard/gateway">
-              Open gateway
-            </Button>
           </div>
         </Card>
       )}
-      <Button variant="secondary" href="/dashboard/connections">
-        Manage servers
-      </Button>
+      {connected.length ? (
+        <Card>
+          <header className="flex flex-wrap items-center justify-between gap-3 p-5">
+            <h2 className="text-lg font-semibold">Connected servers</h2>
+            <Button variant="secondary" href="/dashboard/connections">
+              Manage servers
+            </Button>
+          </header>
+          {connected.map(({ id, name, toolCount }) => (
+            <Link
+              key={id}
+              href={`/dashboard/connections#server-${id}`}
+              className="flex items-center gap-3 border-t border-border px-5 py-4 hover:bg-muted"
+            >
+              <span className="status-dot text-emerald-600" />
+              <span className="min-w-0 flex-1 truncate font-medium">
+                {name}
+              </span>
+              <span className="text-sm text-muted-foreground">
+                {toolCount} {toolCount === 1 ? "tool" : "tools"}
+              </span>
+              <ArrowUpRight size={16} />
+            </Link>
+          ))}
+        </Card>
+      ) : (
+        <Button variant="secondary" href="/dashboard/connections">
+          Manage servers
+        </Button>
+      )}
     </div>
   );
 }

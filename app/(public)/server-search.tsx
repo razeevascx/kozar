@@ -3,24 +3,26 @@
 import { useState } from "react";
 import { ArrowRight, Search } from "lucide-react";
 import Link from "next/link";
-import { appAnchor, categories } from "../dashboard/apps/catalog";
-
-const apps = categories.flatMap(({ apps }) => [...apps]);
+import { appAnchor } from "@/lib/apps/anchor";
+import { logos } from "@/components/apps/logos";
+import { useApps } from "@/components/apps/use-apps";
 
 export function ServerSearch() {
+  const { categories, failed } = useApps();
+  const apps = categories?.flatMap(({ apps }) => apps) ?? [];
   const [query, setQuery] = useState("");
   const [dismissed, setDismissed] = useState(false);
   const matches = apps.filter(({ name }) =>
     name.toLowerCase().includes(query.trim().toLowerCase()),
   );
-  const href = (name: string) => "/dashboard/apps#" + appAnchor(name);
+  const href = (name: string) => "/apps#" + appAnchor(name);
   return (
     <form
       role="search"
       className="group relative mx-auto mt-9 w-full max-w-[480px] text-left text-zinc-950"
-      action="/dashboard/apps"
+      action="/apps"
       onSubmit={(event) => {
-        if (query.trim()) {
+        if (categories && query.trim()) {
           event.preventDefault();
           if (matches.length) window.location.assign(href(matches[0].name));
           else setDismissed(false);
@@ -54,18 +56,26 @@ export function ServerSearch() {
       </div>
       {!dismissed && query.trim() ? (
         <div className="absolute inset-x-0 top-full z-20 mt-2 hidden max-h-64 overflow-auto rounded-md border border-zinc-200 bg-white p-2 shadow-xl group-focus-within:block">
-          {matches.map(({ name, logo: Mark }) => (
-            <Link
-              key={name}
-              className="flex items-center gap-3 rounded-md p-3 hover:bg-red-50"
-              href={href(name)}
-            >
-              <Mark className="size-6" />
-              {name}
-              <ArrowRight size={16} className="ml-auto" />
-            </Link>
-          ))}
-          {!matches.length && (
+          {failed ? (
+            <p className="p-3">Couldn’t load apps. Try again later.</p>
+          ) : (
+            !categories && <output className="block p-3">Loading apps…</output>
+          )}
+          {matches.map(({ name, logo }) => {
+            const Mark = logos[logo];
+            return (
+              <Link
+                key={name}
+                className="flex items-center gap-3 rounded-md p-3 hover:bg-red-50"
+                href={href(name)}
+              >
+                <Mark className="size-6" />
+                {name}
+                <ArrowRight size={16} className="ml-auto" />
+              </Link>
+            );
+          })}
+          {categories !== null && !matches.length && (
             <Link className="block p-3" href="/dashboard/connections">
               No matches. Add a server by URL →
             </Link>
