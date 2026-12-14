@@ -21,6 +21,16 @@ const nextConfig: NextConfig = {
           { key: "Referrer-Policy", value: "no-referrer" },
         ],
       },
+      {
+        source: "/oauth-consent",
+        // Clerk's cross-origin consent form needs a non-null Origin on POST.
+        headers: [
+          {
+            key: "Referrer-Policy",
+            value: "strict-origin-when-cross-origin",
+          },
+        ],
+      },
     ];
   },
   cacheComponents: true,
