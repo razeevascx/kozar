@@ -6,7 +6,6 @@ import { useRouter } from "next/navigation";
 import type { PublicConnection } from "@/lib/connections/types";
 import { toast } from "@/components/hangry-ui/components/toast-store";
 import { Button } from "@/components/ui/button";
-import { Icon } from "@/components/ui/icon";
 import { ConnectionDialog, type ConnectionPreset } from "./connection-form";
 
 export function AddServer({
@@ -55,7 +54,6 @@ export function AddServer({
         aria-haspopup="dialog"
         onClick={() => setOpen(true)}
       >
-        <Icon name="plus" />
         {preset ? "Connect" : "Add by URL"}
       </Button>
       {open ? (

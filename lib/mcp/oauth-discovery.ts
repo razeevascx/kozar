@@ -4,7 +4,10 @@ import { ApiError } from "@/lib/auth/api-error";
 import { parseRemoteUrl, safeRemoteFetch } from "@/lib/security/remote-url";
 import type { ConnectionOAuthProvider } from "./oauth-provider";
 
-export async function discoverOAuth(provider: ConnectionOAuthProvider, serverUrl: string) {
+export async function discoverOAuth(
+  provider: ConnectionOAuthProvider,
+  serverUrl: string,
+) {
   const discovery =
     provider.discoveryState() ??
     (await discoverOAuthServerInfo(serverUrl, {

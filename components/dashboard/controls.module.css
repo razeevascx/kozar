@@ -1,4 +1,11 @@
 .palette {
+  --control-track: #e7e7eb;
+  --control-face: #fafafa;
+  --control-shadow:
+    inset 0 1px 0 #ffffff, 0 0 0 1px #c7c7cc, 0 2px 5px #0000001f;
+}
+
+:global(.dark) .palette {
   --control-track: #171717;
   --control-face: #242424;
   --control-shadow: inset 0 1px 0 #ffffff12, 0 0 0 1px #050505, 0 2px 5px #0008;

@@ -29,16 +29,17 @@ function stateHash(state: string, provider: ConnectionOAuthProvider) {
   }
 }
 
-export async function beginOAuth(
-  connection: Connection,
-): Promise<string> {
+export async function beginOAuth(connection: Connection): Promise<string> {
   if (connection.authType !== "oauth" || connection.credentialUnavailable) {
     throw new Error("OAuth connection unavailable.");
   }
   const { userId, id: connectionId } = connection;
   const state = `${connection.id}.${randomBytes(32).toString("base64url")}`;
   const provider = new ConnectionOAuthProvider(connection, state);
-  const { discovery, origin, scope } = await discoverOAuth(provider, connection.url);
+  const { discovery, origin, scope } = await discoverOAuth(
+    provider,
+    connection.url,
+  );
   await provider.saveDiscoveryState(discovery);
   await provider.invalidateCredentials("tokens");
   const result = await authorize(provider, {
@@ -55,10 +56,7 @@ export async function beginOAuth(
     target.searchParams.get("redirect_uri") !== oauthCallbackUrl() ||
     (target.searchParams.get("scope") ?? "") !== scope
   )
-    throw new ApiError(
-      "Authorization details changed. Try again.",
-      400,
-    );
+    throw new ApiError("Authorization details changed. Try again.", 400);
   await createOAuthState(
     userId,
     connectionId,

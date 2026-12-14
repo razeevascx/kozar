@@ -27,13 +27,10 @@ export function gatewayProtocol(
   // eslint-disable-next-line sonarjs/deprecation -- low-level Server is required for raw request handlers
 ): Server {
   // eslint-disable-next-line sonarjs/deprecation -- low-level Server is required for raw request handlers
-  const server = new Server(
-    gatewayIdentity(),
-    {
-      capabilities: { tools: {} },
-      instructions,
-    },
-  );
+  const server = new Server(gatewayIdentity(), {
+    capabilities: { tools: {} },
+    instructions,
+  });
   clerkInstrumentServer(server, { tools: false });
   server.setRequestHandler(ListToolsRequestSchema, async () => {
     const result = await operations.listTools();

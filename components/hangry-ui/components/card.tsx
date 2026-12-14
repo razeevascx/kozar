@@ -151,7 +151,10 @@ const CardFooter = memo(function CardFooter({
   return (
     <footer
       data-slot="card-footer"
-      className={cn("flex items-center border-t-2 border-border pt-4", className)}
+      className={cn(
+        "flex items-center border-t-2 border-border pt-4",
+        className,
+      )}
       {...props}
     />
   );

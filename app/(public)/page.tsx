@@ -302,9 +302,8 @@ function Questions() {
 export default function Home() {
   return (
     <div className={styles.home}>
-      {process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY?.startsWith("pk_test_") === true && (
-        <ConsentRedirect />
-      )}
+      {process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY?.startsWith("pk_test_") ===
+        true && <ConsentRedirect />}
       <Hero />
       <Gateway />
       <Features />

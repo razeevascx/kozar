@@ -44,7 +44,7 @@ export function Navbar() {
               >
                 <Menu.Popup
                   render={<Card />}
-                  className="grid w-[min(92vw,21rem)] gap-2 bg-zinc-100! p-2 text-sm shadow-xl dark:bg-zinc-950! shadow-black/15 sm:w-[29rem] sm:grid-cols-2"
+                  className="grid w-[min(92vw,21rem)] gap-2 bg-zinc-100! p-2 text-sm shadow-xl shadow-black/15 sm:w-[29rem] sm:grid-cols-2 dark:bg-zinc-950!"
                 >
                   {legal.map(([label, href, description]) => (
                     <Menu.LinkItem
