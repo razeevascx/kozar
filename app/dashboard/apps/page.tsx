@@ -1,5 +1,5 @@
 import { auth } from "@clerk/nextjs/server";
-import { categories } from "./catalog";
+import { appAnchor, categories } from "./catalog";
 import { Card } from "@/components/ui/card";
 import { Icon } from "@/components/ui/icon";
 import { Suspense } from "react";
@@ -26,7 +26,7 @@ export default async function AppsPage() {
           <a
             key={id}
             href={`#${id}`}
-            className="rounded-lg border border-border bg-card px-3 py-2 text-sm hover:bg-muted"
+            className="rounded-md border border-border bg-card px-3 py-2 text-sm hover:bg-muted"
           >
             {title}
           </a>
@@ -44,9 +44,13 @@ export default async function AppsPage() {
             <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,19rem),1fr))] gap-5">
               {apps.map(
                 ({ name, logo: Logo, description, docs, url, authType }) => (
-                  <Card key={name} className="flex flex-col gap-4 p-5">
+                  <Card
+                    key={name}
+                    id={appAnchor(name)}
+                    className="flex scroll-mt-8 flex-col gap-4 p-5 target:ring-2 target:ring-accent"
+                  >
                     <header className="flex items-center gap-3">
-                      <span className="grid size-11 shrink-0 place-items-center rounded-xl border border-border bg-white">
+                      <span className="grid size-11 shrink-0 place-items-center rounded-md border border-border bg-white">
                         <Logo className="size-6" aria-hidden="true" />
                       </span>
                       <div>

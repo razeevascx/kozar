@@ -88,7 +88,7 @@ function tabsListVariants({
     "group/tabs-list inline-flex w-fit items-center justify-center text-muted-foreground group-data-[orientation=vertical]/tabs:h-fit group-data-[orientation=vertical]/tabs:flex-col",
     variant === "line"
       ? "gap-1 bg-transparent"
-      : "rounded-lg bg-muted dark:bg-[#131313] p-0.5",
+      : "rounded-md bg-muted dark:bg-[#131313] p-0.5",
   );
 }
 
@@ -198,7 +198,7 @@ export function TabsContent({
       tabIndex={0}
       data-slot="tabs-content"
       className={cn(
-        "min-w-0 flex-1 rounded-lg focus-visible:outline-2 focus-visible:outline-ring",
+        "min-w-0 flex-1 rounded-md focus-visible:outline-2 focus-visible:outline-ring",
         "typography-body",
         className,
       )}

@@ -50,8 +50,8 @@ function AgentListSkeleton() {
         aria-label="Loading clients"
         className="h-60 p-5"
       >
-        <div className="h-11 w-44 rounded-lg bg-muted motion-safe:animate-pulse" />
-        <div className="mt-6 h-28 rounded-lg bg-muted motion-safe:animate-pulse" />
+        <div className="h-11 w-44 rounded-md bg-muted motion-safe:animate-pulse" />
+        <div className="mt-6 h-28 rounded-md bg-muted motion-safe:animate-pulse" />
       </Card>
     </>
   );
@@ -82,7 +82,7 @@ async function AgentList({ userId }: Readonly<{ userId: string }>) {
             {agents.map((agent) => (
               <Card key={agent.clientId}>
                 <header className="flex items-center gap-3 p-5">
-                  <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-muted">
+                  <span className="grid size-11 shrink-0 place-items-center rounded-md bg-muted">
                     <Icon name="agents" width={22} height={22} />
                   </span>
                   <div className="min-w-0 wrap-anywhere">

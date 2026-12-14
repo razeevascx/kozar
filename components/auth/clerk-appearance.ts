@@ -1,6 +1,6 @@
 export const clerkAppearance = {
   variables: {
-    borderRadius: "0.5rem",
+    borderRadius: "var(--radius-md)",
   },
   elements: {
     card: "shadow-none",

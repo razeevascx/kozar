@@ -14,7 +14,7 @@ export default async function DashboardPage() {
     <Suspense
       fallback={
         <output
-          className="block h-32 rounded-2xl bg-muted motion-safe:animate-pulse"
+          className="block h-32 rounded-md bg-muted motion-safe:animate-pulse"
           aria-label="Loading server totals"
         />
       }
@@ -49,7 +49,7 @@ async function ServerSummary({ userId }: Readonly<{ userId: string }>) {
   ];
   return (
     <div className="space-y-5">
-      <dl className="grid grid-cols-3 divide-x divide-border rounded-2xl border border-border bg-card py-6">
+      <dl className="grid grid-cols-3 divide-x divide-border rounded-md border border-border bg-card py-6">
         {stats.map(([label, value]) => (
           <div
             key={label}

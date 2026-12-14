@@ -58,7 +58,7 @@ export function ToolCallLogs({
                   {call.durationMs.toLocaleString("en-GB")} ms
                 </span>
                 <span
-                  className={`rounded-full px-2.5 py-1 text-xs font-medium ${
+                  className={`rounded-md px-2.5 py-1 text-xs font-medium ${
                     call.outcome === "success"
                       ? "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300"
                       : "bg-amber-500/10 text-amber-800 dark:text-amber-300"

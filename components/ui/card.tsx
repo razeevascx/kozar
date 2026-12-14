@@ -4,7 +4,7 @@ import type { ComponentProps } from "react";
 export function Card({ className = "", ...props }: ComponentProps<"section">) {
   return (
     <section
-      className={`min-w-0 overflow-hidden rounded-2xl border border-border bg-card text-card-foreground ${className}`}
+      className={`min-w-0 overflow-hidden rounded-md border border-border bg-card text-card-foreground ${className}`}
       {...props}
     />
   );

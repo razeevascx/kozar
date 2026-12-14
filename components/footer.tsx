@@ -55,7 +55,7 @@ export function Footer() {
           </h2>
           <Link
             href="/dashboard/connections"
-            className="rounded-full bg-white px-6 py-3.5 font-medium text-zinc-950 transition-[transform,background-color] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] active:scale-[0.97] [@media(hover:hover)]:hover:bg-zinc-200"
+            className="rounded-md bg-white px-6 py-3.5 font-medium text-zinc-950 transition-[transform,background-color] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] active:scale-[0.97] [@media(hover:hover)]:hover:bg-zinc-200"
           >
             Connect a server
           </Link>

@@ -1,26 +1,68 @@
-import { ConsentRedirect } from "@/components/auth/consent-redirect";
 import Link from "next/link";
-import { primaryLink } from "@/components/public-site";
-import { Icon } from "@/components/ui/icon";
+import {
+  ArrowRight,
+  Check,
+  KeyRound,
+  Layers,
+  Plus,
+  ShieldCheck,
+} from "lucide-react";
+import {
+  ClaudeAI,
+  CursorLight,
+  OpenAILight,
+  GitHubCopilotLight,
+  WindsurfLight,
+  GitHubLight,
+  Notion,
+  Figma,
+  Linear,
+  Supabase,
+  Asana,
+} from "@ridemountainpig/svgl-react";
+import { ConsentRedirect } from "@/components/auth/consent-redirect";
 import Logo from "@/components/ui/Logo";
+import { ServerSearch } from "./server-search";
+import styles from "./home.module.css";
 
-const sectionLayout =
-  "grid items-center gap-10 border-t border-border py-16 md:grid-cols-2 lg:gap-24 lg:py-24 [&_h2]:text-balance [&_h2]:text-4xl lg:[&_h2]:text-5xl [&_h2]:leading-tight [&_h2]:font-semibold [&_h2]:tracking-[-0.045em] [&>div:first-child>p]:mt-5 [&>div:first-child>p]:text-base [&>div:first-child>p]:leading-7 [&>div:first-child>p]:text-muted-foreground [&_a]:mt-6";
+const clients = [
+  { name: "Claude", Mark: ClaudeAI },
+  { name: "Cursor", Mark: CursorLight },
+  { name: "ChatGPT", Mark: OpenAILight },
+  { name: "Copilot", Mark: GitHubCopilotLight },
+  { name: "Windsurf", Mark: WindsurfLight },
+];
+const features = [
+  {
+    Icon: Layers,
+    title: "One gateway URL",
+    body: "Add a server in Kozar and its tools become available to the clients you’ve authorized. Your client settings stay the same.",
+  },
+  {
+    Icon: KeyRound,
+    title: "Private credentials",
+    body: "Sign in with OAuth or save an API key. Kozar encrypts server credentials and keeps them out of your AI clients.",
+  },
+  {
+    Icon: ShieldCheck,
+    title: "Access by client",
+    body: "Choose which servers each client can reach and whether it can list tools or run them. Revoke access when you’re done.",
+  },
+];
 const steps = [
   [
     "Connect a server",
-    "Enter a remote MCP server URL. If it requires access, sign in with OAuth or add an API key.",
+    "Choose an app or enter a remote MCP server URL. Authorize it with your provider if needed.",
   ],
   [
-    "Add Kozar to your AI client",
-    "Copy your gateway URL into the client’s remote MCP settings. Sign in with Clerk and approve your client.",
+    "Add Kozar to your client",
+    "Copy your gateway URL into your AI client’s MCP settings. Sign in or use a gateway token.",
   ],
   [
-    "Choose a tool",
-    "Open Connections to see what’s available. Ask your AI client to use a tool by name.",
+    "Try a tool",
+    "Ask your assistant to find a Notion page or list open GitHub issues. Check the activity log to see which tools ran.",
   ],
 ];
-
 const questions = [
   [
     "Which AI clients can I use?",
@@ -48,36 +90,204 @@ const questions = [
   ],
 ];
 
-function FAQ() {
+function Hero() {
   return (
-    <section
-      id="faq"
-      className="grid items-start gap-10 border-t border-border py-16 md:grid-cols-[2fr_3fr] lg:py-24"
-    >
-      <div className="space-y-4">
-        <h2 className="max-w-sm text-4xl font-semibold tracking-tight text-balance lg:text-5xl">
-          Frequently asked questions
-        </h2>
-        <p className="max-w-sm text-base leading-7 text-muted-foreground">
-          Everything you need to know about connecting remote MCP servers and
-          managing client access.
-        </p>
-      </div>
-      <div className="divide-y divide-border rounded-2xl border border-border bg-card px-5 sm:px-6">
-        {questions.map(([question, answer]) => (
-          <details key={question} name="faq" className="group">
-            <summary className="flex cursor-pointer list-none items-center justify-between gap-5 py-5 text-base font-medium sm:text-lg [&::-webkit-details-marker]:hidden">
-              {question}
-              <span
-                aria-hidden="true"
-                className="text-2xl font-normal text-muted-foreground transition-transform duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] group-open:rotate-45 group-open:text-accent"
-              >
-                +
+    <section className={styles.sky}>
+      <div className={styles.glow}>
+        <div className={styles.frame}>
+          <div className={styles.orbit} aria-hidden="true">
+            {Object.entries({
+              GitHubLight,
+              Figma,
+              Notion,
+              Linear,
+              Supabase,
+              Asana,
+            }).map(([name, Mark]) => (
+              <span key={name}>
+                <Mark className="size-[54%]" />
               </span>
-            </summary>
-            <p className="max-w-prose pr-6 pb-5 text-sm leading-6 text-muted-foreground sm:text-base sm:leading-7">
-              {answer}
+            ))}
+          </div>
+          <div className="relative mx-auto max-w-3xl px-4">
+            <h1>
+              Connect your tools once.
+              <br />
+              <span>Use them across AI.</span>
+            </h1>
+            <p>
+              Bring your remote MCP servers to every AI client with one gateway
+              URL. Kozar handles sign-in and access.
             </p>
+            <ServerSearch />
+            <Link
+              className="mt-5 inline-flex items-center gap-2 font-medium hover:underline"
+              href="/dashboard/connections"
+            >
+              Connect a server <ArrowRight size={16} />
+            </Link>
+          </div>
+        </div>
+      </div>
+      <div className={styles.clients}>
+        <p>
+          Works with your
+          <br /> favorite AI clients
+        </p>
+        {clients.map(({ Mark, name }) => (
+          <div key={name}>
+            <Mark aria-hidden="true" />
+            {name}
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+function Gateway() {
+  return (
+    <section id="how-it-works" className={styles.night}>
+      <div className={styles.split}>
+        <div>
+          <h2>
+            Many clients.
+            <br />
+            <span>One connection.</span>
+          </h2>
+          <p>
+            Switch from planning in Claude to coding in Cursor. Both can reach
+            the same GitHub issues and Notion pages through Kozar.
+          </p>
+          <Link href="/dashboard/connections" className={styles.button}>
+            Open Connections <ArrowRight size={17} />
+          </Link>
+        </div>
+        <figure
+          className={styles.map}
+          aria-label="Claude, Cursor and ChatGPT reach GitHub, Notion and Figma through Kozar"
+        >
+          <div>
+            {clients.slice(0, 3).map(({ Mark, name }) => (
+              <span key={name}>
+                <Mark />
+              </span>
+            ))}
+          </div>
+          <div className={styles.bridge}>
+            <Logo alt="" />
+            kozar.
+          </div>
+          <div>
+            {Object.entries({ GitHubLight, Notion, Figma }).map(
+              ([name, Mark]) => (
+                <span key={name}>
+                  <Mark />
+                </span>
+              ),
+            )}
+          </div>
+        </figure>
+      </div>
+    </section>
+  );
+}
+
+function Features() {
+  return (
+    <section className={styles.section} id="features">
+      <h2>Your tools, on your terms.</h2>
+      <div className={styles.features}>
+        {features.map(({ Icon, title, body }) => (
+          <article key={title}>
+            <Icon size={28} strokeWidth={1.6} className="text-accent" />
+            <h3>{title}</h3>
+            <p>{body}</p>
+          </article>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+function Setup() {
+  return (
+    <section id="setup" className="bg-muted/60">
+      <div className={styles.split}>
+        <div>
+          <h2>
+            From sign-in to
+            <br /> your first tool call.
+          </h2>
+          <ol>
+            {steps.map(([title, body], i) => (
+              <li key={title}>
+                <span>0{i + 1}</span>
+                <div>
+                  <h3>{title}</h3>
+                  <p>{body}</p>
+                </div>
+              </li>
+            ))}
+          </ol>
+        </div>
+        <div className={styles.preview}>
+          <div className="flex items-center gap-3 border-b border-border pb-5">
+            <Logo alt="" />
+            <strong>Connections</strong>
+            <span className="ml-auto text-xs text-muted-foreground">
+              Example
+            </span>
+          </div>
+          {[
+            { Mark: GitHubLight, name: "GitHub", auth: "API key" },
+            { Mark: Notion, name: "Notion", auth: "OAuth" },
+            { Mark: Figma, name: "Figma", auth: "OAuth" },
+          ].map(({ Mark, name, auth }) => (
+            <div
+              key={name}
+              className="flex items-center gap-3 border-b border-border py-5"
+            >
+              <span className="rounded-md bg-white p-2">
+                <Mark className="size-6" />
+              </span>
+              <div>
+                <strong>{name}</strong>
+                <div className="text-xs text-muted-foreground">{auth}</div>
+              </div>
+              <span className="ml-auto flex items-center gap-1 text-xs text-emerald-700 dark:text-emerald-400">
+                <Check size={15} />
+                Connected
+              </span>
+            </div>
+          ))}
+          <Link
+            href="/dashboard/apps"
+            className="mt-5 flex items-center justify-center gap-2 rounded-md bg-accent p-3 font-medium text-zinc-950 hover:bg-[#ff7375]"
+          >
+            <Plus size={17} />
+            Browse apps
+          </Link>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function Questions() {
+  return (
+    <section id="faq" className={styles.split}>
+      <div className="self-start">
+        <h2>Frequently asked questions.</h2>
+      </div>
+      <div>
+        {questions.map(([question, answer]) => (
+          <details key={question} name="faq">
+            <summary>
+              {question}
+              <Plus size={20} />
+            </summary>
+            <p>{answer}</p>
           </details>
         ))}
       </div>
@@ -85,194 +295,15 @@ function FAQ() {
   );
 }
 
-function HowItWorks() {
-  return (
-    <section id="how-it-works" className={sectionLayout}>
-      <div>
-        <h2>One endpoint for every AI client.</h2>
-        <p>
-          Stop copying API keys and server URLs into every new tool. Kozar
-          routes requests from your clients to your authorized servers with
-          isolated health checks.
-        </p>
-        <Link
-          className="inline-block font-medium underline underline-offset-4"
-          href="/dashboard/connections"
-        >
-          Open Connections
-        </Link>
-      </div>
-      <figure
-        aria-label="AI clients connect to Kozar, which connects to your MCP servers"
-        className="rounded-2xl border border-border bg-muted/40 p-5 sm:p-7"
-      >
-        <div className="grid grid-cols-2 gap-3">
-          {["Cursor", "Claude"].map((client) => (
-            <div
-              key={client}
-              className="flex items-center gap-2.5 rounded-xl border border-border bg-card px-3.5 py-2.5 text-xs font-medium"
-            >
-              <span className="grid size-6 shrink-0 place-items-center rounded-md bg-muted text-[10px] font-semibold">
-                AI
-              </span>
-              {client}
-            </div>
-          ))}
-        </div>
-        <div className="mx-auto h-7 w-px bg-border" />
-        <div className="mx-auto flex max-w-xs items-center gap-3 rounded-xl border border-border bg-card p-4 shadow-sm">
-          <Logo alt="" />
-          <div>
-            <strong className="block text-lg leading-tight tracking-tight">
-              kozar.
-            </strong>
-            <span className="text-xs text-muted-foreground">
-              Your MCP gateway
-            </span>
-          </div>
-          <span
-            className="ml-auto size-2 rounded-full bg-emerald-500"
-            aria-hidden="true"
-          />
-        </div>
-        <div className="mx-auto h-7 w-px bg-border" />
-        <div className="grid grid-cols-3 gap-2.5">
-          {["Code & projects", "Knowledge", "Your tools"].map((name) => (
-            <div
-              key={name}
-              className="flex flex-col items-center rounded-xl border border-border bg-card px-2 py-4 text-center text-[11px] sm:text-xs"
-            >
-              <Icon name="server" />
-              <span className="mt-2 font-medium">{name}</span>
-              <small className="text-muted-foreground">MCP server</small>
-            </div>
-          ))}
-        </div>
-      </figure>
-    </section>
-  );
-}
-
 export default function Home() {
   return (
-    <>
+    <div className={styles.home}>
       <ConsentRedirect />
-      <section className="flex flex-col items-center gap-7 py-20 text-center sm:py-28 lg:py-32">
-        <h1 className="max-w-4xl text-[clamp(2.25rem,7vw,5.25rem)] leading-[1.03] font-semibold tracking-[-0.055em] text-balance">
-          Connect every MCP server once.{" "}
-          <span className="text-accent">Use it everywhere.</span>
-        </h1>
-        <p className="max-w-xl text-base leading-relaxed text-balance text-muted-foreground sm:text-lg">
-          Kozar unifies your remote MCP servers behind a single personal
-          gateway. Configure OAuth and API keys once, then point every AI client
-          to one URL.
-        </p>
-        <div className="flex flex-wrap items-center justify-center gap-3">
-          <Link
-            className={`${primaryLink} transition-transform duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] active:scale-[0.97]`}
-            href="/dashboard/connections"
-          >
-            Connect a server
-          </Link>
-          <a
-            className="inline-flex min-h-11 items-center rounded-full border border-border px-5 text-sm font-medium transition-[transform,background-color] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] active:scale-[0.97] [@media(hover:hover)]:hover:bg-muted"
-            href="#how-it-works"
-          >
-            See how it works
-          </a>
-        </div>
-      </section>
-
-      <section id="features" className="border-t border-border py-16 lg:py-24">
-        <div className="max-w-2xl">
-          <h2 className="text-4xl font-semibold tracking-tight text-balance lg:text-5xl">
-            Centralized control for every integration.
-          </h2>
-          <p className="mt-4 text-base leading-7 text-muted-foreground">
-            Eliminate duplicate MCP setups across desktop and web clients while
-            keeping credentials and permissions under your control.
-          </p>
-        </div>
-        <div className="mt-10 grid gap-6 md:grid-cols-3">
-          <div className="rounded-2xl border border-border bg-card p-6">
-            <h3 className="text-lg font-semibold tracking-tight">
-              Unified gateway endpoint
-            </h3>
-            <p className="mt-2 text-sm leading-6 text-muted-foreground">
-              Add a new remote MCP server once in Kozar and it becomes available
-              to every connected AI client automatically.
-            </p>
-          </div>
-          <div className="rounded-2xl border border-border bg-card p-6">
-            <h3 className="text-lg font-semibold tracking-tight">
-              Server-side credential vault
-            </h3>
-            <p className="mt-2 text-sm leading-6 text-muted-foreground">
-              Upstream API keys and OAuth tokens are encrypted at rest on the
-              server and never exposed to downstream clients.
-            </p>
-          </div>
-          <div className="rounded-2xl border border-border bg-card p-6">
-            <h3 className="text-lg font-semibold tracking-tight">
-              Granular client permissions
-            </h3>
-            <p className="mt-2 text-sm leading-6 text-muted-foreground">
-              Scope each AI client to specific servers, with separate controls
-              for listing tools and executing actions.
-            </p>
-          </div>
-        </div>
-      </section>
-
-      <HowItWorks />
-
-      <section id="setup" className="border-t border-border py-16 lg:py-24">
-        <h2 className="text-4xl font-semibold tracking-tight text-balance lg:text-5xl">
-          From setup to your first tool call
-        </h2>
-        <ol className="mt-10 grid gap-6 md:grid-cols-3">
-          {steps.map(([title, body], index) => (
-            <li
-              key={title}
-              className="rounded-2xl border border-border bg-card p-6"
-            >
-              <span
-                aria-hidden="true"
-                className="font-mono text-xs font-medium text-muted-foreground"
-              >
-                0{index + 1}
-              </span>
-              <h3 className="mt-4 text-xl font-semibold tracking-tight">
-                {title}
-              </h3>
-              <p className="mt-2 text-sm leading-6 text-muted-foreground">
-                {body}
-              </p>
-            </li>
-          ))}
-        </ol>
-      </section>
-      {/* eslint-disable-next-line react/jsx-pascal-case -- FAQ is an acronym */}
-      <FAQ />
-      <section className="border-t border-border py-16 lg:py-24">
-        <div className="flex flex-col items-start justify-between gap-6 rounded-2xl border border-border bg-muted/40 p-8 sm:flex-row sm:items-center sm:p-10">
-          <div className="max-w-xl space-y-2">
-            <h2 className="text-2xl font-semibold tracking-tight sm:text-3xl">
-              Start with one gateway URL
-            </h2>
-            <p className="text-sm leading-6 text-muted-foreground sm:text-base">
-              Connect your remote MCP servers once and use them across every AI
-              client with centralized security.
-            </p>
-          </div>
-          <Link
-            className={`${primaryLink} transition-transform duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] active:scale-[0.97]`}
-            href="/dashboard/connections"
-          >
-            Get started
-          </Link>
-        </div>
-      </section>
-    </>
+      <Hero />
+      <Gateway />
+      <Features />
+      <Setup />
+      <Questions />
+    </div>
   );
 }

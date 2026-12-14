@@ -169,3 +169,7 @@ export const categories = [
     ],
   },
 ] as const;
+
+export function appAnchor(name: string) {
+  return "app-" + name.toLowerCase().replaceAll(" ", "-");
+}

@@ -15,7 +15,7 @@ export default async function GatewayPage() {
       <GatewayPanel gatewayUrl={gatewayUrl} />
       <Suspense
         fallback={
-          <output className="block rounded-2xl border border-border bg-card p-6 text-sm text-muted-foreground">
+          <output className="block rounded-md border border-border bg-card p-6 text-sm text-muted-foreground">
             Loading tokens…
           </output>
         }

@@ -4,7 +4,7 @@ import { useState } from "react";
 import type { TokenPermissions } from "@/lib/auth/token-permissions";
 
 const switchStyle =
-  "h-6 w-11! shrink-0 cursor-pointer appearance-none rounded-full! border-0! bg-muted-foreground/50! p-0.5! before:block before:size-5 before:rounded-full before:bg-background before:shadow-sm before:transition-transform checked:bg-foreground! checked:before:translate-x-5 focus-visible:outline-2 focus-visible:outline-offset-2 forced-colors:appearance-auto";
+  "h-6 w-11! shrink-0 cursor-pointer appearance-none rounded-md! border-0! bg-muted-foreground/50! p-0.5! before:block before:size-5 before:rounded-md before:bg-background before:shadow-sm before:transition-transform checked:bg-foreground! checked:before:translate-x-5 focus-visible:outline-2 focus-visible:outline-offset-2 forced-colors:appearance-auto";
 
 export type ServerChoice = { id: string; name: string };
 

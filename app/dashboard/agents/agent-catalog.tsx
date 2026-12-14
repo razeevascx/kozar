@@ -96,10 +96,10 @@ export async function AgentCatalog() {
           key={name}
           side="right"
           className="min-w-0"
-          triggerClassName="flex w-full items-center gap-3 rounded-2xl border border-border bg-card p-5 text-left text-card-foreground transition-colors hover:border-foreground/40"
+          triggerClassName="flex w-full items-center gap-3 rounded-md border border-border bg-card p-5 text-left text-card-foreground transition-colors hover:border-foreground/40"
           triggerLabel={
             <>
-              <span className="grid size-11 shrink-0 place-items-center rounded-xl border border-border bg-white">
+              <span className="grid size-11 shrink-0 place-items-center rounded-md border border-border bg-white">
                 <Logo aria-hidden="true" className="size-6" />
               </span>
               <span className="min-w-0">

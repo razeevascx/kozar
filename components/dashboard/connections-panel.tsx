@@ -114,7 +114,7 @@ export function ConnectionsPanel({
     return (
       <section id="connections" className="space-y-5">
         <Card className="flex flex-col items-center gap-3 px-5 py-16 text-center text-sm text-muted-foreground [&_h3]:text-lg [&_h3]:font-semibold [&_h3]:text-foreground">
-          <span className="mb-2 grid size-14 place-items-center rounded-2xl border border-border bg-muted text-foreground">
+          <span className="mb-2 grid size-14 place-items-center rounded-md border border-border bg-muted text-foreground">
             <Icon name="server" width="26" height="26" />
           </span>
           <h3>Connect your first server</h3>
@@ -217,7 +217,7 @@ function ConnectionCard({
         <div className="flex flex-wrap items-center gap-3">
           <span
             aria-hidden="true"
-            className="grid size-10 place-items-center rounded-xl bg-muted font-semibold"
+            className="grid size-10 place-items-center rounded-md bg-muted font-semibold"
           >
             {connection.name.slice(0, 1).toUpperCase()}
           </span>
@@ -229,7 +229,7 @@ function ConnectionCard({
           </h3>
           <output
             data-status={status}
-            className="inline-flex items-center gap-2 rounded-full bg-muted px-2.5 py-1 text-xs font-medium text-muted-foreground data-[status=authorization_required]:bg-amber-500/10 data-[status=authorization_required]:text-amber-800 data-[status=connected]:bg-emerald-500/10 data-[status=connected]:text-emerald-700 data-[status=error]:bg-red-500/10 data-[status=error]:text-red-700 dark:data-[status=authorization_required]:text-amber-300 dark:data-[status=connected]:text-emerald-300 dark:data-[status=error]:text-red-300"
+            className="inline-flex items-center gap-2 rounded-md bg-muted px-2.5 py-1 text-xs font-medium text-muted-foreground data-[status=authorization_required]:bg-amber-500/10 data-[status=authorization_required]:text-amber-800 data-[status=connected]:bg-emerald-500/10 data-[status=connected]:text-emerald-700 data-[status=error]:bg-red-500/10 data-[status=error]:text-red-700 dark:data-[status=authorization_required]:text-amber-300 dark:data-[status=connected]:text-emerald-300 dark:data-[status=error]:text-red-300"
           >
             <span className="status-dot" />
             {authorizing ? "Connecting…" : statusLabels[status]}

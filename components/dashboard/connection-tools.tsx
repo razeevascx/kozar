@@ -78,7 +78,7 @@ export function ConnectionTools({
             {tools.map((tool) => (
               <li key={tool.name} className="space-y-1 pt-3 pb-3 first:pt-0">
                 <h4 className="font-medium">{tool.name}</h4>
-                <code className="inline-block rounded bg-muted px-1.5 py-0.5 text-xs">
+                <code className="inline-block rounded-md bg-muted px-1.5 py-0.5 text-xs">
                   {tool.gatewayName}
                 </code>
                 <p className="leading-5 text-muted-foreground">

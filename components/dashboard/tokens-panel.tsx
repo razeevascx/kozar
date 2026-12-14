@@ -171,7 +171,7 @@ function TokenSecretAlert({
   onDismiss: () => void;
 }>) {
   return (
-    <div className="m-5 space-y-3 rounded-xl border border-border bg-muted/40 p-5 [&_p]:text-sm">
+    <div className="m-5 space-y-3 rounded-md border border-border bg-muted/40 p-5 [&_p]:text-sm">
       <div className="flex items-center justify-between gap-3 [&_h3]:text-base [&_h3]:font-semibold">
         <strong>Copy your token now</strong>
         <Button
@@ -247,7 +247,7 @@ function TokensList({
     <ul className="divide-y divide-border [&_li]:flex [&_li]:flex-wrap [&_li]:items-center [&_li]:gap-4 [&_li]:p-6">
       {tokens.map((token) => (
         <li key={token.id}>
-          <span className="rounded-lg bg-muted p-3">
+          <span className="rounded-md bg-muted p-3">
             <Icon name="key" />
           </span>
           <div className="min-w-32 flex-1 wrap-anywhere [&_span]:mt-1 [&_span]:block [&_span]:text-xs [&_span]:text-muted-foreground">

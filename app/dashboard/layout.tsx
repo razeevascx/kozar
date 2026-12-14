@@ -29,7 +29,7 @@ export default function DashboardLayout({
             type="button"
             popoverTarget="workspace-menu"
             aria-label="Open workspace sidebar"
-            className="grid size-10 place-items-center rounded-lg border border-border md:hidden"
+            className="grid size-10 place-items-center rounded-md border border-border md:hidden"
           >
             <Menu size={20} />
           </button>
@@ -50,7 +50,7 @@ export default function DashboardLayout({
           <Suspense
             fallback={
               <output
-                className="mb-8 block h-18 rounded-lg bg-muted"
+                className="mb-8 block h-18 rounded-md bg-muted"
                 aria-label="Loading page heading"
               />
             }

@@ -53,7 +53,7 @@ export const Banner = memo(function Banner({
       viewport={{ once: true, amount: 0.2 }}
       whileHover={reducedMotion ? undefined : { y: -2, scale: 1.005 }}
       transition={{ duration: reducedMotion ? 0 : 0.2, ease: "easeOut" }}
-      className={`flex items-start gap-4 rounded-xl surface-raised px-5 py-4 text-base leading-7 surface-status ${statusStyles[variant]} ${className}`}
+      className={`flex items-start gap-4 rounded-md surface-raised px-5 py-4 text-base leading-7 surface-status ${statusStyles[variant]} ${className}`}
     >
       {Icon ? (
         <Icon

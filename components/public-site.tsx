@@ -6,7 +6,7 @@ import { ThemeSwitcher } from "@/components/hangry-ui/components/theme-switcher"
 const navLinks =
   "flex items-center justify-center gap-6 text-sm font-medium text-muted-foreground [&_a]:transition-colors [&_a]:duration-150 [@media(hover:hover)]:[&_a:hover]:text-foreground";
 export const primaryLink =
-  "inline-flex min-h-11 items-center rounded-full bg-foreground px-5 text-sm font-medium text-background transition-[transform,opacity] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] active:scale-[0.97] [@media(hover:hover)]:hover:opacity-85";
+  "inline-flex min-h-11 items-center rounded-md bg-foreground px-5 text-sm font-medium text-background transition-[transform,opacity] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] active:scale-[0.97] [@media(hover:hover)]:hover:opacity-85";
 
 const product = [
   ["Features", "/#features"],
@@ -56,7 +56,7 @@ export function SiteFooter() {
           </h2>
           <Link
             href="/dashboard/connections"
-            className="rounded-full bg-white px-6 py-3.5 font-medium text-zinc-950 hover:bg-zinc-200"
+            className="rounded-md bg-white px-6 py-3.5 font-medium text-zinc-950 hover:bg-zinc-200"
           >
             Connect a server
           </Link>

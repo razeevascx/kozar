@@ -171,14 +171,14 @@ export function CodeBlock({
             <TabsContent
               key={option}
               value={option}
-              className="overflow-hidden rounded-lg surface-raised"
+              className="overflow-hidden rounded-md surface-raised"
             >
               {selectedManager === option ? content : null}
             </TabsContent>
           ))}
         </Tabs>
       ) : (
-        <div className="overflow-hidden rounded-lg surface-raised">
+        <div className="overflow-hidden rounded-md surface-raised">
           {content}
         </div>
       )}
