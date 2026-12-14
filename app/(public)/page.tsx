@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import Link from "next/link";
 import {
   ArrowRight,
@@ -20,7 +21,7 @@ import {
   Supabase,
   Asana,
 } from "@ridemountainpig/svgl-react";
-import { ConsentRedirect } from "@/components/auth/consent-redirect";
+import { ConsentRedirect } from "@/components/auth/consent-entry";
 import Logo from "@/components/ui/Logo";
 import { ServerSearch } from "./server-search";
 import styles from "./home.module.css";
@@ -303,7 +304,11 @@ export default function Home() {
   return (
     <div className={styles.home}>
       {process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY?.startsWith("pk_test_") ===
-        true && <ConsentRedirect />}
+        true && (
+        <Suspense fallback={null}>
+          <ConsentRedirect />
+        </Suspense>
+      )}
       <Hero />
       <Gateway />
       <Features />
