@@ -7,7 +7,8 @@ export const metadata: Metadata = {
   title: "Kozar · Your personal MCP gateway",
   description:
     "Connect your MCP servers once and use them from every AI client.",
-  icons: { icon: "/la.svg" },
+  applicationName: "Kozar",
+  icons: { apple: "/kozar.png" },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

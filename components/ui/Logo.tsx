@@ -13,7 +13,7 @@ export default function Logo({
         className={`inline-flex items-center gap-2 font-semibold tracking-tight ${className}`}
       >
         <Image
-          src="/la.svg"
+          src="/Logo.svg"
           alt=""
           width={34}
           height={34}
@@ -27,7 +27,7 @@ export default function Logo({
   }
   return (
     <Image
-      src="/la.svg"
+      src="/Logo.svg"
       alt={alt}
       width={40}
       height={40}

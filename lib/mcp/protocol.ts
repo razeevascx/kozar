@@ -1,3 +1,4 @@
+import { gatewayIdentity } from "./identity";
 import { clerkInstrumentServer } from "@clerk/mcp-tools/next";
 // eslint-disable-next-line sonarjs/deprecation -- low-level Server is required for raw request handlers
 import { Server } from "@modelcontextprotocol/sdk/server/index.js";
@@ -27,7 +28,7 @@ export function gatewayProtocol(
 ): Server {
   // eslint-disable-next-line sonarjs/deprecation -- low-level Server is required for raw request handlers
   const server = new Server(
-    { name: "kozar", version: "0.1.0" },
+    gatewayIdentity(),
     {
       capabilities: { tools: {} },
       instructions,

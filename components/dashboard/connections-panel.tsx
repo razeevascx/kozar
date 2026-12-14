@@ -164,6 +164,35 @@ const appIcons = new Map(
   ),
 );
 
+function ConnectionAction({
+  connection: { authType, status },
+  disabled,
+  action,
+}: Readonly<{
+  connection: PublicConnection;
+  disabled: boolean;
+  action: (kind: Action) => Promise<void>;
+}>) {
+  if (authType === "oauth") {
+    const requiresAuth = status === "authorization_required";
+    return (
+      <Button
+        variant={requiresAuth ? "primary" : "secondary"}
+        disabled={disabled}
+        onClick={() => void action("authorize")}
+      >
+        {requiresAuth ? "Authorize" : "Reauthorize"}
+      </Button>
+    );
+  }
+  if (status === "connected") return null;
+  return (
+    <Button disabled={disabled} onClick={() => void action("test")}>
+      Test connection
+    </Button>
+  );
+}
+
 function ConnectionCard({
   authorizing,
   connection,
@@ -179,9 +208,7 @@ function ConnectionCard({
     null,
   );
   const [mode, setMode] = useState<CardMode>("actions");
-  const { id, authType, status, lastError } = connection;
-  const requiresAuth =
-    status === "authorization_required" && authType === "oauth";
+  const { id, status, lastError } = connection;
   function show(next: CardMode) {
     setError(null);
     setMode(next);
@@ -235,19 +262,7 @@ function ConnectionCard({
             <ScrollText size={16} aria-hidden="true" />
             Logs
           </Button>
-          {authType === "oauth" ? (
-            <Button
-              variant={requiresAuth ? "primary" : "secondary"}
-              disabled={!!busy}
-              onClick={() => void action("authorize")}
-            >
-              {requiresAuth ? "Authorize" : "Reauthorize"}
-            </Button>
-          ) : status !== "connected" ? (
-            <Button disabled={!!busy} onClick={() => void action("test")}>
-              Test connection
-            </Button>
-          ) : null}
+          <ConnectionAction connection={connection} disabled={!!busy} action={action} />
         </div>
       )}
       {error ? (

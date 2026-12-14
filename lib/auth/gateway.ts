@@ -1,4 +1,4 @@
-import { isClerkAuthInfo } from "@clerk/mcp-tools/next";
+import { gatewayTitle } from "../mcp/identity";
 
 export function gatewayConfig(
   base = process.env.APP_URL,
@@ -20,12 +20,15 @@ export function gatewayConfig(
 
 export type GatewayConfig = ReturnType<typeof gatewayConfig>;
 
+export const gatewayScopes = ["openid"] as const;
+
 export function resourceMetadata({ resource, issuer }: GatewayConfig) {
   return Response.json(
     {
       resource,
+      resource_name: gatewayTitle,
       authorization_servers: [issuer],
-      scopes_supported: ["openid"],
+      scopes_supported: gatewayScopes,
       bearer_methods_supported: ["header"],
     },
     {
@@ -35,26 +38,4 @@ export function resourceMetadata({ resource, issuer }: GatewayConfig) {
       },
     },
   );
-}
-
-// Only called with the audience-verified result of clerkInstrumentHandler.
-export function gatewayUser(
-  info: Parameters<typeof isClerkAuthInfo>[0],
-  config: GatewayConfig,
-) {
-  if (!info || !isClerkAuthInfo(info) || !info.extra.userId.startsWith("user_"))
-    return null;
-  const { token } = info;
-  // Opaque access tokens are introspected by Clerk against this instance and resource.
-  if (token.startsWith("oat_")) return info.extra.userId;
-  const claims = JSON.parse(
-    Buffer.from(token.split(".")[1], "base64url").toString(),
-  );
-  return claims.iss === config.issuer &&
-    typeof claims.exp === "number" &&
-    claims.exp > Date.now() / 1000 &&
-    claims.sub === info.extra.userId &&
-    [claims.aud].flat().includes(config.resource)
-    ? info.extra.userId
-    : null;
 }

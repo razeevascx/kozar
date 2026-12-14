@@ -4,11 +4,12 @@ import { WebStandardStreamableHTTPServerTransport } from "@modelcontextprotocol/
 import type { ClerkClient } from "@clerk/backend";
 // eslint-disable-next-line sonarjs/deprecation -- low-level Server is required for raw request handlers
 import type { Server } from "@modelcontextprotocol/sdk/server/index.js";
-import { clerkInstrumentHandler } from "@clerk/mcp-tools/next";
+import { clerkInstrumentHandler, isClerkAuthInfo } from "@clerk/mcp-tools/next";
 import type { AuthInfo } from "@modelcontextprotocol/sdk/server/auth/types.js";
 import { after } from "next/server";
 import { verifyGatewayToken } from "../auth/gateway-tokens";
-import { gatewayUser, type GatewayConfig } from "../auth/gateway";
+import { verifyAccess } from "../auth/oauth-access";
+import { gatewayScopes, type GatewayConfig } from "../auth/gateway";
 
 function corsHeaders(origin: string | null): Headers {
   const headers = new Headers({
@@ -42,10 +43,15 @@ function unauthorized(config: GatewayConfig) {
     {
       status: 401,
       headers: {
-        "WWW-Authenticate": `Bearer resource_metadata="${config.metadataUrl}", error="invalid_token"`,
+        "WWW-Authenticate": `Bearer resource_metadata="${config.metadataUrl}", error="invalid_token", scope="${gatewayScopes.join(" ")}"`,
       },
     },
   );
+}
+
+async function loadAccess(userId: string, clientId: string) {
+  const { clientAccess } = await import("../auth/client-permissions");
+  return clientAccess(userId, clientId);
 }
 
 export async function handleRequest(
@@ -54,6 +60,7 @@ export async function handleRequest(
   clerk: ClerkClient,
   createGatewayServer: ServerFactory,
   reporting = true,
+  clientAccess = loadAccess,
 ): Promise<Response> {
   const origin = request.headers.get("origin");
   if (origin !== null && !allowedGatewayOrigin(origin, config.resource)) {
@@ -84,14 +91,14 @@ export async function handleRequest(
   } else {
     const route = clerkInstrumentHandler(
       async (req, { authInfo }) => {
-        const userId = gatewayUser(authInfo, config);
+        const userId =
+          authInfo && isClerkAuthInfo(authInfo) ? authInfo.extra.userId : null;
         if (
-          !userId ||
+          !userId?.startsWith("user_") ||
           !authInfo?.clientId ||
           authInfo.clientId.startsWith("token:")
         )
           return unauthorized(config);
-        const { clientAccess } = await import("../auth/client-permissions");
         const permissions = await clientAccess(userId, authInfo.clientId);
         return serve(
           req,
@@ -102,7 +109,8 @@ export async function handleRequest(
       },
       {
         resourceUrl: config.resource,
-        clerkClient: clerk,
+        verifyToken: (token) => verifyAccess(clerk, config, token),
+        challengeScopes: gatewayScopes,
         reporting,
         discoverable: false,
       },
