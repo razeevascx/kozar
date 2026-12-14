@@ -89,7 +89,6 @@ export function TokensPanel({
           </p>
         </div>
         <Button
-          variant="secondary"
           onClick={() => {
             setError("");
             setRevokeId(null);

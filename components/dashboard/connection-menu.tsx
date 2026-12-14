@@ -19,7 +19,7 @@ export function ConnectionMenu({
     <div className="ml-auto flex items-center gap-2">
       {connection.authType === "oauth" && (
         <Button
-          variant="primary"
+          variant="secondary"
           aria-haspopup="dialog"
           title="Edit OAuth client"
           aria-label={`Edit OAuth client for ${connection.name}`}
@@ -31,7 +31,7 @@ export function ConnectionMenu({
         </Button>
       )}
       <Button
-        variant="primary"
+        variant="secondary"
         aria-haspopup="dialog"
         title="Manage connection"
         aria-label={`Manage connection for ${connection.name}`}

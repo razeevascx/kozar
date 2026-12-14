@@ -54,6 +54,7 @@ export function Directory() {
           categories={results}
           renderAction={({ name }) => (
             <Button
+              prefetch={false}
               href={`/dashboard/apps#${appAnchor(name)}`}
               aria-label={`Connect ${name}`}
             >

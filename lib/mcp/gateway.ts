@@ -1,4 +1,5 @@
 import "server-only";
+import { cacheDiscovery } from "./tool-cache";
 import { ScopeChallenge } from "./scope-challenge";
 import type { TokenPermissions } from "../auth/token-permissions";
 // eslint-disable-next-line sonarjs/deprecation -- low-level Server is required for raw request handlers
@@ -40,7 +41,7 @@ async function reportHealth(
   }
 }
 
-async function discover(connection: Connection) {
+async function loadTools(connection: Connection) {
   try {
     const tools = await withUpstreamClient(connection, listUpstreamTools);
     await reportHealth(
@@ -58,6 +59,8 @@ async function discover(connection: Connection) {
     throw error;
   }
 }
+
+const discover = cacheDiscovery(loadTools);
 
 async function forwardTool(
   connection: Connection,

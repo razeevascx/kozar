@@ -51,15 +51,23 @@ export default function PrivacyPage() {
         Saved connections remain in your workspace until removed. Removing a
         connection deletes its active database record and associated OAuth
         states. You can{" "}
-        <Link href="/dashboard/connections">remove connections</Link> and{" "}
-        <Link href="/dashboard/agents?panel=tokens">revoke tokens</Link>{" "}
+        <Link prefetch={false} href="/dashboard/connections">
+          remove connections
+        </Link>{" "}
+        and{" "}
+        <Link prefetch={false} href="/dashboard/agents?panel=tokens">
+          revoke tokens
+        </Link>{" "}
         separately. External providers may retain their own copies of data under
         their policies.
       </p>
       <h2>Account details</h2>
       <p>
-        Use the profile menu in your <Link href="/dashboard">dashboard</Link> to
-        review your account details. To withdraw a connected service’s
+        Use the profile menu in your{" "}
+        <Link prefetch={false} href="/dashboard">
+          dashboard
+        </Link>{" "}
+        to review your account details. To withdraw a connected service’s
         authorization, review the app permissions in that service.
       </p>
     </LegalPage>

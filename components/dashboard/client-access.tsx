@@ -63,7 +63,7 @@ export function ClientAccess({
             ? permissionSummary(current, servers)
             : "No tool access. Choose permissions to allow this client."}
         </p>
-        <Button variant="secondary" onClick={() => setEditing(true)}>
+        <Button onClick={() => setEditing(true)}>
           {current ? "Edit permissions" : "Choose permissions"}
         </Button>
       </div>

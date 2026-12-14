@@ -114,9 +114,7 @@ async function ServerSummary({ userId }: Readonly<{ userId: string }>) {
         <Card>
           <header className="flex flex-wrap items-center justify-between gap-3 p-5">
             <h2 className="text-lg font-semibold">Connected servers</h2>
-            <Button variant="secondary" href="/dashboard/connections">
-              Manage servers
-            </Button>
+            <Button href="/dashboard/connections">Manage servers</Button>
           </header>
           <div data-server-rows="">
             {connected.map(({ id, name, toolCount }) => (
@@ -138,9 +136,7 @@ async function ServerSummary({ userId }: Readonly<{ userId: string }>) {
           </div>
         </Card>
       ) : (
-        <Button variant="secondary" href="/dashboard/connections">
-          Manage servers
-        </Button>
+        <Button href="/dashboard/connections">Manage servers</Button>
       )}
     </div>
   );

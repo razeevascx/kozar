@@ -1,7 +1,14 @@
 "use client";
+import { motion, useReducedMotion } from "motion/react";
 import { callbackErrors } from "@/lib/mcp/oauth-result";
 import { errorStyle } from "./styles";
-import { createElement, useEffect, useRef, useState } from "react";
+import {
+  createElement,
+  useEffect,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
 import type { PublicConnection } from "@/lib/connections/types";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -276,30 +283,38 @@ function ConnectionCard({
         mode={mode}
         show={show}
       />
-      {mode !== "tools" && (
-        <div className="@container/actions flex items-center gap-2 border-t-2 border-border px-3 py-3 whitespace-nowrap [&_[data-button-variant]]:min-w-10 [&_[data-button-variant]]:gap-1.5 [&_[data-button-variant]]:px-2">
-          <Button
-            variant="primary"
-            title="Logs"
-            href={`/dashboard/connections/${id}/logs`}
+      <ConnectionPanelBody expanded={mode === "tools"}>
+        {mode !== "tools" && (
+          <div
+            data-connection-controls=""
+            className="@container/actions flex items-center gap-2 border-t-2 border-border px-3 py-3 whitespace-nowrap [&_[data-button-variant]]:min-w-10 [&_[data-button-variant]]:gap-1.5 [&_[data-button-variant]]:px-2"
           >
-            <ScrollText size={16} aria-hidden="true" />
-            <span className="@max-[16rem]/actions:sr-only">Logs</span>
-          </Button>
-          {!error && (
-            <ConnectionAction
+            <Button
+              variant="secondary"
+              title="Logs"
+              href={`/dashboard/connections/${id}/logs`}
+            >
+              <ScrollText size={16} aria-hidden="true" />
+              <span className="@max-[16rem]/actions:sr-only">Logs</span>
+            </Button>
+            {!error && (
+              <ConnectionAction
+                connection={connection}
+                disabled={!!busy}
+                action={action}
+              />
+            )}
+            <ConnectionMenu
               connection={connection}
               disabled={!!busy}
-              action={action}
+              onMode={show}
             />
-          )}
-          <ConnectionMenu
-            connection={connection}
-            disabled={!!busy}
-            onMode={show}
-          />
-        </div>
-      )}
+          </div>
+        )}
+        {mode === "tools" && status === "connected" && (
+          <ConnectionTools key={connection.lastTestedAt} id={id} />
+        )}
+      </ConnectionPanelBody>
       {error && mode !== "confirm" ? (
         <div role="alert" className={errorStyle}>
           {error.message}
@@ -317,9 +332,6 @@ function ConnectionCard({
             {lastError}
           </p>
         )
-      )}
-      {mode === "tools" && status === "connected" && (
-        <ConnectionTools key={connection.lastTestedAt} id={id} />
       )}
       {(mode === "details" || mode === "confirm") && (
         <ManageConnection
@@ -346,6 +358,46 @@ function ConnectionCard({
         />
       )}
     </Card>
+  );
+}
+
+// The tool list can change height again once the upstream request finishes.
+function ConnectionPanelBody({
+  expanded,
+  children,
+}: Readonly<{ expanded: boolean; children: ReactNode }>) {
+  const content = useRef<HTMLDivElement>(null);
+  const [height, setHeight] = useState<number>();
+  const reduced = useReducedMotion();
+
+  useEffect(() => {
+    const element = content.current;
+    if (!element || reduced) return;
+    const observer = new ResizeObserver(([entry]) => {
+      setHeight(entry.contentRect.height);
+    });
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, [reduced]);
+
+  return (
+    <motion.div
+      className="overflow-hidden"
+      initial={false}
+      animate={{ height: reduced ? "auto" : (height ?? "auto") }}
+      transition={{ duration: reduced ? 0 : 0.24, ease: [0.22, 1, 0.36, 1] }}
+    >
+      <div ref={content}>
+        <motion.div
+          key={expanded ? "tools" : "actions"}
+          initial={reduced ? false : { opacity: 0, y: expanded ? -4 : 4 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: reduced ? 0 : 0.16, ease: "easeOut" }}
+        >
+          {children}
+        </motion.div>
+      </div>
+    </motion.div>
   );
 }
 
@@ -392,7 +444,10 @@ function ConnectionSummary({
         </output>
       </div>
       {status === "connected" && (
-        <div className="border-t-2 border-border px-4 py-3">
+        <div
+          data-connection-controls=""
+          className="border-t-2 border-border px-4 py-3"
+        >
           <button
             type="button"
             data-button-variant="secondary"
@@ -402,7 +457,11 @@ function ConnectionSummary({
             onClick={() => show(mode === "tools" ? "actions" : "tools")}
           >
             {toolCount} {toolCount === 1 ? "tool" : "tools"}
-            <ChevronDown size={16} aria-hidden="true" />
+            <ChevronDown
+              size={16}
+              aria-hidden="true"
+              className="motion-safe:transition-[rotate] motion-safe:duration-200 motion-safe:ease-out"
+            />
           </button>
         </div>
       )}

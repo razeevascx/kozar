@@ -49,7 +49,7 @@ export function AddServer({
   return (
     <>
       <Button
-        variant="secondary"
+        variant={preset ? "primary" : "secondary"}
         aria-label={preset ? `Connect ${preset.name}` : undefined}
         aria-haspopup="dialog"
         onClick={() => setOpen(true)}

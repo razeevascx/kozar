@@ -17,9 +17,6 @@ import {
   GitHubLight,
   Notion,
   Figma,
-  Linear,
-  Supabase,
-  Asana,
 } from "@ridemountainpig/svgl-react";
 import { ConsentRedirect } from "@/components/auth/consent-entry";
 import Logo from "@/components/ui/Logo";
@@ -96,21 +93,7 @@ function Hero() {
     <section className={styles.sky}>
       <div className={styles.glow}>
         <div className={styles.frame}>
-          <div className={styles.orbit} aria-hidden="true">
-            {Object.entries({
-              GitHubLight,
-              Figma,
-              Notion,
-              Linear,
-              Supabase,
-              Asana,
-            }).map(([name, Mark]) => (
-              <span key={name}>
-                <Mark className="size-[54%]" />
-              </span>
-            ))}
-          </div>
-          <div className="relative mx-auto max-w-3xl px-4">
+          <div className="min-w-0 px-4 sm:px-6">
             <h1>
               Connect your tools once.
               <br />
@@ -121,12 +104,6 @@ function Hero() {
               URL. Kozar handles sign-in and access.
             </p>
             <ServerSearch />
-            <Link
-              className="mt-5 inline-flex items-center gap-2 font-medium hover:underline"
-              href="/dashboard/connections"
-            >
-              Connect a server <ArrowRight size={16} />
-            </Link>
           </div>
         </div>
       </div>
@@ -160,7 +137,11 @@ function Gateway() {
             Switch from planning in Claude to coding in Cursor. Both can reach
             the same GitHub issues and Notion pages through Kozar.
           </p>
-          <Link href="/dashboard/connections" className={styles.button}>
+          <Link
+            prefetch={false}
+            href="/dashboard/connections"
+            className={`raised-button ${styles.button}`}
+          >
             Open Connections <ArrowRight size={17} />
           </Link>
         </div>
@@ -266,7 +247,7 @@ function Setup() {
           ))}
           <Link
             href="/apps"
-            className="mt-5 flex items-center justify-center gap-2 rounded-md bg-accent p-3 font-medium text-zinc-950 hover:bg-[#ff7375]"
+            className="raised-button mt-5 flex items-center justify-center gap-2 rounded-md bg-primary p-3 font-medium text-primary-foreground hover:opacity-85"
           >
             <Plus size={17} />
             Browse apps

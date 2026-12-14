@@ -1,8 +1,6 @@
 .workspace {
   --workspace-bg: #ededf0;
   --workspace-panel: #f8f8fa;
-  --workspace-primary: var(--accent);
-  --workspace-ink: #1b080b;
   --control-track: #e7e7eb;
   --control-face: #fafafa;
   --control-shadow:
@@ -42,6 +40,20 @@
 }
 .workspace main :is(section, article)[id] {
   scroll-margin-top: 2rem;
+}
+:global(html:not(.dark))
+  .workspace
+  [data-connection-controls]
+  [data-button-variant="secondary"] {
+  background-color: var(--control-face);
+  color: #303136;
+  box-shadow: var(--control-shadow);
+}
+:global(html:not(.dark))
+  .workspace
+  [data-connection-controls]
+  [data-button-variant="secondary"]:not(:disabled):hover {
+  background-color: var(--control-track);
 }
 .workspace [data-app-card] {
   display: grid;
@@ -145,25 +157,14 @@
   border: 0;
 }
 
-.workspace
-  :is(
-    aside button,
-    [data-button-variant="secondary"],
-    [data-button-variant="ghost"]
-  ) {
+.workspace :is(aside button, [data-button-variant="ghost"]) {
   background: var(--control-track);
   color: #5f6066;
   border-color: transparent;
   border-radius: 8px;
 }
 
-:global(.dark)
-  .workspace
-  :is(
-    aside button,
-    [data-button-variant="secondary"],
-    [data-button-variant="ghost"]
-  ) {
+:global(.dark) .workspace :is(aside button, [data-button-variant="ghost"]) {
   color: #bbb;
 }
 
@@ -171,7 +172,6 @@
   :is(
     [data-control-track] a,
     aside button,
-    [data-button-variant="secondary"],
     [data-button-variant="ghost"]
   ):where(:hover:not(:disabled)) {
   background: #dcdce1;
@@ -183,7 +183,6 @@
   :is(
     [data-control-track] a,
     aside button,
-    [data-button-variant="secondary"],
     [data-button-variant="ghost"]
   ):where(:hover:not(:disabled)) {
   background: #222;
@@ -194,9 +193,8 @@
   :is(
     [data-control-track] a[aria-current],
     [role="option"][aria-selected="true"],
-    [data-button-variant="primary"],
-    [data-button-variant][aria-expanded="true"],
-    [data-button-variant][data-popup-open],
+    [data-button-variant="ghost"][aria-expanded="true"],
+    [data-button-variant="ghost"][data-popup-open],
     [data-control-track="categories"] a:focus
   ) {
   background: var(--control-face);
@@ -209,9 +207,8 @@
   :is(
     [data-control-track] a[aria-current],
     [role="option"][aria-selected="true"],
-    [data-button-variant="primary"],
-    [data-button-variant][aria-expanded="true"],
-    [data-button-variant][data-popup-open],
+    [data-button-variant="ghost"][aria-expanded="true"],
+    [data-button-variant="ghost"][data-popup-open],
     [data-control-track="categories"] a:focus
   ) {
   color: #f5f5f5;
@@ -222,10 +219,7 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .workspace
-    :is([data-button-variant], aside button, [data-control-track] a):active:not(
-      :disabled
-    ) {
+  .workspace :is(aside button, [data-control-track] a):active:not(:disabled) {
     transform: scale(0.97);
   }
 }
@@ -266,25 +260,6 @@
   background: var(--control-face);
   box-shadow: var(--control-shadow);
 }
-.workspace [data-app-card] [data-button-variant="secondary"] {
-  background: var(--control-face);
-  box-shadow: var(--control-shadow);
-  color: #303136;
-}
-:global(.dark) .workspace [data-app-card] [data-button-variant="secondary"] {
-  color: #f5f5f5;
-}
-.workspace
-  [data-app-card]
-  [data-button-variant="secondary"]:not(:disabled):hover {
-  background: #f1f1f3;
-}
-:global(.dark)
-  .workspace
-  [data-app-card]
-  [data-button-variant="secondary"]:not(:disabled):hover {
-  background: #303030;
-}
 .workspace
   :is(form, [data-endpoint])
   :is(input:not([type="checkbox"], [type="radio"]), select) {
@@ -317,4 +292,15 @@
 }
 :global(.dark) .workspace input[role="switch"]:checked::before {
   background: #fafafa;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .workspace [data-layout],
+  .scrollArea
+    > :is(div, section):not(
+      [data-collection],
+      :has([data-collection], [data-summary])
+    ) {
+    animation: var(--entry-motion);
+  }
 }

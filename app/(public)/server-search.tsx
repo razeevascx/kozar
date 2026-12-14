@@ -1,5 +1,6 @@
 "use client";
 
+import styles from "./home.module.css";
 import { useState } from "react";
 import { ArrowRight, Search } from "lucide-react";
 import Link from "next/link";
@@ -19,7 +20,7 @@ export function ServerSearch() {
   return (
     <form
       role="search"
-      className="group relative mx-auto mt-9 w-full max-w-[480px] text-left text-zinc-950"
+      className="group relative mt-6 w-full max-w-[480px] text-left text-zinc-950 sm:mt-8"
       action="/apps"
       onSubmit={(event) => {
         if (categories && query.trim()) {
@@ -29,7 +30,13 @@ export function ServerSearch() {
         }
       }}
     >
-      <div className="flex items-center gap-3 rounded-md bg-white p-2.5 pl-5 shadow-xl ring-1 shadow-red-950/20 ring-black/5 focus-within:ring-4 focus-within:ring-white/75">
+      <div className="relative isolate flex items-center gap-3 rounded-md bg-white p-2.5 pl-5 shadow-xl ring-1 shadow-blue-950/20 ring-black/5">
+        <span aria-hidden="true" className={styles.searchBeam}>
+          <span className={styles.beamGlow}>
+            <span className={styles.beamTrack} />
+          </span>
+          <span className={styles.beamTrack} />
+        </span>
         <Search size={20} className="shrink-0 text-zinc-600" />
         <input
           aria-label="Search MCP servers"
@@ -49,7 +56,7 @@ export function ServerSearch() {
         <button
           type="submit"
           aria-label="Browse matching servers"
-          className="grid size-11 shrink-0 place-items-center rounded-md bg-accent text-zinc-950 hover:bg-[#ff7375]"
+          className="raised-button grid size-11 shrink-0 place-items-center rounded-md bg-zinc-950 text-white hover:opacity-85"
         >
           <ArrowRight size={21} />
         </button>
@@ -66,7 +73,7 @@ export function ServerSearch() {
             return (
               <Link
                 key={name}
-                className="flex items-center gap-3 rounded-md p-3 hover:bg-red-50"
+                className="flex items-center gap-3 rounded-md p-3 hover:bg-blue-50"
                 href={href(name)}
               >
                 <Mark className="size-6" />
@@ -76,7 +83,11 @@ export function ServerSearch() {
             );
           })}
           {categories !== null && !matches.length && (
-            <Link className="block p-3" href="/dashboard/connections">
+            <Link
+              className="block p-3"
+              prefetch={false}
+              href="/dashboard/connections"
+            >
               No matches. Add a server by URL →
             </Link>
           )}

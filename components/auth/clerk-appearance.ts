@@ -8,6 +8,7 @@ export const clerkAppearance = {
     cardBox: "max-w-full shadow-none! border-0!",
     logoBox: "hidden!",
     formFieldInput: "auth-input",
-    formButtonPrimary: "auth-primary-button",
+    formButtonPrimary:
+      "raised-button bg-primary! text-primary-foreground! hover:opacity-85",
   },
 };

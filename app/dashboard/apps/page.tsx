@@ -16,13 +16,7 @@ export default async function AppsPage() {
     <AppCatalog
       categories={categories}
       renderAction={(preset) => (
-        <Suspense
-          fallback={
-            <Button variant="secondary" disabled>
-              Checking…
-            </Button>
-          }
-        >
+        <Suspense fallback={<Button disabled>Checking…</Button>}>
           <AppAction saved={saved} preset={preset} />
         </Suspense>
       )}

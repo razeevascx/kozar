@@ -18,19 +18,19 @@
   --body-copy: #60616b;
   --muted: oklch(0.97 0 0);
   --border: oklch(0.922 0 0);
-  --accent: #fc4e51;
-  --accent-light: #fff0f0;
+  --accent: #365ce6;
+  --accent-light: #eef3ff;
   --card: oklch(1 0 0);
-  --ring: #fc4e51;
+  --ring: var(--accent);
   --background: var(--page-bg);
   --foreground: oklch(0.145 0 0);
   --card-foreground: oklch(0.145 0 0);
   --popover: var(--surface-bg);
   --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
+  --primary: #fff;
+  --primary-foreground: #09090b;
+  --secondary: #242424;
+  --secondary-foreground: #f5f5f5;
   --muted-foreground: var(--body-copy);
   --accent-foreground: #fff;
   --destructive: oklch(0.577 0.245 27.325);
@@ -42,12 +42,12 @@
   --chart-5: oklch(0.269 0 0);
   --sidebar: var(--surface-subtle);
   --sidebar-foreground: oklch(0.145 0 0);
-  --sidebar-primary: oklch(0.205 0 0);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
+  --sidebar-primary: var(--primary);
+  --sidebar-primary-foreground: var(--primary-foreground);
   --sidebar-accent: var(--surface-hover);
   --sidebar-accent-foreground: oklch(0.205 0 0);
   --sidebar-border: var(--line);
-  --sidebar-ring: #fc4e51;
+  --sidebar-ring: var(--accent);
 }
 @theme static {
   --radius-*: initial;
@@ -278,13 +278,8 @@ a svg {
   --card-foreground: oklch(0.985 0 0);
   --popover: oklch(0.205 0 0);
   --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.922 0 0);
-  --primary-foreground: oklch(0.205 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
   --muted: oklch(0.269 0 0);
   --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
   --accent-foreground: oklch(0.985 0 0);
   --destructive: oklch(0.704 0.191 22.216);
   --border: oklch(1 0 0 / 10%);
@@ -297,12 +292,12 @@ a svg {
   --chart-5: oklch(0.269 0 0);
   --sidebar: oklch(0.205 0 0);
   --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.488 0.243 264.376);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
+  --sidebar-primary: var(--primary);
+  --sidebar-primary-foreground: var(--primary-foreground);
   --sidebar-accent: oklch(0.269 0 0);
   --sidebar-accent-foreground: oklch(0.985 0 0);
   --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.556 0 0);
+  --sidebar-ring: var(--accent);
 }
 
 @utility surface-raised {
@@ -414,11 +409,137 @@ a svg {
   --popover-foreground: #f4f4f5;
   --muted: #222328;
   --muted-foreground: #a1a1aa;
-  --secondary: #222328;
-  --secondary-foreground: #f4f4f5;
   --border: var(--line);
   --input: var(--line);
-  --accent: #fc4e51;
   --accent-foreground: #fff;
-  --ring: #fc4e51;
+  --ring: var(--accent);
+}
+
+.raised-button,
+[data-button-variant="primary"],
+[data-button-variant="secondary"] {
+  border-radius: var(--radius-md);
+  background-image: linear-gradient(
+    to bottom,
+    rgb(255 255 255 / 9%),
+    transparent 45%,
+    rgb(0 0 0 / 7%)
+  );
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 24%),
+    inset 0 -1px 0 rgb(0 0 0 / 15%),
+    inset 0 0 0 1px rgb(0 0 0 / 12%),
+    0 0 0 1px rgb(0 0 0 / 32%),
+    0 1px 0 1px rgb(255 255 255 / 16%),
+    0 2px 5px rgb(0 0 0 / 18%);
+}
+
+[data-button-variant="secondary"] {
+  background-color: var(--secondary);
+  color: var(--secondary-foreground);
+}
+
+[data-button-variant="secondary"]:not(:disabled):hover {
+  background-color: #303030;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :root {
+    --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  :is(.raised-button, [data-button-variant], [data-control-track] a) {
+    transition:
+      background-color 150ms,
+      color 150ms,
+      opacity 150ms,
+      box-shadow 180ms,
+      transform 180ms var(--ease-out);
+  }
+
+  :is(.raised-button, [data-button-variant]):active:not(:disabled) {
+    transform: scale(0.97);
+    transition-duration: 80ms;
+  }
+
+  :is(header nav, footer nav, form[role="search"]) a {
+    transition:
+      color 150ms,
+      background-color 150ms;
+  }
+
+  [data-app-card] {
+    transition:
+      border-color 180ms,
+      box-shadow 180ms;
+  }
+
+  [data-app-card] > header > span,
+  [data-control-track="navigation"] a svg,
+  .raised-button svg {
+    transition: transform 200ms var(--ease-out);
+  }
+
+  @media (hover: hover) {
+    [data-app-card]:hover {
+      border-color: color-mix(in srgb, var(--foreground) 16%, var(--border));
+    }
+    [data-app-card]:hover > header > span {
+      transform: translateY(-2px);
+    }
+    [data-control-track="navigation"] a:hover svg,
+    .raised-button:hover .lucide-arrow-right {
+      transform: translateX(2px);
+    }
+  }
+
+  dialog:not([data-side])[open],
+  [popover]:popover-open,
+  form[role="search"] > div + div {
+    transition:
+      opacity 150ms ease-out,
+      translate 200ms var(--ease-out);
+    @starting-style {
+      opacity: 0;
+      translate: 0 5px;
+    }
+  }
+
+  dialog[open]::backdrop {
+    transition: opacity 160ms;
+    @starting-style {
+      opacity: 0;
+    }
+  }
+}
+
+@keyframes kozar-enter {
+  from {
+    opacity: 0;
+    translate: 0 10px;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :root {
+    --entry-motion: kozar-enter 360ms var(--ease-out) backwards;
+  }
+
+  [data-collection] > :not(dialog, [hidden]),
+  [data-control-track="categories"],
+  [data-summary] {
+    animation: var(--entry-motion);
+  }
+
+  [data-collection] > :nth-child(2) {
+    animation-delay: 40ms;
+  }
+
+  [data-collection] > :nth-child(n + 3) {
+    animation-delay: 80ms;
+  }
 }

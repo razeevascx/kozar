@@ -6,13 +6,12 @@ type ButtonProps = {
   variant?: "primary" | "secondary" | "ghost" | "destructive";
 } & (
   | (ComponentProps<"button"> & { href?: never })
-  | (ComponentProps<"a"> & { href: string })
+  | (ComponentProps<"a"> & { href: string; prefetch?: boolean })
 );
 
 const variants = {
-  primary:
-    "bg-[var(--workspace-primary,var(--foreground))] text-[color:var(--workspace-ink,var(--background))] hover:brightness-95",
-  secondary: "border-2 border-border bg-background hover:bg-muted",
+  primary: "bg-primary text-primary-foreground hover:opacity-85",
+  secondary: "",
   ghost: "text-muted-foreground hover:bg-muted hover:text-foreground",
   destructive: "bg-red-700 text-white hover:bg-red-800",
 };

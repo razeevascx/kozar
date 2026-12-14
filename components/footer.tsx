@@ -3,7 +3,7 @@ import Link from "next/link";
 import { Brand } from "@/components/brand";
 
 const footerAction =
-  "flex-auto rounded-md px-2 py-3.5 text-center text-sm font-medium whitespace-nowrap sm:flex-none sm:text-base transition-[transform,background-color] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] active:scale-[0.97] sm:px-6";
+  "flex-auto rounded-md px-2 py-3.5 text-center text-sm font-medium whitespace-nowrap sm:flex-none sm:text-base transition-[transform,background-color] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] sm:px-6";
 
 const navLinks =
   "flex items-center justify-center gap-6 text-sm text-muted-foreground [&_a:hover]:text-foreground [&_a:hover]:underline underline-offset-4";
@@ -33,7 +33,11 @@ const columns = [
 
 function Links({ items }: Readonly<{ items: string[][] }>) {
   return items.map(([label, href]) => (
-    <Link key={href} href={href}>
+    <Link
+      key={href}
+      href={href}
+      prefetch={href.startsWith("/dashboard") ? false : null}
+    >
       {label}
     </Link>
   ));
@@ -57,14 +61,17 @@ export function Footer() {
           </h2>
           <div className="flex w-full gap-2 sm:w-auto sm:gap-3">
             <Link
+              prefetch={false}
               href="/dashboard"
-              className={`${footerAction} bg-white text-zinc-950 hover:bg-zinc-200`}
+              className={`${footerAction} raised-button bg-primary text-primary-foreground hover:opacity-85`}
             >
               Get Started
             </Link>
             <Link
+              prefetch={false}
               href="/dashboard/connections"
-              className={`${footerAction} ring-1 ring-zinc-700 ring-inset hover:bg-zinc-900`}
+              data-button-variant="secondary"
+              className={footerAction}
             >
               Connect a server
             </Link>

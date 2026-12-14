@@ -9,7 +9,7 @@ import Logo from "@/components/ui/Logo";
 import { ThemeSwitcher } from "@/components/hangry-ui/components/theme-switcher";
 
 export const primaryLink =
-  "inline-flex min-h-11 items-center rounded-md bg-foreground px-3 sm:px-5 text-sm font-medium text-background transition-[transform,opacity] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] active:scale-[0.97] [@media(hover:hover)]:hover:opacity-85";
+  "inline-flex min-h-11 items-center rounded-md raised-button bg-primary px-3 sm:px-5 text-sm font-medium text-primary-foreground transition-[transform,opacity] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] [@media(hover:hover)]:hover:opacity-85";
 
 export function Navbar() {
   return (
@@ -67,7 +67,7 @@ export function Navbar() {
         </nav>
         <div className="flex items-center gap-2 justify-self-end sm:gap-3">
           <ThemeSwitcher />
-          <Link className={primaryLink} href="/dashboard">
+          <Link className={primaryLink} prefetch={false} href="/dashboard">
             Get Started
           </Link>
         </div>
