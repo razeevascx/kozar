@@ -55,7 +55,7 @@ export function ServerSearch() {
         </button>
       </div>
       {!dismissed && query.trim() ? (
-        <div className="absolute inset-x-0 top-full z-20 mt-2 hidden max-h-64 overflow-auto rounded-md border border-zinc-200 bg-white p-2 shadow-xl group-focus-within:block">
+        <div className="absolute inset-x-0 top-full z-20 mt-2 hidden max-h-64 overflow-auto rounded-md border-2 border-zinc-200 bg-white p-2 shadow-xl group-focus-within:block">
           {failed ? (
             <p className="p-3">Couldn’t load apps. Try again later.</p>
           ) : (

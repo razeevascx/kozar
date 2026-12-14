@@ -6,8 +6,19 @@ import type { PublicConnection } from "@/lib/connections/types";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Icon } from "@/components/ui/icon";
-import { ChevronDown, ScrollText, Server } from "lucide-react";
-import { ConnectionMenu, type Action, type CardMode } from "./connection-menu";
+import {
+  ChevronDown,
+  KeyRound,
+  RefreshCw,
+  ScrollText,
+  Server,
+} from "lucide-react";
+import {
+  ManageConnection,
+  ConnectionMenu,
+  type Action,
+  type CardMode,
+} from "./connection-menu";
 import { categories } from "@/lib/apps/catalog";
 import { logos } from "@/components/apps/logos";
 import { ConnectionTools } from "./connection-tools";
@@ -116,7 +127,7 @@ export function ConnectionsPanel({
     return (
       <section id="connections" className="space-y-5">
         <Card className="flex flex-col items-center gap-3 px-5 py-16 text-center text-sm text-muted-foreground [&_h3]:text-lg [&_h3]:font-semibold [&_h3]:text-foreground">
-          <span className="mb-2 grid size-14 place-items-center rounded-md border border-border bg-muted text-foreground">
+          <span className="mb-2 grid size-14 place-items-center rounded-md border-2 border-border bg-muted text-foreground">
             <Icon name="server" width="26" height="26" />
           </span>
           <h3>Connect your first server</h3>
@@ -129,13 +140,9 @@ export function ConnectionsPanel({
 
   return (
     <section id="connections" className="space-y-5">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        {connections.some((server) => server.status === "connected") ? (
-          <Button href="/dashboard/agents" variant="secondary">
-            Connect an agent →
-          </Button>
-        ) : (
-          <h2 className="text-lg font-semibold">Finish setup</h2>
+      <div className="flex flex-wrap items-center justify-end gap-3">
+        {!connections.some((server) => server.status === "connected") && (
+          <h2 className="mr-auto text-lg font-semibold">Finish setup</h2>
         )}
         <ServerActions onAdded={added} />
       </div>
@@ -174,24 +181,40 @@ function ConnectionAction({
   action: (kind: Action) => Promise<void>;
 }>) {
   if (authType === "oauth") {
-    const requiresAuth = status === "authorization_required";
+    if (status !== "authorization_required") return null;
     return (
       <Button
-        variant={requiresAuth ? "primary" : "secondary"}
+        title="Authorize"
         disabled={disabled}
         onClick={() => void action("authorize")}
       >
-        {requiresAuth ? "Authorize" : "Reauthorize"}
+        <KeyRound
+          size={16}
+          aria-hidden="true"
+          className="@min-[16rem]/actions:hidden"
+        />
+        <span className="@max-[16rem]/actions:sr-only">Authorize</span>
       </Button>
     );
   }
   if (status === "connected") return null;
   return (
-    <Button disabled={disabled} onClick={() => void action("test")}>
-      Test connection
+    <Button
+      title="Test connection"
+      disabled={disabled}
+      onClick={() => void action("test")}
+    >
+      <RefreshCw
+        size={16}
+        aria-hidden="true"
+        className="@min-[16rem]/actions:hidden"
+      />
+      <span className="@max-[16rem]/actions:sr-only">Test connection</span>
     </Button>
   );
 }
+
+type ActionError = { kind: Action; message: string };
 
 function ConnectionCard({
   authorizing,
@@ -204,9 +227,7 @@ function ConnectionCard({
 }>) {
   const [actionInProgress, setActionInProgress] = useState<Action | null>(null);
   const busy = authorizing ? "authorize" : actionInProgress;
-  const [error, setError] = useState<{ kind: Action; message: string } | null>(
-    null,
-  );
+  const [error, setError] = useState<ActionError | null>(null);
   const [mode, setMode] = useState<CardMode>("actions");
   const { id, status, lastError } = connection;
   function show(next: CardMode) {
@@ -254,18 +275,32 @@ function ConnectionCard({
         busy={busy}
         mode={mode}
         show={show}
-        action={action}
       />
-      {mode === "actions" && !error && (
-        <div className="flex flex-wrap items-center gap-2 border-t border-border px-4 py-3">
-          <Button variant="secondary" href={`/dashboard/connections/${id}/logs`}>
+      {mode !== "tools" && (
+        <div className="@container/actions flex items-center gap-2 border-t-2 border-border px-3 py-3 whitespace-nowrap [&_[data-button-variant]]:min-w-10 [&_[data-button-variant]]:gap-1.5 [&_[data-button-variant]]:px-2">
+          <Button
+            variant="primary"
+            title="Logs"
+            href={`/dashboard/connections/${id}/logs`}
+          >
             <ScrollText size={16} aria-hidden="true" />
-            Logs
+            <span className="@max-[16rem]/actions:sr-only">Logs</span>
           </Button>
-          <ConnectionAction connection={connection} disabled={!!busy} action={action} />
+          {!error && (
+            <ConnectionAction
+              connection={connection}
+              disabled={!!busy}
+              action={action}
+            />
+          )}
+          <ConnectionMenu
+            connection={connection}
+            disabled={!!busy}
+            onMode={show}
+          />
         </div>
       )}
-      {error ? (
+      {error && mode !== "confirm" ? (
         <div role="alert" className={errorStyle}>
           {error.message}
           {error.kind !== "remove" && (
@@ -286,10 +321,14 @@ function ConnectionCard({
       {mode === "tools" && status === "connected" && (
         <ConnectionTools key={connection.lastTestedAt} id={id} />
       )}
-      {mode === "details" && (
-        <ConnectionDetails
+      {(mode === "details" || mode === "confirm") && (
+        <ManageConnection
           connection={connection}
-          close={() => show("actions")}
+          confirming={mode === "confirm"}
+          busy={!!busy}
+          error={error?.message}
+          onMode={show}
+          onAction={action}
         />
       )}
       {mode === "settings" && (
@@ -306,28 +345,6 @@ function ConnectionCard({
           onCancel={() => show("actions")}
         />
       )}
-      {mode === "confirm" && (
-        <div className="flex flex-wrap items-center gap-2 border-t border-border px-4 py-3 [&_button]:px-3">
-          <span className="w-full text-sm font-medium">
-            Remove this connection?
-          </span>
-          <Button
-            variant="ghost"
-            className="ml-auto"
-            onClick={() => show("actions")}
-            disabled={!!busy}
-          >
-            Cancel
-          </Button>
-          <Button
-            variant="destructive"
-            onClick={() => void action("remove")}
-            disabled={!!busy}
-          >
-            {busy === "remove" ? "Removing…" : "Remove"}
-          </Button>
-        </div>
-      )}
     </Card>
   );
 }
@@ -337,13 +354,11 @@ function ConnectionSummary({
   busy,
   mode,
   show,
-  action,
 }: Readonly<{
   connection: PublicConnection;
   busy: Action | null;
   mode: CardMode;
   show: (mode: CardMode) => void;
-  action: (kind: Action) => void;
 }>) {
   const { id, status, toolCount } = connection;
   const Mark = appIcons.get(URL.parse(connection.url)?.href ?? "");
@@ -351,85 +366,47 @@ function ConnectionSummary({
     ? { authorize: "Connecting…", test: "Testing…", remove: "Removing…" }[busy]
     : statusLabels[status];
   return (
-    <div className="flex items-center gap-3 p-4">
-      <span className="grid size-10 shrink-0 place-items-center rounded-md border border-border bg-white text-zinc-800">
-        {Mark ? (
-          createElement(Mark, { className: "size-6", "aria-hidden": true })
-        ) : (
-          <Server size={19} aria-hidden="true" />
-        )}
-      </span>
-      <div className="min-w-0 flex-1">
-        <h3 id={`server-name-${id}`} className="font-semibold">
-          {connection.name}
-        </h3>
-        <div className="flex flex-wrap items-center gap-x-2 text-xs text-muted-foreground">
-          <output
-            data-status={status}
-            className="inline-flex items-center gap-1.5 data-[status=connected]:text-emerald-700 data-[status=error]:text-red-600 dark:data-[status=connected]:text-emerald-400 dark:data-[status=error]:text-red-400"
-          >
-            <span className="status-dot" />
-            {label}
-          </output>
-          {status === "connected" && (
-            <>
-              <span aria-hidden="true">·</span>
-              <button
-                type="button"
-                className="inline-flex items-center gap-1 py-1 hover:text-foreground"
-                aria-expanded={mode === "tools"}
-                disabled={!!busy}
-                onClick={() => show(mode === "tools" ? "actions" : "tools")}
-              >
-                {toolCount} {toolCount === 1 ? "tool" : "tools"}{" "}
-                <ChevronDown
-                  size={13}
-                  className={mode === "tools" ? "rotate-180" : ""}
-                />
-              </button>
-            </>
+    <>
+      <div className="flex items-center gap-3 p-4">
+        <span className="grid size-10 shrink-0 place-items-center rounded-md border-2 border-border bg-white text-zinc-800">
+          {Mark ? (
+            createElement(Mark, { className: "size-6", "aria-hidden": true })
+          ) : (
+            <Server size={19} aria-hidden="true" />
           )}
+        </span>
+        <div className="flex min-w-0 flex-1 flex-col items-start gap-1">
+          <h3 id={`server-name-${id}`} className="font-semibold">
+            {connection.name}
+          </h3>
+          <span className="rounded-md bg-muted px-2 py-0.5 text-xs text-muted-foreground">
+            Remote MCP
+          </span>
         </div>
+        <output
+          data-status={busy ? "busy" : status}
+          className="inline-flex items-center gap-1.5 rounded-full bg-muted px-2 py-1 text-xs font-medium text-muted-foreground data-[status=connected]:bg-emerald-500/10 data-[status=connected]:text-emerald-800 data-[status=error]:text-red-700 dark:data-[status=connected]:text-emerald-400 dark:data-[status=error]:text-red-400"
+        >
+          <span className="status-dot" />
+          {label}
+        </output>
       </div>
-      <ConnectionMenu
-        connection={connection}
-        disabled={!!busy}
-        onMode={show}
-        onAction={action}
-      />
-    </div>
-  );
-}
-
-function ConnectionDetails({
-  connection,
-  close,
-}: Readonly<{ connection: PublicConnection; close: () => void }>) {
-  const { authType } = connection;
-  return (
-    <div className="border-t border-border p-4 text-sm">
-      <dl className="space-y-3 [&_dt]:text-xs [&_dt]:text-muted-foreground">
-        <div>
-          <dt>Server URL</dt>
-          <dd>{connection.url}</dd>
+      {status === "connected" && (
+        <div className="border-t-2 border-border px-4 py-3">
+          <button
+            type="button"
+            data-button-variant="secondary"
+            className="flex w-full items-center justify-between px-3 py-2 text-sm [&[aria-expanded=true]_svg]:rotate-180"
+            aria-expanded={mode === "tools"}
+            disabled={!!busy}
+            onClick={() => show(mode === "tools" ? "actions" : "tools")}
+          >
+            {toolCount} {toolCount === 1 ? "tool" : "tools"}
+            <ChevronDown size={16} aria-hidden="true" />
+          </button>
         </div>
-        <div>
-          <dt>Authentication</dt>
-          <dd>
-            {{ api_key: "API key", oauth: "OAuth", none: "Public" }[authType]}
-          </dd>
-        </div>
-        <div>
-          <dt>Tool prefix</dt>
-          <dd>
-            <code>{connection.slug}_</code>
-          </dd>
-        </div>
-      </dl>
-      <Button variant="ghost" className="mt-2" onClick={close}>
-        Close
-      </Button>
-    </div>
+      )}
+    </>
   );
 }
 

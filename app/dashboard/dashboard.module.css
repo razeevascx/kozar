@@ -8,9 +8,11 @@
   color: var(--foreground);
 }
 :global(.dark) .workspace {
-  --workspace-bg: #0b0b0d;
-  --workspace-panel: #121214;
-  --card: #1b1b1f;
+  --workspace-bg: #0d0d0d;
+  --workspace-panel: #111;
+  --card: var(--control-track);
+  --muted: var(--control-face);
+  --border: #292929;
 }
 .workspace > main {
   background: var(--workspace-panel);
@@ -19,10 +21,12 @@
   background: var(--workspace-bg);
 }
 .workspace > aside,
+.workspace dialog[data-side],
 .workspace main > .scrollArea {
   scrollbar-width: none;
 }
 .workspace > aside::-webkit-scrollbar,
+.workspace dialog[data-side]::-webkit-scrollbar,
 .workspace main > .scrollArea::-webkit-scrollbar {
   display: none;
 }
@@ -31,6 +35,26 @@
 }
 .workspace main :is(section, article)[id] {
   scroll-margin-top: 2rem;
+}
+.workspace [data-app-card] {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-rows: auto 1fr;
+  gap: 0.875rem 0.5rem;
+  padding: 1rem;
+}
+.workspace [data-app-card] > header {
+  gap: 0.5rem;
+  overflow-wrap: anywhere;
+}
+.workspace [data-app-card] > footer {
+  grid-area: 1 / 2;
+}
+.workspace [data-app-card] > footer > [data-button-variant] {
+  padding-inline: 0.625rem;
+}
+.workspace [data-app-card] > p {
+  grid-column: 1 / -1;
 }
 .workspace main:has(> [data-layout="list"]) {
   [data-collection] {
@@ -49,7 +73,7 @@
     border: 0;
   }
   [data-summary] > div + div {
-    border-top: 1px solid var(--border);
+    border-top: 2px solid var(--border);
   }
   [data-summary] dd {
     font-size: 1.25rem;
@@ -65,24 +89,14 @@
     }
     [data-summary] > div:nth-child(2) {
       border-top: 0;
-      border-inline-start: 1px solid var(--border);
+      border-inline-start: 2px solid var(--border);
     }
     [data-summary] > div:last-child:nth-child(odd),
     [data-server-rows] > a:only-child {
       grid-column: 1 / -1;
     }
     [data-server-rows] > a:nth-child(even) {
-      border-inline-start: 1px solid var(--border);
-    }
-    [data-app-card] {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) auto;
-      gap: 0.5rem 1rem;
-      padding: 1rem;
-    }
-    [data-app-card] footer {
-      grid-column: 2;
-      grid-row: 1 / 3;
+      border-inline-start: 2px solid var(--border);
     }
   }
 }
@@ -92,6 +106,131 @@
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
   }
   .workspace main:has(> [data-layout="grid"]) [data-server-rows] > a + a {
-    border-inline-start: 1px solid var(--border);
+    border-inline-start: 2px solid var(--border);
   }
+}
+
+.workspace [data-control-track] {
+  background: var(--control-track);
+  color: #aaa;
+}
+
+.workspace [data-control-track="categories"] {
+  gap: 4px;
+  padding: 4px;
+  margin-block: 12px;
+  border-radius: 9px;
+}
+
+.workspace [data-control-track="categories"] a {
+  flex: 1 0 auto;
+  text-align: center;
+  background: transparent;
+  border: 0;
+}
+
+.workspace
+  :is(
+    aside button,
+    [data-button-variant="secondary"],
+    [data-button-variant="ghost"]
+  ) {
+  background: var(--control-track);
+  color: #bbb;
+  border-color: transparent;
+  border-radius: 8px;
+}
+
+.workspace
+  :is(
+    [data-control-track] a,
+    aside button,
+    [data-button-variant="secondary"],
+    [data-button-variant="ghost"]
+  ):where(:hover:not(:disabled)) {
+  background: #222;
+  color: #fafafa;
+}
+
+.workspace
+  :is(
+    [data-control-track] a[aria-current],
+    [role="option"][aria-selected="true"],
+    [data-button-variant="primary"],
+    [data-button-variant][aria-expanded="true"],
+    [data-button-variant][data-popup-open],
+    [data-control-track="categories"] a:focus
+  ) {
+  background: var(--control-face);
+  box-shadow: var(--control-shadow);
+  color: #f5f5f5;
+}
+
+.workspace [role="option"] > span:last-child {
+  color: #aaa;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .workspace
+    :is([data-button-variant], aside button, [data-control-track] a):active:not(
+      :disabled
+    ) {
+    transform: scale(0.97);
+  }
+}
+
+.workspace
+  :is([data-summary], [data-server-rows], [data-agent-catalog] > div > button) {
+  background: var(--control-track);
+  color: #f5f5f5;
+  --muted-foreground: #aaa;
+  --border: #303030;
+  --muted: var(--control-face);
+}
+.workspace [data-summary] svg {
+  color: #aaa;
+}
+.workspace [data-server-rows] a,
+.workspace [data-agent-catalog] > div > button {
+  transition:
+    background-color 120ms,
+    box-shadow 120ms;
+}
+.workspace
+  :is([data-server-rows] a, [data-agent-catalog] > div > button):is(
+    :hover,
+    :focus-visible,
+    :active
+  ) {
+  background: var(--control-face);
+  box-shadow: var(--control-shadow);
+}
+.workspace [data-app-card] [data-button-variant="secondary"] {
+  background: var(--control-face);
+  box-shadow: var(--control-shadow);
+  color: #f5f5f5;
+}
+.workspace
+  [data-app-card]
+  [data-button-variant="secondary"]:not(:disabled):hover {
+  background: #303030;
+}
+.workspace
+  :is(form, [data-endpoint])
+  :is(input:not([type="checkbox"], [type="radio"]), select) {
+  background: var(--control-track);
+  border-color: #303030;
+  border-radius: 8px;
+  color: #f5f5f5;
+  color-scheme: dark;
+}
+.workspace input[role="switch"] {
+  background: var(--control-track) !important;
+}
+.workspace input[role="switch"]::before {
+  background: #888;
+  box-shadow: var(--control-shadow);
+}
+.workspace input[role="switch"]:checked::before {
+  background: #fafafa;
 }

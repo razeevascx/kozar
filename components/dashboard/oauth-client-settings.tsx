@@ -1,4 +1,5 @@
 "use client";
+import { ConnectionModal } from "./connection-menu";
 import { OAuthClientFields } from "./oauth-client-fields";
 import { formStyle, errorStyle } from "./styles";
 import { useState, type SyntheticEvent } from "react";
@@ -38,27 +39,32 @@ export function OAuthClientSettings({
     }
   }
   return (
-    <form onSubmit={submit} className={formStyle}>
-      <h4>Registered OAuth client</h4>
-      <OAuthClientFields requireClientId />
-      {error ? (
-        <p role="alert" className={errorStyle}>
-          {error}
+    <ConnectionModal title="Edit OAuth client" busy={busy} close={onCancel}>
+      <form onSubmit={submit} className={formStyle}>
+        <p className="text-sm text-muted-foreground">
+          Saving new client details requires you to authorize this connection
+          again.
         </p>
-      ) : null}
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <Button
-          type="button"
-          variant="ghost"
-          onClick={onCancel}
-          disabled={busy}
-        >
-          Cancel
-        </Button>
-        <Button type="submit" disabled={busy}>
-          {busy ? "Saving…" : "Save client details"}
-        </Button>
-      </div>
-    </form>
+        <OAuthClientFields requireClientId />
+        {error ? (
+          <p role="alert" className={errorStyle}>
+            {error}
+          </p>
+        ) : null}
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <Button
+            type="button"
+            variant="ghost"
+            onClick={onCancel}
+            disabled={busy}
+          >
+            Cancel
+          </Button>
+          <Button type="submit" disabled={busy}>
+            {busy ? "Saving…" : "Save client details"}
+          </Button>
+        </div>
+      </form>
+    </ConnectionModal>
   );
 }

@@ -111,7 +111,7 @@ async function AgentList({ userId }: Readonly<{ userId: string }>) {
                     servers={servers}
                   />
                 )}
-                <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-3 border-t border-border p-5 text-sm tabular-nums [&_dd]:text-right [&_dd]:wrap-anywhere [&_dt]:text-muted-foreground">
+                <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-3 border-t-2 border-border p-5 text-sm tabular-nums [&_dd]:text-right [&_dd]:wrap-anywhere [&_dt]:text-muted-foreground">
                   <dt>Last seen</dt>
                   <dd>
                     {agent.requests

@@ -1,6 +1,14 @@
 "use client";
 
-import { memo, useEffect, useId, useRef, type ReactNode } from "react";
+import {
+  memo,
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  type ReactNode,
+} from "react";
 import { X } from "lucide-react";
 import { useAnimationControls, useReducedMotion } from "motion/react";
 import * as m from "motion/react-client";
@@ -43,6 +51,79 @@ function useSheetTrigger(panelId?: string) {
   return trigger;
 }
 
+const defaultWidth = 560;
+const minWidth = 352;
+const widthStep = 16;
+
+function subscribeToResize(update: () => void) {
+  window.addEventListener("resize", update);
+  return () => window.removeEventListener("resize", update);
+}
+
+function SheetHandle({
+  side,
+  width,
+  resize,
+}: Readonly<{
+  side: "left" | "right";
+  width: number;
+  resize: (width: number) => void;
+}>) {
+  const maximum = useSyncExternalStore(
+    subscribeToResize,
+    () => Math.min(928, document.documentElement.clientWidth - 32),
+    () => defaultWidth,
+  );
+  const start = useRef({ x: 0, width: 0 });
+  if (maximum <= minWidth) return null;
+  const current = Math.min(width, maximum);
+  const direction = side === "right" ? -1 : 1;
+  const setWidth = (value: number) =>
+    resize(Math.max(minWidth, Math.min(value, maximum)));
+  return (
+    <div className="sticky top-1/2 z-10 h-0">
+      {/* eslint-disable-next-line jsx-a11y/prefer-tag-over-role, jsx-a11y/no-noninteractive-element-interactions -- A focusable ARIA window splitter controls width with pointer and keyboard input. */}
+      <div
+        role="separator"
+        aria-label="Resize sheet"
+        aria-orientation="vertical"
+        aria-valuemin={minWidth}
+        aria-valuemax={maximum}
+        aria-valuenow={Math.round(current)}
+        aria-valuetext={Math.round(current) + " pixels"}
+        tabIndex={0}
+        title="Drag to resize"
+        data-slot="sheet-handle"
+        className={`absolute grid h-20 w-6 -translate-y-1/2 cursor-ew-resize touch-none place-items-center rounded-md text-muted-foreground/50 select-none hover:text-foreground focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring active:text-foreground ${side === "left" ? "right-0" : "left-0"}`}
+        onPointerDown={(event) => {
+          if (!event.isPrimary || event.button !== 0) return;
+          event.currentTarget.setPointerCapture(event.pointerId);
+          start.current = { x: event.clientX, width: current };
+        }}
+        onPointerMove={(event) => {
+          if (!event.currentTarget.hasPointerCapture(event.pointerId)) return;
+          setWidth(
+            start.current.width + direction * (event.clientX - start.current.x),
+          );
+        }}
+        onKeyDown={(event) => {
+          const widths: Record<string, number> = {
+            ArrowLeft: current - direction * widthStep,
+            ArrowRight: current + direction * widthStep,
+            Home: minWidth,
+            End: maximum,
+          };
+          if (!Object.hasOwn(widths, event.key)) return;
+          event.preventDefault();
+          setWidth(widths[event.key]);
+        }}
+      >
+        <span className="h-10 w-1 rounded-full bg-current" />
+      </div>
+    </div>
+  );
+}
+
 export const Sheet = memo(function Sheet({
   panelId,
   side = "bottom",
@@ -59,7 +140,7 @@ export const Sheet = memo(function Sheet({
   const animation = useAnimationControls();
   const reducedMotion = useReducedMotion();
   const closing = useRef(false);
-
+  const [width, setWidth] = useState(defaultWidth);
   const horizontal = side === "left" || side === "right";
   const translate = (value: string | number) =>
     horizontal ? { x: value, y: 0 } : { x: 0, y: value };
@@ -71,20 +152,13 @@ export const Sheet = memo(function Sheet({
     bottom:
       "inset-x-0 bottom-4 top-auto mx-auto max-h-[85dvh] w-full sm:max-w-xl",
     top: "inset-x-0 top-4 bottom-auto mx-auto max-h-[85dvh] w-full sm:max-w-xl",
-    left: "top-1/2 bottom-auto left-4 right-auto -translate-y-1/2 max-h-[calc(100dvh-var(--spacing)*8)] w-[calc(100%-var(--spacing)*8)] sm:max-w-md",
+    left: "top-1/2 bottom-auto left-4 right-auto -translate-y-1/2 h-[calc(100dvh-2rem)] max-h-none max-w-[calc(100%-2rem)]",
     right:
-      "top-1/2 bottom-auto right-4 left-auto -translate-y-1/2 max-h-[calc(100dvh-var(--spacing)*8)] w-[calc(100%-var(--spacing)*8)] sm:max-w-md",
+      "top-1/2 bottom-auto right-4 left-auto -translate-y-1/2 h-[calc(100dvh-2rem)] max-h-none max-w-[calc(100%-2rem)]",
   }[side];
-  const expandedWidth = horizontal ? "calc(100% - var(--spacing) * 8)" : "100%";
-  const expandedHeight = horizontal
-    ? "calc(100dvh - var(--spacing) * 8)"
-    : "auto";
-
   const openSheet = () => {
     const sheet = dialog.current;
     if (!sheet || sheet.open) return;
-    sheet.style.width = expandedWidth;
-    sheet.style.height = expandedHeight;
     sheet.showModal();
     sheet.scrollTop = 0;
     animation.set({ ...translate(reducedMotion ? 0 : offset), opacity: 0 });
@@ -105,6 +179,7 @@ export const Sheet = memo(function Sheet({
       transition: { duration: reducedMotion ? 0 : 0.18, ease: "easeIn" },
     });
     sheet.close();
+    setWidth(defaultWidth);
     closing.current = false;
   };
 
@@ -133,31 +208,27 @@ export const Sheet = memo(function Sheet({
         aria-labelledby={`${id}-title`}
         aria-describedby={`${id}-description`}
         data-side={side}
-        className={`fixed my-0 max-w-none overflow-x-hidden overflow-y-auto rounded-md surface-raised p-0 text-card-foreground backdrop:bg-black/60 ${placement}`}
+        style={horizontal ? { width } : undefined}
+        className={`fixed my-0 overflow-x-hidden overflow-y-auto rounded-md surface-raised p-0 text-card-foreground backdrop:bg-black/60 ${placement}`}
       >
         {horizontal ? (
-          <div
-            aria-hidden="true"
-            data-slot="sheet-handle"
-            className={`pointer-events-none absolute top-1/2 z-10 h-10 w-1 -translate-y-1/2 bg-muted-foreground/40 ${side === "left" ? "right-2" : "left-2"}`}
-          />
+          <SheetHandle side={side} width={width} resize={setWidth} />
         ) : null}
         <Card
           title=""
           description=""
-          className={`relative max-w-none! border-0! ${horizontal ? "min-h-full" : ""}`}
+          className={`relative max-w-none! rounded-[inherit]! border-0! ${horizontal ? "min-h-full" : ""}`}
         >
-          <div className="absolute top-3 right-3 z-10">
-            <Button
-              type="button"
-              variant="ghost"
-              aria-label="Close sheet"
-              onClick={() => void closeSheet()}
-              className="size-11 p-0!"
-            >
-              <X aria-hidden="true" size={24} />
-            </Button>
-          </div>
+          <Button
+            type="button"
+            variant="ghost"
+            data-button-variant="secondary"
+            aria-label="Close sheet"
+            onClick={() => void closeSheet()}
+            className="absolute top-3 right-3 z-10 size-9 min-h-9! p-0!"
+          >
+            <X aria-hidden="true" size={18} />
+          </Button>
           {!horizontal && (
             <div
               aria-hidden="true"

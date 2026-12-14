@@ -19,7 +19,7 @@ export const LoginColumn = memo(function LoginColumn({
       data-slot="login-column"
       className="grid w-full overflow-clip text-foreground"
     >
-      <div className="mx-auto flex w-full max-w-sm flex-col justify-center border-x border-border py-12">
+      <div className="mx-auto flex w-full max-w-sm flex-col justify-center border-x-2 border-border py-12">
         <LoginMinimal
           {...props}
           emailFirst={props.emailFirst ?? true}
@@ -33,13 +33,13 @@ export const LoginColumn = memo(function LoginColumn({
           termsHref=""
           privacyHref=""
           className={[
-            "relative space-y-3! before:pointer-events-none before:absolute before:inset-x-[-100vw] before:-top-4 before:border-t before:border-border [&_button]:rounded-md [&_button:disabled]:opacity-75 [&_button[type=submit]]:bg-foreground! [&_button[type=submit]]:text-background! [&_label]:sr-only",
+            "relative space-y-3! before:pointer-events-none before:absolute before:inset-x-[-100vw] before:-top-4 before:border-t-2 before:border-border [&_button]:rounded-md [&_button:disabled]:opacity-75 [&_button[type=submit]]:bg-foreground! [&_button[type=submit]]:text-background! [&_label]:sr-only",
             className,
           ]
             .filter(Boolean)
             .join(" ")}
         />
-        <footer className="relative px-6 pt-5 text-center text-sm text-muted-foreground before:absolute before:inset-x-[-100vw] before:top-0 before:border-t before:border-border">
+        <footer className="relative px-6 pt-5 text-center text-sm text-muted-foreground before:absolute before:inset-x-[-100vw] before:top-0 before:border-t-2 before:border-border">
           <a className="underline underline-offset-4" href={privacyHref}>
             Privacy Policy
           </a>{" "}

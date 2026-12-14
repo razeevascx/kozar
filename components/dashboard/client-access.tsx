@@ -57,7 +57,7 @@ export function ClientAccess({
 
   if (!editing) {
     return (
-      <div className="space-y-3 border-t border-border p-5 text-sm wrap-anywhere">
+      <div className="space-y-3 border-t-2 border-border p-5 text-sm wrap-anywhere">
         <p>
           {current
             ? permissionSummary(current, servers)
@@ -71,7 +71,7 @@ export function ClientAccess({
   }
 
   return (
-    <form onSubmit={submit} className="space-y-4 border-t border-border p-5">
+    <form onSubmit={submit} className="space-y-4 border-t-2 border-border p-5">
       <fieldset disabled={busy} className="min-w-0 space-y-4">
         <PermissionFields servers={servers} initial={current} />
         {error ? (

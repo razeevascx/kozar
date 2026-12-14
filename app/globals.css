@@ -172,14 +172,14 @@ a svg {
   justify-content: space-between;
   align-items: center;
   height: 102px;
-  border-bottom: 1px solid var(--border);
+  border-bottom: 2px solid var(--border);
 }
 .feature-icon {
   display: grid;
   place-items: center;
   width: 37px;
   height: 37px;
-  border: 1px solid var(--line);
+  border: 2px solid var(--line);
   background: var(--surface-subtle);
   color: var(--body-copy);
   border-radius: var(--radius-md);
@@ -209,7 +209,7 @@ a svg {
 }
 .setup-requirements {
   background: var(--surface-subtle);
-  border: 1px solid var(--line);
+  border: 2px solid var(--line);
   border-radius: var(--radius-md);
   padding: 18px;
   margin-top: 24px;
@@ -306,7 +306,7 @@ a svg {
 }
 
 @utility surface-raised {
-  border-width: 1px;
+  border-width: 2px;
   border-color: transparent;
   background:
     linear-gradient(

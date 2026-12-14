@@ -185,7 +185,7 @@ export function CodeBlock({
       <output
         className={
           currentResult && !currentResult.success
-            ? "block border-t border-border px-4 py-2 text-xs text-muted-foreground"
+            ? "block border-t-2 border-border px-4 py-2 text-xs text-muted-foreground"
             : "sr-only"
         }
       >

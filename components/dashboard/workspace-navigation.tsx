@@ -22,7 +22,11 @@ function ActiveNavigation() {
 
 function NavigationLinks({ active }: Readonly<{ active?: string }>) {
   return (
-    <nav aria-label="Workspace" className="space-y-1">
+    <nav
+      data-control-track="navigation"
+      aria-label="Workspace"
+      className="rounded-lg space-y-1 p-1"
+    >
       {sections.map(({ href, label, icon }) => (
         <Link
           key={href}
@@ -33,7 +37,7 @@ function NavigationLinks({ active }: Readonly<{ active?: string }>) {
               ?.hidePopover()
           }
           aria-current={active === href ? "page" : undefined}
-          className="flex items-center gap-3 rounded-md px-3 py-3 text-sm font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground aria-[current=page]:bg-accent/10 aria-[current=page]:text-[#a41d2c] dark:aria-[current=page]:text-[#ff9799]"
+          className="flex items-center gap-3 rounded-md px-3 py-3 text-sm font-medium transition-colors"
         >
           <Icon name={icon} width={18} height={18} />
           {label}

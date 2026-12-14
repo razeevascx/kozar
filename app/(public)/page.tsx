@@ -234,7 +234,7 @@ function Setup() {
           </ol>
         </div>
         <div className={styles.preview}>
-          <div className="flex items-center gap-3 border-b border-border pb-5">
+          <div className="flex items-center gap-3 border-b-2 border-border pb-5">
             <Logo alt="" />
             <strong>Connections</strong>
             <span className="ml-auto text-xs text-muted-foreground">
@@ -248,7 +248,7 @@ function Setup() {
           ].map(({ Mark, name, auth }) => (
             <div
               key={name}
-              className="flex items-center gap-3 border-b border-border py-5"
+              className="flex items-center gap-3 border-b-2 border-border py-5"
             >
               <span className="rounded-md bg-white p-2">
                 <Mark className="size-6" />

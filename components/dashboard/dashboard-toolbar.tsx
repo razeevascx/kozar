@@ -1,48 +1,65 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 import { useRouter } from "next/navigation";
 import { UserButton } from "@clerk/nextjs";
 import {
   ChevronLeft,
   ChevronRight,
   LayoutGrid,
-  List,
+  AlignJustify,
   Menu,
 } from "lucide-react";
 import { ThemeSwitcher } from "@/components/hangry-ui/components/theme-switcher";
+import styles from "./toolbar-controls.module.css";
 import { WorkspaceSearch } from "./workspace-search";
 
-const control =
-  "grid size-8 sm:size-9 shrink-0 place-items-center rounded-md border border-border bg-muted text-foreground transition-colors hover:bg-accent/15";
+function browserNavigation() {
+  return (
+    window as Window & {
+      navigation?: EventTarget & { readonly canGoForward: boolean };
+    }
+  ).navigation;
+}
+
+function subscribeToHistory(update: () => void) {
+  const navigation = browserNavigation();
+  navigation?.addEventListener("currententrychange", update);
+  window.addEventListener("pageshow", update);
+  return () => {
+    navigation?.removeEventListener("currententrychange", update);
+    window.removeEventListener("pageshow", update);
+  };
+}
 
 export function DashboardToolbar() {
   const router = useRouter();
+  const canGoForward = useSyncExternalStore(
+    subscribeToHistory,
+    () => browserNavigation()?.canGoForward ?? false,
+    () => false,
+  );
   const [layout, setLayout] = useState<"grid" | "list">("grid");
   return (
     <header
       data-layout={layout}
-      className="relative z-10 grid shrink-0 grid-cols-[1fr_auto] items-center gap-2 border-b border-border bg-card px-3 py-2 sm:px-6 @min-[640px]:grid-cols-[1fr_min(36%,28rem)_1fr]"
+      className={`${styles.toolbar} relative z-10 grid shrink-0 grid-cols-[1fr_auto] items-center gap-2 border-b px-2 py-2 min-[375px]:px-3 sm:px-6 @min-[640px]:grid-cols-[auto_minmax(0,1fr)_auto]`}
     >
       <div className="flex items-center gap-1">
         <button
           type="button"
-          className={`${control} md:hidden`}
+          className={`${styles.key} grid place-items-center md:hidden`}
           popoverTarget="workspace-menu"
           aria-label="Open workspace sidebar"
         >
           <Menu size={20} />
         </button>
 
-        <fieldset
-          aria-label="Browser history"
-          className="flex rounded-md border border-border bg-muted p-0.5"
-        >
+        <fieldset aria-label="Browser history" className={styles.shell}>
           <button
             type="button"
             aria-label="Go back"
             title="Back"
-            className="grid size-8 place-items-center rounded-md text-foreground transition-colors hover:bg-accent/15 sm:size-9"
             onClick={() => router.back()}
           >
             <ChevronLeft size={18} />
@@ -51,7 +68,7 @@ export function DashboardToolbar() {
             type="button"
             aria-label="Go forward"
             title="Forward"
-            className="grid size-8 place-items-center rounded-md text-foreground transition-colors hover:bg-accent/15 sm:size-9"
+            disabled={!canGoForward}
             onClick={() => router.forward()}
           >
             <ChevronRight size={18} />
@@ -60,12 +77,9 @@ export function DashboardToolbar() {
       </div>
       <WorkspaceSearch onLayout={setLayout} />
       <div className="flex items-center gap-1 justify-self-end sm:gap-2">
-        <fieldset
-          aria-label="Layout"
-          className="flex rounded-md border border-border bg-muted p-0.5"
-        >
+        <fieldset aria-label="Layout" className={styles.shell}>
           {(["list", "grid"] as const).map((value) => {
-            const Icon = value === "list" ? List : LayoutGrid;
+            const Icon = value === "list" ? AlignJustify : LayoutGrid;
             const label = value === "list" ? "List view" : "Grid view";
             return (
               <label key={value} title={label} className="cursor-pointer">
@@ -78,19 +92,24 @@ export function DashboardToolbar() {
                   onChange={() => setLayout(value)}
                   className="peer sr-only"
                 />
-                <span className="flex h-[30px] min-w-8 items-center justify-center gap-1.5 rounded-md px-2 text-xs font-medium text-muted-foreground transition-colors peer-checked:bg-card peer-checked:text-foreground peer-checked:shadow-sm peer-focus-visible:ring-2 peer-focus-visible:ring-accent hover:text-foreground">
-                  <Icon size={16} aria-hidden="true" />
+                <span>
+                  <Icon
+                    size={16}
+                    strokeWidth={2.5}
+                    fill={value === "grid" ? "currentColor" : "none"}
+                    aria-hidden="true"
+                  />
                 </span>
               </label>
             );
           })}
         </fieldset>
-        <div className="[&_button]:size-9! [&_button]:min-h-9! [&_button]:border [&_button]:border-border [&_button]:bg-muted [&_button:hover]:bg-accent/15">
+        <div className={styles.theme}>
           <ThemeSwitcher />
         </div>
-        <div className="flex items-center sm:border-l sm:border-border sm:pl-4">
-          <UserButton />
-        </div>
+        <UserButton
+          appearance={{ elements: { userButtonTrigger: styles.avatar } }}
+        />
       </div>
     </header>
   );

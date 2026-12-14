@@ -16,14 +16,14 @@ export function Directory() {
   }, [categories]);
   if (failed)
     return (
-      <div role="alert">
+      <div role="alert" className="pb-6">
         Couldn’t load apps.{" "}
         <Button variant="secondary" onClick={() => location.reload()}>
           Retry
         </Button>
       </div>
     );
-  if (!categories) return <output>Loading apps…</output>;
+  if (!categories) return <output className="block pb-6">Loading apps…</output>;
   const term = query.trim().toLowerCase();
   const results = categories
     .map((category) => ({
@@ -37,7 +37,7 @@ export function Directory() {
     .filter((category) => category.apps.length);
   return (
     <>
-      <label className="mb-5 flex max-w-xl items-center gap-3 rounded-md border border-border bg-card px-4 py-3 focus-within:ring-2 focus-within:ring-accent">
+      <label className="mb-4 flex max-w-xl items-center gap-3 rounded-md border-2 border-border bg-card px-4 py-3 focus-within:ring-2 focus-within:ring-accent sm:mb-6">
         <Search size={18} className="text-muted-foreground" />
         <input
           type="search"
@@ -50,6 +50,7 @@ export function Directory() {
       </label>
       {results.length ? (
         <AppCatalog
+          fullWidth
           categories={results}
           renderAction={({ name }) => (
             <Button
@@ -61,7 +62,7 @@ export function Directory() {
           )}
         />
       ) : (
-        <output>
+        <output className="block pb-6">
           No apps found.{" "}
           <Button variant="ghost" onClick={() => setQuery("")}>
             Clear search

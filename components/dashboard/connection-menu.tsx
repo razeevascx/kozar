@@ -1,70 +1,186 @@
-import { Menu } from "@base-ui/react/menu";
-import {
-  Ellipsis,
-  Info,
-  RefreshCw,
-  Settings,
-  Trash2,
-} from "lucide-react";
+import { useEffect, useRef, type ReactNode } from "react";
+import { KeyRound, Pencil, RefreshCw, Settings, Trash2, X } from "lucide-react";
 import type { PublicConnection } from "@/lib/connections/types";
+import { Button } from "@/components/ui/button";
 
 export type CardMode = "actions" | "details" | "settings" | "confirm" | "tools";
 export type Action = "test" | "authorize" | "remove";
-
-const item =
-  "flex cursor-pointer items-center gap-2.5 rounded-md px-3 py-2 text-sm outline-none data-highlighted:bg-muted [&_svg]:size-4";
 
 export function ConnectionMenu({
   connection,
   disabled,
   onMode,
-  onAction,
 }: Readonly<{
   connection: PublicConnection;
   disabled: boolean;
   onMode: (mode: CardMode) => void;
+}>) {
+  return (
+    <div className="ml-auto flex items-center gap-2">
+      {connection.authType === "oauth" && (
+        <Button
+          variant="primary"
+          aria-haspopup="dialog"
+          title="Edit OAuth client"
+          aria-label={`Edit OAuth client for ${connection.name}`}
+          disabled={disabled}
+          onClick={() => onMode("settings")}
+        >
+          <Pencil size={16} aria-hidden="true" />{" "}
+          <span className="@max-[22rem]/actions:sr-only">Edit</span>
+        </Button>
+      )}
+      <Button
+        variant="primary"
+        aria-haspopup="dialog"
+        title="Manage connection"
+        aria-label={`Manage connection for ${connection.name}`}
+        disabled={disabled}
+        onClick={() => onMode("details")}
+      >
+        <Settings size={16} aria-hidden="true" />{" "}
+        <span className="@max-[22rem]/actions:sr-only">Manage</span>
+      </Button>
+    </div>
+  );
+}
+
+export function ConnectionModal({
+  title,
+  busy,
+  close,
+  children,
+}: Readonly<{
+  title: string;
+  busy: boolean;
+  close: () => void;
+  children: ReactNode;
+}>) {
+  const ref = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    const dialog = ref.current!;
+    dialog.showModal();
+    return () => dialog.close();
+  }, []);
+  return (
+    <dialog
+      ref={ref}
+      aria-label={title}
+      onCancel={(event) => {
+        event.preventDefault();
+        if (!busy) close();
+      }}
+      className="m-auto max-h-[90dvh] w-[calc(100%-2rem)] max-w-lg overflow-y-auto overscroll-contain rounded-md border-2 border-border bg-card text-card-foreground shadow-xl backdrop:bg-black/60"
+    >
+      <header className="flex items-center justify-between gap-3 border-b-2 border-border px-5 py-4">
+        <h2 className="font-semibold wrap-anywhere">{title}</h2>
+        <Button
+          variant="ghost"
+          disabled={busy}
+          aria-label="Close dialog"
+          className="px-3"
+          onClick={close}
+        >
+          <X size={16} aria-hidden="true" />
+        </Button>
+      </header>
+      {children}
+    </dialog>
+  );
+}
+
+export function ManageConnection({
+  connection,
+  confirming,
+  busy,
+  error,
+  onMode,
+  onAction,
+}: Readonly<{
+  connection: PublicConnection;
+  confirming: boolean;
+  busy: boolean;
+  error?: string;
+  onMode: (mode: CardMode) => void;
   onAction: (action: Action) => void;
 }>) {
-  const { name, authType, status } = connection;
+  const close = () => onMode("actions");
   return (
-    <Menu.Root>
-      <Menu.Trigger
-        disabled={disabled}
-        aria-label={`Manage ${name}`}
-        className="grid size-9 shrink-0 place-items-center rounded-md text-muted-foreground hover:bg-muted data-popup-open:bg-muted"
-      >
-        <Ellipsis size={19} />
-      </Menu.Trigger>
-      <Menu.Portal>
-        <Menu.Positioner align="end" sideOffset={6} className="z-50">
-          <Menu.Popup className="min-w-48 rounded-md border border-border bg-card p-1 text-card-foreground shadow-lg outline-none">
-            <Menu.Item className={item} onClick={() => onMode("details")}>
-              <Info />
-              Connection details
-            </Menu.Item>
-            {status === "connected" && (
-              <Menu.Item className={item} onClick={() => onAction("test")}>
-                <RefreshCw />
-                Test connection
-              </Menu.Item>
-            )}
-            {authType === "oauth" && status !== "connected" && (
-              <Menu.Item className={item} onClick={() => onMode("settings")}>
-                <Settings />
-                Client details
-              </Menu.Item>
-            )}
-            <Menu.Separator className="my-1 h-px bg-border" />
-            <Menu.Item
-              className={`${item} text-red-700 dark:text-red-400`}
-              onClick={() => onMode("confirm")}
+    <ConnectionModal
+      title={`Connection details · ${connection.name}`}
+      busy={busy}
+      close={close}
+    >
+      {confirming ? (
+        <div className="space-y-4 p-5">
+          <p>Remove this connection from Kozar?</p>
+          {!!error && (
+            <p role="alert" className="text-sm text-red-600 dark:text-red-400">
+              {error}
+            </p>
+          )}
+          <div className="flex flex-wrap justify-end gap-2">
+            <Button
+              variant="secondary"
+              onClick={() => onMode("details")}
+              disabled={busy}
             >
-              <Trash2 />
+              Cancel
+            </Button>
+            <Button
+              variant="destructive"
+              onClick={() => onAction("remove")}
+              disabled={busy}
+            >
+              {busy ? "Removing…" : "Remove"}
+            </Button>
+          </div>
+        </div>
+      ) : (
+        <>
+          <dl className="space-y-3 p-5 text-sm wrap-anywhere [&_dt]:text-xs [&_dt]:text-muted-foreground">
+            <div>
+              <dt>Server URL</dt>
+              <dd>{connection.url}</dd>
+            </div>
+            <div>
+              <dt>Authentication</dt>
+              <dd>
+                {
+                  { api_key: "API key", oauth: "OAuth", none: "Public" }[
+                    connection.authType
+                  ]
+                }
+              </dd>
+            </div>
+            <div>
+              <dt>Tool prefix</dt>
+              <dd>
+                <code>{connection.slug}_</code>
+              </dd>
+            </div>
+          </dl>
+          <div className="flex flex-wrap justify-between gap-2 border-t-2 border-border p-5">
+            <Button variant="destructive" onClick={() => onMode("confirm")}>
+              <Trash2 size={16} aria-hidden="true" />
               Remove
-            </Menu.Item>
-          </Menu.Popup>
-        </Menu.Positioner>
-      </Menu.Portal>
-    </Menu.Root>
+            </Button>
+            {connection.authType === "oauth" &&
+              connection.status !== "authorization_required" && (
+                <Button disabled={busy} onClick={() => onAction("authorize")}>
+                  <KeyRound size={16} aria-hidden="true" />
+                  Reauthorize
+                </Button>
+              )}
+            {connection.status === "connected" && (
+              <Button onClick={() => onAction("test")}>
+                <RefreshCw size={16} aria-hidden="true" />
+                Test connection
+              </Button>
+            )}
+          </div>
+        </>
+      )}
+    </ConnectionModal>
   );
 }

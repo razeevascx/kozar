@@ -53,7 +53,7 @@ async function ServerSummary({ userId }: Readonly<{ userId: string }>) {
     <div className="space-y-5">
       <dl
         data-summary=""
-        className="grid grid-cols-3 divide-x divide-border rounded-md border border-border bg-card py-6"
+        className="grid grid-cols-3 divide-x divide-border rounded-md border-2 border-border bg-card py-6"
       >
         {stats.map(({ label, value, Icon }) => (
           <div
@@ -86,7 +86,7 @@ async function ServerSummary({ userId }: Readonly<{ userId: string }>) {
                 <Link
                   key={id}
                   href={`/dashboard/connections#server-${id}`}
-                  className="flex flex-wrap items-center justify-between gap-2 border-t border-border p-5 text-sm hover:bg-muted"
+                  className="flex flex-wrap items-center justify-between gap-2 border-t-2 border-border p-5 text-sm hover:bg-muted"
                 >
                   <span className="font-medium wrap-anywhere">{name}</span>
                   <span>{actionLabel} →</span>
@@ -123,7 +123,7 @@ async function ServerSummary({ userId }: Readonly<{ userId: string }>) {
               <Link
                 key={id}
                 href={`/dashboard/connections#server-${id}`}
-                className="flex items-center gap-3 border-t border-border px-5 py-4 hover:bg-muted"
+                className="flex items-center gap-3 border-t-2 border-border px-5 py-4 hover:bg-muted"
               >
                 <span className="status-dot text-emerald-600" />
                 <span className="min-w-0 flex-1 truncate font-medium">

@@ -141,7 +141,7 @@ export function ConnectionDialog({
       }}
       onClose={onCancel}
       aria-label={preset ? `Connect ${preset.name}` : "Add server"}
-      className="m-auto max-h-[90dvh] w-[calc(100%-2rem)] max-w-2xl overflow-y-auto overscroll-contain rounded-md border border-border bg-card text-card-foreground backdrop:bg-black/50"
+      className="m-auto max-h-[90dvh] w-[calc(100%-2rem)] max-w-2xl overflow-y-auto overscroll-contain rounded-md border-2 border-border bg-card text-card-foreground backdrop:bg-black/50"
     >
       <form onSubmit={submit} className={formStyle}>
         <fieldset disabled={busy} className="min-w-0 space-y-5">

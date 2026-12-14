@@ -171,7 +171,7 @@ function TokenSecretAlert({
   onDismiss: () => void;
 }>) {
   return (
-    <div className="m-5 space-y-3 rounded-md border border-border bg-muted/40 p-5 [&_p]:text-sm">
+    <div className="m-5 space-y-3 rounded-md border-2 border-border bg-muted/40 p-5 [&_p]:text-sm">
       <div className="flex items-center justify-between gap-3 [&_h3]:text-base [&_h3]:font-semibold">
         <strong>Copy your token now</strong>
         <Button
@@ -187,7 +187,7 @@ function TokenSecretAlert({
         This token is shown only once. Save it before closing this message to
         generate another token.
       </p>
-      <div className={endpointStyle}>
+      <div data-endpoint="" className={endpointStyle}>
         <input aria-label="New gateway token" value={token} readOnly />
         <CopyButton value={token} />
       </div>

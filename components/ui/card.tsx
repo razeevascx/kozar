@@ -4,7 +4,7 @@ import type { ComponentProps } from "react";
 export function Card({ className = "", ...props }: ComponentProps<"section">) {
   return (
     <section
-      className={`min-w-0 overflow-hidden rounded-md border border-border bg-card text-card-foreground ${className}`}
+      className={`min-w-0 overflow-hidden rounded-md border-2 border-border bg-card text-card-foreground ${className}`}
       {...props}
     />
   );
@@ -15,7 +15,7 @@ export function CardHeader({
 }: ComponentProps<"header">) {
   return (
     <header
-      className={`flex flex-wrap items-center justify-between gap-4 border-b border-border p-5 sm:p-6 [&_h2]:text-lg [&_h2]:font-semibold [&_p]:mt-1 [&_p]:text-sm [&_p]:text-muted-foreground ${className}`}
+      className={`flex flex-wrap items-center justify-between gap-4 border-b-2 border-border p-5 sm:p-6 [&_h2]:text-lg [&_h2]:font-semibold [&_p]:mt-1 [&_p]:text-sm [&_p]:text-muted-foreground ${className}`}
       {...props}
     />
   );

@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { apiRequest } from "./api";
 
-type Tool = { name: string; gatewayName: string; description?: string };
+type Tool = { name: string; gatewayName: string };
 
 export function ConnectionTools({ id }: Readonly<{ id: string }>) {
   const [tools, setTools] = useState<Tool[] | null>(null);
@@ -28,7 +28,7 @@ export function ConnectionTools({ id }: Readonly<{ id: string }>) {
   }, [id, attempt]);
 
   return (
-    <div className="border-t border-border pt-4 text-sm">
+    <div className="border-t-2 border-border pt-4 text-sm">
       {(() => {
         if (failed) {
           return (
@@ -65,9 +65,6 @@ export function ConnectionTools({ id }: Readonly<{ id: string }>) {
                 <code className="inline-block rounded-md bg-muted px-1.5 py-0.5 text-xs">
                   {tool.gatewayName}
                 </code>
-                <p className="leading-5 text-muted-foreground">
-                  {tool.description || "No description provided."}
-                </p>
               </li>
             ))}
           </ul>

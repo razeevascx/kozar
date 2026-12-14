@@ -130,6 +130,7 @@ export function AgentCatalog({
   return (
     <section
       data-collection=""
+      data-agent-catalog=""
       aria-label="Client setup"
       className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3"
     >
@@ -139,10 +140,10 @@ export function AgentCatalog({
           side="right"
           panelId={name === "Custom AI" ? "tokens" : undefined}
           className="min-w-0"
-          triggerClassName="flex w-full items-center gap-3 rounded-md border border-border bg-card p-5 text-left text-card-foreground transition-colors hover:border-accent"
+          triggerClassName="flex w-full items-center gap-3 rounded-md border-2 border-border p-5 text-left"
           triggerLabel={
             <>
-              <span className="grid size-11 shrink-0 place-items-center rounded-md border border-border bg-white">
+              <span className="grid size-11 shrink-0 place-items-center rounded-md border-2 border-border bg-white">
                 <Logo aria-hidden="true" className="size-6 text-zinc-950" />
               </span>
               <span className="min-w-0">

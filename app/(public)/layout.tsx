@@ -9,7 +9,9 @@ export default function PublicLayout({
   return (
     <PublicFrame>
       <Navbar />
-      <main className="mx-auto w-[92%] max-w-6xl">{children}</main>
+      <main className="mx-auto w-[92%] max-w-6xl border-x-2 border-border px-4 sm:px-6">
+        {children}
+      </main>
       <Footer />
     </PublicFrame>
   );

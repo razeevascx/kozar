@@ -1,0 +1,120 @@
+.toolbar {
+  --control-size: 40px;
+  background: #0d0d0d;
+  border-color: #222;
+}
+
+.shell,
+.toolbar .key,
+.theme button,
+.toolbar .avatar {
+  height: var(--control-size);
+  background: var(--control-track);
+  border-radius: 9px;
+  color: #969696;
+}
+
+.shell {
+  display: flex;
+  padding: 3px;
+}
+
+.shell button,
+.shell span,
+.toolbar .avatar {
+  display: grid;
+  place-items: center;
+}
+
+.shell button,
+.shell span {
+  width: calc(var(--control-size) - 6px);
+  height: 100%;
+  border-radius: 5px;
+}
+
+.shell button,
+.shell span,
+.toolbar .key,
+.theme button,
+.toolbar .avatar {
+  transition:
+    color 120ms,
+    background-color 120ms,
+    transform 100ms;
+}
+
+.toolbar .avatar,
+.theme button,
+.toolbar button[popovertarget] {
+  width: var(--control-size);
+  min-height: 0;
+}
+
+.toolbar .avatar :global(.cl-avatarBox) {
+  width: 28px;
+  height: 28px;
+}
+
+.shell input:checked + span,
+.key kbd {
+  background: var(--control-face);
+  box-shadow: var(--control-shadow);
+  color: #f5f5f5;
+}
+
+.key kbd {
+  display: grid;
+  place-items: center;
+  width: 21px;
+  height: 21px;
+  margin-left: auto;
+  border-radius: 6px;
+  font: inherit;
+  color: #909090;
+}
+
+.shell input:focus-visible + span {
+  outline: 2px solid var(--ring);
+  outline-offset: 1px;
+}
+
+.shell button:disabled {
+  color: #535353;
+  cursor: not-allowed;
+  opacity: 1;
+}
+
+@media (hover: hover) {
+  .shell button:enabled:hover,
+  .shell label:hover span,
+  .toolbar .key:hover,
+  .theme button:hover,
+  .toolbar .avatar:hover {
+    background: #222;
+    color: #fafafa;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .shell button:enabled:active,
+  .shell label:active span,
+  .key:active kbd,
+  .theme button:active,
+  .toolbar .avatar:active,
+  .toolbar button[popovertarget]:active {
+    transform: scale(0.97);
+  }
+}
+
+@media (width < 40rem) {
+  .toolbar {
+    --control-size: 36px;
+  }
+}
+
+@media (width < 375px) {
+  .toolbar {
+    --control-size: 32px;
+  }
+}

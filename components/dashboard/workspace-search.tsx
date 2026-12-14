@@ -18,6 +18,7 @@ import { appAnchor } from "@/lib/apps/anchor";
 import type { PublicConnection } from "@/lib/connections/types";
 import { Icon } from "@/components/ui/icon";
 import { logos } from "@/components/apps/logos";
+import styles from "./toolbar-controls.module.css";
 import { sections } from "./sections";
 import { apiRequest } from "./api";
 
@@ -70,6 +71,18 @@ const commands: Command[] = [
   },
 ];
 
+function isSearchShortcut(event: KeyboardEvent) {
+  if (event.altKey || event.repeat || event.defaultPrevented) return false;
+  if (event.metaKey || event.ctrlKey) return event.key.toLowerCase() === "k";
+  if (event.key !== "/") return false;
+  const target = event.target;
+  return !(
+    target instanceof HTMLElement &&
+    (target.isContentEditable ||
+      target.closest("input, textarea, select, [role=textbox]"))
+  );
+}
+
 export function WorkspaceSearch({ onLayout }: Props) {
   const dialog = useRef<HTMLDialogElement>(null);
   const [open, setOpen] = useState(false);
@@ -79,13 +92,7 @@ export function WorkspaceSearch({ onLayout }: Props) {
   }
   useEffect(() => {
     function shortcut(event: KeyboardEvent) {
-      if (
-        !(event.metaKey || event.ctrlKey) ||
-        event.key.toLowerCase() !== "k" ||
-        event.altKey ||
-        event.repeat
-      )
-        return;
+      if (!isSearchShortcut(event)) return;
       if (document.querySelector("dialog[open]") && !dialog.current?.open)
         return;
       event.preventDefault();
@@ -100,23 +107,21 @@ export function WorkspaceSearch({ onLayout }: Props) {
       <button
         type="button"
         aria-haspopup="dialog"
-        aria-keyshortcuts="Meta+k Control+k"
+        aria-keyshortcuts="/ Meta+k Control+k"
         aria-label="Search workspace"
         onClick={show}
-        className="order-last col-span-full flex h-9 min-w-0 items-center gap-2 rounded-md border border-border bg-background px-3 text-sm text-muted-foreground hover:border-foreground/30 @min-[640px]:order-none @min-[640px]:col-span-1"
+        className={`${styles.key} order-last col-span-full flex min-w-0 items-center gap-2 px-3 pr-2 text-sm @min-[640px]:order-none @min-[640px]:col-span-1 @min-[640px]:w-full @min-[640px]:max-w-xs @min-[640px]:justify-self-center`}
       >
         <Search size={16} />
         <span className="truncate">Search workspace</span>
-        <kbd className="ml-auto rounded-md border border-border bg-muted px-1.5 py-0.5 text-xs">
-          ⌘ K
-        </kbd>
+        <kbd>/</kbd>
       </button>
       <dialog
         ref={dialog}
         aria-label="Command palette"
         closedby="any"
         onClose={() => setOpen(false)}
-        className="fixed inset-x-0 top-[12dvh] bottom-auto mx-auto my-0 w-[min(92vw,36rem)] overflow-hidden rounded-md border border-border bg-card p-0 text-card-foreground shadow-2xl backdrop:bg-black/40 backdrop:backdrop-blur-sm"
+        className="fixed inset-x-0 top-[12dvh] bottom-auto mx-auto my-0 w-[min(92vw,36rem)] overflow-hidden rounded-md border-2 border-border bg-card p-0 text-card-foreground shadow-2xl backdrop:bg-black/40 backdrop:backdrop-blur-sm"
       >
         {open ? (
           <Commands onLayout={onLayout} close={() => dialog.current?.close()} />
@@ -192,7 +197,7 @@ function Commands({
   }
   return (
     <>
-      <div className="flex items-center gap-3 border-b border-border px-4 py-3">
+      <div className="flex items-center gap-3 border-b-2 border-border px-4 py-3">
         <Search size={18} className="text-muted-foreground" />
         <input
           ref={input}
@@ -229,6 +234,7 @@ function Commands({
         <button
           type="button"
           onClick={close}
+          data-button-variant="secondary"
           aria-label="Close command palette"
           className="grid size-8 place-items-center rounded-md hover:bg-muted"
         >
@@ -238,6 +244,7 @@ function Commands({
       {/* eslint-disable-next-line jsx-a11y/prefer-tag-over-role -- The combobox keeps focus in its input while navigating rich command results. */}
       <div
         id={id}
+        data-control-track="commands"
         role="listbox"
         aria-label="Commands"
         className="max-h-[min(48dvh,24rem)] overflow-y-auto overscroll-contain p-2"
@@ -278,7 +285,7 @@ function Commands({
           Couldn’t load saved connections.
         </output>
       )}
-      <div className="flex items-center gap-2 border-t border-border px-5 py-3 text-xs text-muted-foreground">
+      <div className="flex items-center gap-2 border-t-2 border-border px-5 py-3 text-xs text-muted-foreground">
         <ArrowUp size={13} />
         <ArrowDown size={13} /> Navigate{" "}
         <CornerDownLeft className="ml-3" size={13} /> Select{" "}

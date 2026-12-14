@@ -56,7 +56,7 @@ export function Sidebar() {
   return (
     <aside
       data-collapsed={!open}
-      className={`sticky top-0 hidden flex-col overflow-auto py-6 md:flex ${open ? "h-dvh w-56 border-r border-border px-4 lg:w-64" : "self-start pl-4"}`}
+      className={`sticky top-0 hidden flex-col overflow-auto py-6 md:flex ${open ? "h-dvh w-56 border-r-2 border-border px-4 lg:w-64" : "self-start pl-4"}`}
     >
       <SidebarContent id="desktop-workspace-menu" open={open} toggle={toggle} />
     </aside>
@@ -68,7 +68,7 @@ export function MobileSidebar() {
     <aside
       id="workspace-menu"
       popover="auto"
-      className="fixed inset-y-0 left-0 m-0 h-dvh max-h-none w-72 max-w-[88vw] flex-col overflow-y-auto border-r border-border bg-background px-4 py-6 text-foreground backdrop:bg-black/40 [&:popover-open]:flex md:[&:popover-open]:hidden"
+      className="fixed inset-y-0 left-0 m-0 h-dvh max-h-none w-72 max-w-[88vw] flex-col overflow-y-auto border-r-2 border-border bg-background px-4 py-6 text-foreground backdrop:bg-black/40 [&:popover-open]:flex md:[&:popover-open]:hidden"
     >
       <SidebarContent
         toggle={

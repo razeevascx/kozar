@@ -207,7 +207,7 @@ function LoginForm({
           placeholder="you@example.com"
           required
           disabled={loading}
-          className="min-h-11 w-full rounded-md border border-border bg-background px-3 text-sm text-foreground placeholder:text-muted-foreground focus-visible:outline-2 focus-visible:outline-ring disabled:opacity-50"
+          className="min-h-11 w-full rounded-md border-2 border-border bg-background px-3 text-sm text-foreground placeholder:text-muted-foreground focus-visible:outline-2 focus-visible:outline-ring disabled:opacity-50"
         />
       </div>
       {!emailFirst && (
@@ -269,7 +269,7 @@ function PasswordField({
           </a>
         ) : null}
       </div>
-      <div className="flex items-center rounded-md border border-border bg-background focus-within:outline-2 focus-within:outline-ring">
+      <div className="flex items-center rounded-md border-2 border-border bg-background focus-within:outline-2 focus-within:outline-ring">
         <input
           id={`${id}-password`}
           name="password"

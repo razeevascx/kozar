@@ -47,7 +47,7 @@ export function PermissionFields({
           ? "Includes tools that can change or delete data."
           : "List only. This client can’t run any tools."}
       </p>
-      <label className="flex flex-row! items-center justify-between gap-3 border-t border-border pt-4">
+      <label className="flex flex-row! items-center justify-between gap-3 border-t-2 border-border pt-4">
         All current and future servers
         <input
           type="checkbox"
