@@ -1,10 +1,12 @@
+import * as motion from "motion/react-client";
+import { cardDelay, entry } from "@/components/ui/entry";
 import { createElement, type ReactNode } from "react";
 import { logos } from "./logos";
 import { appAnchor } from "@/lib/apps/anchor";
 import type { AppCategory } from "@/lib/apps/catalog";
 import type { ConnectionPreset } from "@/components/dashboard/connection-form";
 import { cn } from "@/lib/utils";
-import { Card } from "@/components/ui/card";
+import { MotionCard } from "@/components/ui/card";
 
 const labels = {
   api_key: "Personal access token",
@@ -40,7 +42,8 @@ export function AppCatalog({
   const inset = fullWidth && "px-4 sm:px-6";
   return (
     <CatalogSections fullWidth={fullWidth}>
-      <nav
+      <motion.nav
+        {...entry()}
         data-control-track="categories"
         aria-label="App categories"
         className={cn("flex flex-wrap gap-2 py-4", inset)}
@@ -54,7 +57,7 @@ export function AppCatalog({
             {title}
           </a>
         ))}
-      </nav>
+      </motion.nav>
       {categories.map(({ id, title, apps }) => (
         <section key={id} aria-labelledby={id}>
           <h2
@@ -76,9 +79,10 @@ export function AppCatalog({
               inset,
             )}
           >
-            {apps.map(({ name, logo, description, url, authType }) => (
-              <Card
+            {apps.map(({ name, logo, description, url, authType }, index) => (
+              <MotionCard
                 key={name}
+                entryDelay={cardDelay(index)}
                 id={appAnchor(name)}
                 data-app-card=""
                 className="flex scroll-mt-32 flex-col gap-4 p-5 target:ring-2 target:ring-accent"
@@ -103,7 +107,7 @@ export function AppCatalog({
                 <footer className="flex items-center justify-end">
                   {renderAction({ name, url, authType })}
                 </footer>
-              </Card>
+              </MotionCard>
             ))}
           </div>
         </section>

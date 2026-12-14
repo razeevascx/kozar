@@ -1,3 +1,4 @@
+import { cardDelay } from "@/components/ui/entry";
 import { TokensPanel } from "@/components/dashboard/tokens-panel";
 import { getGatewayUrl } from "@/lib/mcp/gateway-url";
 import { tokenOverview } from "@/lib/auth/token-overview";
@@ -6,7 +7,7 @@ import { serverChoices } from "@/lib/auth/client-permissions";
 import { Suspense } from "react";
 import { auth } from "@clerk/nextjs/server";
 import { AgentCatalog } from "./agent-catalog";
-import { Card } from "@/components/ui/card";
+import { MotionCard } from "@/components/ui/card";
 import { Icon } from "@/components/ui/icon";
 import { listAgents } from "@/lib/agents/store";
 
@@ -53,14 +54,14 @@ function AgentListSkeleton() {
   return (
     <>
       <AgentHeader />
-      <Card
+      <MotionCard
         aria-live="polite"
         aria-label="Loading clients"
         className="h-60 p-5"
       >
         <div className="h-11 w-44 rounded-md bg-muted motion-safe:animate-pulse" />
         <div className="mt-6 h-28 rounded-md bg-muted motion-safe:animate-pulse" />
-      </Card>
+      </MotionCard>
     </>
   );
 }
@@ -75,7 +76,7 @@ async function AgentList({ userId }: Readonly<{ userId: string }>) {
     <>
       <AgentHeader count={agents.length} />
       {agents.length === 0 ? (
-        <Card className="flex flex-col items-center gap-3 px-5 py-16 text-center">
+        <MotionCard className="flex flex-col items-center gap-3 px-5 py-16 text-center">
           <Icon name="agents" width={32} height={32} />
           <h3 className="text-lg font-semibold">No client activity yet</h3>
           <p className="max-w-md text-sm leading-6 text-muted-foreground">
@@ -83,15 +84,15 @@ async function AgentList({ userId }: Readonly<{ userId: string }>) {
             connected? Refresh the tool list in your client, then reload this
             page.
           </p>
-        </Card>
+        </MotionCard>
       ) : (
         <>
           <div
             data-collection=""
             className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,23rem),1fr))] gap-5"
           >
-            {agents.map((agent) => (
-              <Card key={agent.clientId}>
+            {agents.map((agent, index) => (
+              <MotionCard key={agent.clientId} entryDelay={cardDelay(index)}>
                 <header className="flex items-center gap-3 p-5">
                   <span className="grid size-11 shrink-0 place-items-center rounded-md bg-muted">
                     <Icon name="agents" width={22} height={22} />
@@ -131,7 +132,7 @@ async function AgentList({ userId }: Readonly<{ userId: string }>) {
                     {agent.clientId.replace(/^token:/, "")}
                   </dd>
                 </dl>
-              </Card>
+              </MotionCard>
             ))}
           </div>
           <p className="mt-5 text-sm text-muted-foreground">

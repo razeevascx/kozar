@@ -1,5 +1,7 @@
 "use client";
 
+import * as motion from "motion/react-client";
+import { entry } from "@/components/ui/entry";
 import styles from "./home.module.css";
 import { useState } from "react";
 import { ArrowRight, Search } from "lucide-react";
@@ -18,7 +20,8 @@ export function ServerSearch() {
   );
   const href = (name: string) => "/apps#" + appAnchor(name);
   return (
-    <form
+    <motion.form
+      {...entry(0.12)}
       role="search"
       className="group relative mt-6 w-full max-w-[480px] text-left text-zinc-950 sm:mt-8"
       action="/apps"
@@ -93,6 +96,6 @@ export function ServerSearch() {
           )}
         </div>
       ) : null}
-    </form>
+    </motion.form>
   );
 }

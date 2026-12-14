@@ -1,3 +1,5 @@
+import * as motion from "motion/react-client";
+import { entry } from "@/components/ui/entry";
 import { Suspense } from "react";
 import Link from "next/link";
 import {
@@ -94,20 +96,20 @@ function Hero() {
       <div className={styles.glow}>
         <div className={styles.frame}>
           <div className="min-w-0 px-4 sm:px-6">
-            <h1>
+            <motion.h1 {...entry()}>
               Connect your tools once.
               <br />
               <span>Use them across AI.</span>
-            </h1>
-            <p>
+            </motion.h1>
+            <motion.p {...entry(0.06)}>
               Bring your remote MCP servers to every AI client with one gateway
               URL. Kozar handles sign-in and access.
-            </p>
+            </motion.p>
             <ServerSearch />
           </div>
         </div>
       </div>
-      <div className={styles.clients}>
+      <motion.div {...entry(0.18)} className={styles.clients}>
         <p>
           Works with your
           <br /> favorite AI clients
@@ -118,7 +120,7 @@ function Hero() {
             {name}
           </div>
         ))}
-      </div>
+      </motion.div>
     </section>
   );
 }

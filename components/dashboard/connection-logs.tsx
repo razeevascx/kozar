@@ -1,4 +1,4 @@
-import { Card, CardHeader } from "@/components/ui/card";
+import { MotionCard, CardHeader } from "@/components/ui/card";
 import { ToolCallLogs } from "./tool-call-logs";
 import type { ConnectionLogEntry, ToolCallLog } from "@/lib/connections/types";
 
@@ -41,7 +41,7 @@ export function ConnectionLogs({
   return (
     <div data-collection="" className="grid items-start gap-6 xl:grid-cols-2">
       <ToolCallLogs calls={calls} name={name} />
-      <Card>
+      <MotionCard>
         <CardHeader>
           <h2>Connection updates</h2>
         </CardHeader>
@@ -65,7 +65,7 @@ export function ConnectionLogs({
             <time dateTime={createdAt}>{timestamp(createdAt)}</time>
           </li>
         </ol>
-      </Card>
+      </MotionCard>
     </div>
   );
 }

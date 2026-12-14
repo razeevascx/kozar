@@ -1,5 +1,7 @@
 "use client";
 
+import * as motion from "motion/react-client";
+import { entry } from "@/components/ui/entry";
 import { Menu } from "@base-ui/react/menu";
 import { Card } from "@/components/ui/card";
 import { ChevronDown } from "lucide-react";
@@ -13,7 +15,10 @@ export const primaryLink =
 
 export function Navbar() {
   return (
-    <header className="sticky top-0 z-40 border-b-2 border-border bg-transparent transition-colors in-data-[scrolled=true]:bg-background/80 in-data-[scrolled=true]:backdrop-blur-md">
+    <motion.header
+      {...entry()}
+      className="sticky top-0 z-40 border-b-2 border-border bg-transparent transition-colors in-data-[scrolled=true]:bg-background/80 in-data-[scrolled=true]:backdrop-blur-md"
+    >
       <div className="mx-auto grid w-[92%] max-w-6xl grid-cols-[1fr_auto] items-center gap-2 border-x-2 border-border px-4 py-2.5 sm:grid-cols-[1fr_auto_1fr] sm:px-6">
         <Link className="justify-self-start" href="/" aria-label="Kozar home">
           <Logo alt="" className="size-9 max-[800px]:size-8" />
@@ -72,6 +77,6 @@ export function Navbar() {
           </Link>
         </div>
       </div>
-    </header>
+    </motion.header>
   );
 }

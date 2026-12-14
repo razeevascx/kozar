@@ -1,4 +1,5 @@
 "use client";
+import { cardDelay } from "@/components/ui/entry";
 import { motion, useReducedMotion } from "motion/react";
 import { callbackErrors } from "@/lib/mcp/oauth-result";
 import { errorStyle } from "./styles";
@@ -11,7 +12,7 @@ import {
 } from "react";
 import type { PublicConnection } from "@/lib/connections/types";
 import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
+import { MotionCard } from "@/components/ui/card";
 import { Icon } from "@/components/ui/icon";
 import {
   ChevronDown,
@@ -133,14 +134,14 @@ export function ConnectionsPanel({
   if (connections.length === 0) {
     return (
       <section id="connections" className="space-y-5">
-        <Card className="flex flex-col items-center gap-3 px-5 py-16 text-center text-sm text-muted-foreground [&_h3]:text-lg [&_h3]:font-semibold [&_h3]:text-foreground">
+        <MotionCard className="flex flex-col items-center gap-3 px-5 py-16 text-center text-sm text-muted-foreground [&_h3]:text-lg [&_h3]:font-semibold [&_h3]:text-foreground">
           <span className="mb-2 grid size-14 place-items-center rounded-md border-2 border-border bg-muted text-foreground">
             <Icon name="server" width="26" height="26" />
           </span>
           <h3>Connect your first server</h3>
           <p>Make its tools available to your AI clients.</p>
           <ServerActions onAdded={added} />
-        </Card>
+        </MotionCard>
       </section>
     );
   }
@@ -157,8 +158,9 @@ export function ConnectionsPanel({
         data-collection=""
         className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,22rem),28rem))] items-start justify-start gap-5"
       >
-        {connections.map((connection) => (
+        {connections.map((connection, index) => (
           <ConnectionCard
+            entryDelay={cardDelay(index)}
             key={connection.id}
             authorizing={pendingId === connection.id}
             connection={connection}
@@ -224,10 +226,12 @@ function ConnectionAction({
 type ActionError = { kind: Action; message: string };
 
 function ConnectionCard({
+  entryDelay,
   authorizing,
   connection,
   onChange,
 }: Readonly<{
+  entryDelay: number;
   authorizing: boolean;
   connection: PublicConnection;
   onChange: (updated: PublicConnection | null) => void;
@@ -270,7 +274,8 @@ function ConnectionCard({
   }
 
   return (
-    <Card
+    <MotionCard
+      entryDelay={entryDelay}
       id={`server-${id}`}
       tabIndex={-1}
       aria-labelledby={`server-name-${id}`}
@@ -357,7 +362,7 @@ function ConnectionCard({
           onCancel={() => show("actions")}
         />
       )}
-    </Card>
+    </MotionCard>
   );
 }
 

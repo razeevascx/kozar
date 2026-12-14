@@ -293,14 +293,3 @@
 :global(.dark) .workspace input[role="switch"]:checked::before {
   background: #fafafa;
 }
-
-@media (prefers-reduced-motion: no-preference) {
-  .workspace [data-layout],
-  .scrollArea
-    > :is(div, section):not(
-      [data-collection],
-      :has([data-collection], [data-summary])
-    ) {
-    animation: var(--entry-motion);
-  }
-}

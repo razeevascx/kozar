@@ -1,3 +1,5 @@
+import * as motion from "motion/react-client";
+import { entry } from "@/components/ui/entry";
 import { auth } from "@clerk/nextjs/server";
 import { Suspense } from "react";
 import { listConnections } from "@/lib/connections/store";
@@ -5,7 +7,7 @@ import Link from "next/link";
 import { Boxes, Cable, Server, ArrowUpRight } from "lucide-react";
 import { ServerActions } from "@/components/dashboard/add-server";
 import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
+import { MotionCard } from "@/components/ui/card";
 
 export const metadata = { title: "Overview · Kozar" };
 
@@ -29,14 +31,14 @@ async function ServerSummary({ userId }: Readonly<{ userId: string }>) {
   const servers = await listConnections(userId);
   if (!servers.length)
     return (
-      <Card className="space-y-4 p-6">
+      <MotionCard className="space-y-4 p-6">
         <h2 className="text-xl font-semibold">Connect your first app</h2>
         <p className="max-w-xl text-sm leading-6 text-muted-foreground">
           Choose an app, then link your AI assistant to use its tools. You can
           also add a custom MCP server if you have its URL.
         </p>
         <ServerActions />
-      </Card>
+      </MotionCard>
     );
   const pending = servers.filter((server) => server.status !== "connected");
   const connected = servers.filter((server) => server.status === "connected");
@@ -51,7 +53,8 @@ async function ServerSummary({ userId }: Readonly<{ userId: string }>) {
   ];
   return (
     <div className="space-y-5">
-      <dl
+      <motion.dl
+        {...entry()}
         data-summary=""
         className="grid grid-cols-3 divide-x divide-border rounded-md border-2 border-border bg-card py-6"
       >
@@ -69,9 +72,9 @@ async function ServerSummary({ userId }: Readonly<{ userId: string }>) {
             </dd>
           </div>
         ))}
-      </dl>
+      </motion.dl>
       {pending.length > 0 && (
-        <Card>
+        <MotionCard>
           <h2 className="p-5 text-lg font-semibold">Needs attention</h2>
           <div data-server-rows="">
             {pending.map(({ id, name, status, authType }) => {
@@ -94,10 +97,10 @@ async function ServerSummary({ userId }: Readonly<{ userId: string }>) {
               );
             })}
           </div>
-        </Card>
+        </MotionCard>
       )}
       {connected.length > 0 && (
-        <Card className="flex flex-wrap items-center justify-between gap-4 p-5">
+        <MotionCard className="flex flex-wrap items-center justify-between gap-4 p-5">
           <div>
             <h2 className="text-lg font-semibold">Use your tools</h2>
             <p className="mt-1 text-sm text-muted-foreground">
@@ -108,10 +111,10 @@ async function ServerSummary({ userId }: Readonly<{ userId: string }>) {
           <div className="flex flex-wrap gap-2">
             <Button href="/dashboard/agents">View agents</Button>
           </div>
-        </Card>
+        </MotionCard>
       )}
       {connected.length ? (
-        <Card>
+        <MotionCard>
           <header className="flex flex-wrap items-center justify-between gap-3 p-5">
             <h2 className="text-lg font-semibold">Connected servers</h2>
             <Button href="/dashboard/connections">Manage servers</Button>
@@ -134,7 +137,7 @@ async function ServerSummary({ userId }: Readonly<{ userId: string }>) {
               </Link>
             ))}
           </div>
-        </Card>
+        </MotionCard>
       ) : (
         <Button href="/dashboard/connections">Manage servers</Button>
       )}

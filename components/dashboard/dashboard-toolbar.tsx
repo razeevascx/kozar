@@ -1,5 +1,7 @@
 "use client";
 
+import * as motion from "motion/react-client";
+import { entry } from "@/components/ui/entry";
 import { useState, useSyncExternalStore } from "react";
 import { useRouter } from "next/navigation";
 import { UserButton } from "@clerk/nextjs";
@@ -41,7 +43,8 @@ export function DashboardToolbar() {
   );
   const [layout, setLayout] = useState<"grid" | "list">("grid");
   return (
-    <header
+    <motion.header
+      {...entry()}
       data-layout={layout}
       className={`${styles.toolbar} relative z-10 grid shrink-0 grid-cols-[1fr_auto] items-center gap-2 border-b px-2 py-2 min-[375px]:px-3 sm:px-6 @min-[640px]:grid-cols-[auto_minmax(0,1fr)_auto]`}
     >
@@ -111,6 +114,6 @@ export function DashboardToolbar() {
           appearance={{ elements: { userButtonTrigger: styles.avatar } }}
         />
       </div>
-    </header>
+    </motion.header>
   );
 }

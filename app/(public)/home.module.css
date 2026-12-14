@@ -497,22 +497,3 @@
     }
   }
 }
-
-@media (prefers-reduced-motion: no-preference) {
-  .frame h1,
-  .frame p,
-  .frame form,
-  .clients > *,
-  .homeFrame > header {
-    animation: var(--entry-motion);
-  }
-  .frame p {
-    animation-delay: 60ms;
-  }
-  .frame form {
-    animation-delay: 120ms;
-  }
-  .clients > * {
-    animation-delay: 180ms;
-  }
-}

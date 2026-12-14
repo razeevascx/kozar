@@ -1,3 +1,5 @@
+import * as motion from "motion/react-client";
+import { entry } from "@/components/ui/entry";
 import type { ReactNode } from "react";
 import { GatewayPanel } from "@/components/dashboard/gateway-panel";
 import {
@@ -128,7 +130,8 @@ export function AgentCatalog({
   );
 
   return (
-    <section
+    <motion.section
+      {...entry()}
       data-collection=""
       data-agent-catalog=""
       aria-label="Client setup"
@@ -244,6 +247,6 @@ export function AgentCatalog({
           </div>
         </Sheet>
       ))}
-    </section>
+    </motion.section>
   );
 }
