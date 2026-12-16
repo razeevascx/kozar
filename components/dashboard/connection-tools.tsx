@@ -28,7 +28,7 @@ export function ConnectionTools({ id }: Readonly<{ id: string }>) {
   }, [id, attempt]);
 
   return (
-    <div className="border-t-2 border-border pt-4 text-sm">
+    <div className="border-t border-border pt-4 text-sm">
       {(() => {
         if (failed) {
           return (

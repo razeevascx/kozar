@@ -162,6 +162,17 @@ export function ConnectionsPanel({
   );
 }
 
+// These marks have dark strokes designed for a light background.
+const monochromeMarks = new Set([
+  logos.GitHubLight,
+  logos.VercelLight,
+  logos.Prisma,
+  logos.Expo,
+  logos.Perplexity,
+  logos.Linear,
+  logos.Granola,
+]);
+
 const appIcons = new Map(
   categories.flatMap(({ apps }) =>
     apps.map((app) => [new URL(app.url).href, logos[app.logo]] as const),
@@ -280,7 +291,7 @@ function ConnectionCard({
         {mode !== "tools" && (
           <div
             data-connection-controls=""
-            className="@container/actions flex items-center gap-2 border-t-2 border-border px-3 py-3 whitespace-nowrap [&_[data-button-variant]]:min-w-10 [&_[data-button-variant]]:gap-1.5 [&_[data-button-variant]]:px-2"
+            className="@container/actions flex items-center gap-2 border-t border-border px-3 py-3 whitespace-nowrap [&_[data-button-variant]]:min-w-10 [&_[data-button-variant]]:gap-1.5 [&_[data-button-variant]]:px-2"
           >
             <Button
               variant="secondary"
@@ -413,9 +424,14 @@ function ConnectionSummary({
   return (
     <>
       <div className="flex items-center gap-3 p-4">
-        <span className="grid size-10 shrink-0 place-items-center rounded-md border-2 border-border bg-white text-zinc-800">
+        <span className="grid size-10 shrink-0 place-items-center rounded-md border border-border bg-muted text-card-foreground dark:has-[img]:bg-zinc-200">
           {Mark ? (
-            createElement(Mark, { className: "size-6", "aria-hidden": true })
+            createElement(Mark, {
+              className: monochromeMarks.has(Mark)
+                ? "size-6 dark:invert"
+                : "size-6",
+              "aria-hidden": true,
+            })
           ) : (
             <Server size={19} aria-hidden="true" />
           )}
@@ -439,7 +455,7 @@ function ConnectionSummary({
       {status === "connected" && (
         <div
           data-connection-controls=""
-          className="border-t-2 border-border px-4 py-3"
+          className="border-t border-border px-4 py-3"
         >
           <Button
             type="button"

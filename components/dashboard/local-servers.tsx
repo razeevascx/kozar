@@ -40,7 +40,7 @@ function LocalCards({ servers }: { servers: LocalServer[] }) {
   return servers.map(({ id, name, transport, online, seenAt }) => (
     <MotionCard key={id}>
       <div className="flex items-center gap-3 p-4">
-        <span className="grid size-10 shrink-0 place-items-center rounded-md border-2 border-border bg-muted">
+        <span className="grid size-10 shrink-0 place-items-center rounded-md border border-border bg-muted">
           <Terminal size={19} aria-hidden />
         </span>
         <div className="min-w-0 flex-1 space-y-1">
@@ -59,7 +59,7 @@ function LocalCards({ servers }: { servers: LocalServer[] }) {
           {online ? "CLI online" : "CLI offline"}
         </span>
       </div>
-      <p className="border-t-2 border-border px-4 py-3 text-xs text-muted-foreground">
+      <p className="border-t border-border px-4 py-3 text-xs text-muted-foreground">
         Last synced{" "}
         <time dateTime={seenAt}>{new Date(seenAt).toLocaleString()}</time>
       </p>

@@ -41,6 +41,32 @@
 .workspace main :is(section, article)[id] {
   scroll-margin-top: 2rem;
 }
+.workspace [data-connection-controls] [data-button-variant="secondary"] {
+  --button-color: var(--control-face);
+  --button-top: color-mix(in srgb, var(--control-face) 94%, white);
+  --button-bottom: var(--control-face);
+  --button-stroke-top: color-mix(in srgb, var(--border) 88%, white);
+  --button-stroke-bottom: color-mix(in srgb, var(--border) 84%, black);
+  color: var(--card-foreground);
+  box-shadow:
+    0 1px 2px rgb(0 0 0 / 10%),
+    0 2px 5px -2px rgb(0 0 0 / 14%);
+}
+
+.workspace
+  [data-connection-controls]
+  [data-button-variant="secondary"]:is(
+    :hover:not(:disabled),
+    [aria-expanded="true"]
+  ) {
+  --button-top: color-mix(in srgb, var(--control-face) 93%, var(--foreground));
+  --button-bottom: color-mix(
+    in srgb,
+    var(--control-face) 96%,
+    var(--foreground)
+  );
+}
+
 .workspace [data-app-card] {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
