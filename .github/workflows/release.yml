@@ -64,5 +64,10 @@ jobs:
             echo "$tag already exists"
             exit 0
           fi
+          title="Kozar CLI"
+          if [[ "$TARGET" == mcp ]]; then title="Kozar MCP"; fi
+          notes=".github/releases/$tag.md"
+          options=(--generate-notes)
+          if [[ -s "$notes" ]]; then options=(--notes-file "$notes"); fi
           gh release create "$tag" dist/* --target "$GITHUB_SHA" \
-            --title "kozar-$TARGET v$VERSION" --generate-notes
+            --title "$title v$VERSION" "${options[@]}"
