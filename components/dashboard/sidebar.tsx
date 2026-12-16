@@ -9,8 +9,7 @@ import Logo from "@/components/ui/Logo";
 import { AccountMenu, WorkspaceIdentity } from "./account-controls";
 import { WorkspaceNavigation } from "./workspace-navigation";
 
-const accountRow =
-  "mt-auto place-items-center border-y-2 border-border py-3";
+const accountRow = "mt-auto place-items-center border-y-2 border-border py-3";
 
 export function Sidebar() {
   const accountRowRef = useRef<HTMLDivElement>(null);

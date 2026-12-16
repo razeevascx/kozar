@@ -105,7 +105,7 @@ export function Approval({
             <Button
               type="button"
               variant="secondary"
-              className="dark:bg-none! dark:bg-neutral-700! dark:border-neutral-500 dark:text-white dark:hover:bg-neutral-600!"
+              className="dark:border-neutral-500 dark:bg-neutral-700! dark:bg-none! dark:text-white dark:hover:bg-neutral-600!"
               disabled={state === "busy"}
               onClick={() => void decide(false)}
             >

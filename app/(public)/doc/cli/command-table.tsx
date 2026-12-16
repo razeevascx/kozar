@@ -44,15 +44,19 @@ export function CommandTable({
             <TableHead scope="row" className="text-left align-top">
               <div className="flex flex-col items-start gap-1 sm:flex-row sm:justify-between">
                 <code className="min-w-0 text-accent">{command}</code>
-                {copyable ? <div className="sm:-my-2.5">
+                {copyable ? (
+                  <div className="sm:-my-2.5">
                     <CopyButton label={`Copy ${command}`} value={command} />
-                  </div> : null}
+                  </div>
+                ) : null}
               </div>
             </TableHead>
             <TableCell className="text-muted-foreground [&_a]:text-foreground [&_a]:underline [&_a]:underline-offset-4 [&_code]:text-foreground">
-              {title ? <strong className="mb-1 block font-medium text-foreground">
+              {title ? (
+                <strong className="mb-1 block font-medium text-foreground">
                   {title}
-                </strong> : null}
+                </strong>
+              ) : null}
               {description}
             </TableCell>
           </TableRow>

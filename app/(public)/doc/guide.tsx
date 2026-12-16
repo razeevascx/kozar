@@ -133,7 +133,7 @@ export function GuideSteps({
                   {href ? (
                     <Link
                       href={href}
-                      className="after:absolute after:inset-0 after:transition-shadow after:duration-200 hover:text-accent hover:after:shadow-[inset_0_0_0_1px_var(--accent),inset_0_0_18px_color-mix(in_srgb,var(--accent)_18%,transparent)] motion-reduce:after:transition-none focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:-outline-offset-2 focus-visible:after:outline-ring"
+                      className="after:absolute after:inset-0 after:transition-shadow after:duration-200 hover:text-accent hover:after:shadow-[inset_0_0_0_1px_var(--accent),inset_0_0_18px_color-mix(in_srgb,var(--accent)_18%,transparent)] focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:-outline-offset-2 focus-visible:after:outline-ring motion-reduce:after:transition-none"
                     >
                       {title}
                     </Link>

@@ -309,7 +309,7 @@ const CodeBlockRenderer = memo(function CodeBlockRenderer({
         </code>
       ) : (
         <code
-          className="hljs min-w-max font-mono [&_.hljs-built\_in]:text-emerald-700 dark:[&_.hljs-built\_in]:text-emerald-300 [&_.hljs-type]:text-violet-700 dark:[&_.hljs-type]:text-violet-300 [&_.hljs-attr]:text-violet-700 dark:[&_.hljs-attr]:text-violet-300 [&_.hljs-comment]:text-muted-foreground [&_.hljs-keyword]:text-emerald-700 dark:[&_.hljs-keyword]:text-emerald-300 [&_.hljs-punctuation]:text-muted-foreground [&_.hljs-string]:text-blue-700 dark:[&_.hljs-string]:text-sky-300"
+          className="hljs min-w-max font-mono [&_.hljs-attr]:text-violet-700 dark:[&_.hljs-attr]:text-violet-300 [&_.hljs-built\_in]:text-emerald-700 dark:[&_.hljs-built\_in]:text-emerald-300 [&_.hljs-comment]:text-muted-foreground [&_.hljs-keyword]:text-emerald-700 dark:[&_.hljs-keyword]:text-emerald-300 [&_.hljs-punctuation]:text-muted-foreground [&_.hljs-string]:text-blue-700 dark:[&_.hljs-string]:text-sky-300 [&_.hljs-type]:text-violet-700 dark:[&_.hljs-type]:text-violet-300"
           // eslint-disable-next-line react/no-danger -- hljs-highlighted HTML
           dangerouslySetInnerHTML={{ __html: highlighted }}
         />
