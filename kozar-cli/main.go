@@ -14,7 +14,6 @@ import (
 	"time"
 )
 
-const version = "0.1.0"
 const usage = `kozar — use Kozar or a local MCP server
 
 Usage: kozar [options] command [arguments] [-- executable args...]

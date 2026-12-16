@@ -94,7 +94,7 @@ func (o *operation) server() *mcp.Server {
 	}
 	identity := o.Identity
 	if identity == nil {
-		identity = &mcp.Implementation{Name: "kozar", Title: "Kozar MCP", Version: "0.1.0"}
+		identity = &mcp.Implementation{Name: "kozar", Title: "Kozar MCP", Version: version}
 	}
 	s := mcp.NewServer(identity, &mcp.ServerOptions{
 		Instructions: instructions,

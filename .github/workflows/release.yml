@@ -1,0 +1,68 @@
+name: Release Go binaries
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - kozar-cli/VERSION
+      - kozar-mcp/VERSION
+
+permissions:
+  contents: read
+
+jobs:
+  versions:
+    runs-on: ubuntu-latest
+    outputs:
+      cli: ${{ steps.check.outputs.cli }}
+      mcp: ${{ steps.check.outputs.mcp }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - id: check
+        env:
+          BEFORE: ${{ github.event.before }}
+        run: python3 scripts/release.py both --before "$BEFORE" >> "$GITHUB_OUTPUT"
+
+  release:
+    needs: versions
+    if: needs.versions.outputs.cli || needs.versions.outputs.mcp
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        target: [cli, mcp]
+    env:
+      VERSION: ${{ needs.versions.outputs[matrix.target] }}
+      TARGET: ${{ matrix.target }}
+    steps:
+      - uses: actions/checkout@v4
+        if: env.VERSION != ''
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@v5
+        if: env.VERSION != ''
+        with:
+          go-version-file: kozar-${{ matrix.target }}/go.mod
+          cache-dependency-path: kozar-${{ matrix.target }}/go.sum
+      - name: Test and package
+        if: env.VERSION != ''
+        run: |
+          (cd "kozar-$TARGET" && go test ./... && go vet ./...)
+          bash scripts/package-go.sh "$TARGET" dist
+      - name: Publish GitHub release
+        if: env.VERSION != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="kozar-$TARGET-v$VERSION"
+          if gh release view "$tag" >/dev/null 2>&1; then
+            echo "$tag already exists"
+            exit 0
+          fi
+          gh release create "$tag" dist/* --target "$GITHUB_SHA" \
+            --title "kozar-$TARGET v$VERSION" --generate-notes

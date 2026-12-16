@@ -124,7 +124,7 @@ func (r *remote) session(ctx context.Context, c connection, fn func(context.Cont
 	ctx, cancel := context.WithTimeout(ctx, 60*time.Second)
 	defer cancel()
 	auth := &authenticated{base: r.transport, c: c}
-	client := mcp.NewClient(&mcp.Implementation{Name: "kozar", Version: "0.1.0"}, &mcp.ClientOptions{Logger: quiet})
+	client := mcp.NewClient(&mcp.Implementation{Name: "kozar", Version: version}, &mcp.ClientOptions{Logger: quiet})
 	session, err := client.Connect(ctx, &mcp.StreamableClientTransport{Endpoint: c.URL, DisableStandaloneSSE: true, MaxRetries: -1, MaxEventSize: 8 << 20, HTTPClient: &http.Client{
 		Transport: auth, Timeout: 30 * time.Second, CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse },
 	}}, nil)
