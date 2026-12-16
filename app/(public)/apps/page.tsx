@@ -1,8 +1,9 @@
+import { publicMetadata } from "@/lib/public-pages";
 import * as motion from "motion/react-client";
 import { entry } from "@/components/ui/entry";
 import { Directory } from "./directory";
 
-export const metadata = { title: "Explore MCP apps · Kozar" };
+export const metadata = publicMetadata("/apps");
 
 export default function AppsPage() {
   return (
@@ -11,7 +12,7 @@ export default function AppsPage() {
         {...entry()}
         className="text-4xl font-semibold tracking-tight sm:text-5xl"
       >
-        Explore apps
+        Explore MCP servers
       </motion.h1>
       <motion.p
         {...entry(0.06)}

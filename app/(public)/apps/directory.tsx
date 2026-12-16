@@ -1,29 +1,14 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Search } from "lucide-react";
 import { AppCatalog } from "@/components/apps/catalog";
-import { useApps } from "@/components/apps/use-apps";
-import { Button } from "@/components/ui/button";
+import { categories } from "@/lib/apps/catalog";
+import { Button } from "@/components/hangry-ui/components/button";
 import { appAnchor } from "@/lib/apps/anchor";
 
 export function Directory() {
-  const { categories, failed } = useApps();
   const [query, setQuery] = useState("");
-  useEffect(() => {
-    if (categories && location.hash)
-      document.getElementById(location.hash.slice(1))?.scrollIntoView();
-  }, [categories]);
-  if (failed)
-    return (
-      <div role="alert" className="pb-6">
-        Couldn’t load apps.{" "}
-        <Button variant="secondary" onClick={() => location.reload()}>
-          Retry
-        </Button>
-      </div>
-    );
-  if (!categories) return <output className="block pb-6">Loading apps…</output>;
   const term = query.trim().toLowerCase();
   const results = categories
     .map((category) => ({

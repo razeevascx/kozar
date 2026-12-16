@@ -1,8 +1,10 @@
+import { siteOrigin } from "@/lib/public-pages";
 import type { Metadata } from "next";
 import "./globals.css";
 import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = {
+  metadataBase: new URL(siteOrigin),
   title: "Kozar · Your personal MCP gateway",
   description:
     "Connect your MCP servers once and use them from every AI client.",

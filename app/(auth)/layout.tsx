@@ -4,6 +4,8 @@ import { Suspense, type ReactNode } from "react";
 import { Brand } from "@/components/brand";
 import { ThemeSwitcher } from "@/components/hangry-ui/components/theme-switcher";
 
+export const metadata = { robots: { index: false, follow: false } };
+
 export default function AuthLayout({
   children,
 }: Readonly<{ children: ReactNode }>) {

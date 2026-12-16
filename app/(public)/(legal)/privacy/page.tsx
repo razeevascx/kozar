@@ -1,7 +1,8 @@
+import { publicMetadata } from "@/lib/public-pages";
 import Link from "next/link";
 import { LegalPage } from "@/components/public-site";
 
-export const metadata = { title: "Privacy Policy · Kozar" };
+export const metadata = publicMetadata("/privacy");
 
 export default function PrivacyPage() {
   return (

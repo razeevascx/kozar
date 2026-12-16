@@ -1,7 +1,10 @@
+import { publicMetadata, siteOrigin } from "@/lib/public-pages";
+import Link from "next/link";
 import * as motion from "motion/react-client";
 import { entry } from "@/components/ui/entry";
 import { Suspense } from "react";
-import Link from "next/link";
+import { Button } from "@/components/hangry-ui/components/button";
+
 import {
   ArrowRight,
   Check,
@@ -24,6 +27,8 @@ import { ConsentRedirect } from "@/components/auth/consent-entry";
 import Logo from "@/components/ui/Logo";
 import { ServerSearch } from "./server-search";
 import styles from "./home.module.css";
+
+export const metadata = publicMetadata("/");
 
 const clients = [
   { name: "Claude", Mark: ClaudeAI },
@@ -70,7 +75,7 @@ const questions = [
   ],
   [
     "Can I connect a server running on my laptop?",
-    "Kozar accepts public HTTPS endpoints. Localhost addresses, private networks and local stdio commands aren’t supported.",
+    "Yes. Use the Kozar CLI for local stdio or HTTP servers. Tools run on your computer. The hosted gateway connects to public HTTPS servers.",
   ],
   [
     "Do I need to sign in to each server?",
@@ -139,13 +144,13 @@ function Gateway() {
             Switch from planning in Claude to coding in Cursor. Both can reach
             the same GitHub issues and Notion pages through Kozar.
           </p>
-          <Link
+          <Button
             prefetch={false}
             href="/dashboard/connections"
-            className={`raised-button ${styles.button}`}
+            className="mt-7"
           >
             Open Connections <ArrowRight size={17} />
-          </Link>
+          </Button>
         </div>
         <figure
           className={styles.map}
@@ -247,13 +252,10 @@ function Setup() {
               </span>
             </div>
           ))}
-          <Link
-            href="/apps"
-            className="raised-button mt-5 flex items-center justify-center gap-2 rounded-md bg-primary p-3 font-medium text-primary-foreground hover:opacity-85"
-          >
+          <Button href="/apps" className="mt-5 w-full">
             <Plus size={17} />
             Browse apps
-          </Link>
+          </Button>
         </div>
       </div>
     </section>
@@ -266,6 +268,12 @@ function Questions() {
       <div className={styles.split}>
         <div className="self-start">
           <h2>Frequently asked questions.</h2>
+          <Link
+            className="mt-4 inline-block underline underline-offset-4"
+            href="/doc"
+          >
+            Read the MCP setup guide
+          </Link>
         </div>
         <div>
           {questions.map(([question, answer]) => (
@@ -292,6 +300,14 @@ export default function Home() {
           <ConsentRedirect />
         </Suspense>
       )}
+      <script type="application/ld+json">
+        {JSON.stringify({
+          "@context": "https://schema.org",
+          "@type": "WebSite",
+          name: "Kozar",
+          url: siteOrigin + "/",
+        })}
+      </script>
       <Hero />
       <Gateway />
       <Features />

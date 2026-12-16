@@ -10,6 +10,8 @@ import { getSetupStatus } from "@/lib/config";
 import controls from "@/components/dashboard/controls.module.css";
 import styles from "./dashboard.module.css";
 
+export const metadata = { robots: { index: false, follow: false } };
+
 export default function DashboardLayout({
   children,
 }: Readonly<{ children: ReactNode }>) {

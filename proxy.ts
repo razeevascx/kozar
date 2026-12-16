@@ -1,3 +1,4 @@
+import { publicPaths } from "@/lib/public-pages";
 import type { NextFetchEvent, NextRequest } from "next/server";
 import { clerkMiddleware } from "@clerk/nextjs/server";
 
@@ -9,7 +10,7 @@ const authenticate = clerkMiddleware({
   signUpUrl: "/sign-up",
 });
 
-const publicPages = new Set(["/", "/apps", "/terms", "/privacy", "/api/apps"]);
+const publicPages = new Set([...publicPaths, "/api/apps"]);
 
 export default function proxy(request: NextRequest, event: NextFetchEvent) {
   const { pathname, searchParams } = request.nextUrl;
