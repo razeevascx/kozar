@@ -12,7 +12,8 @@ export function portalConsentTarget(targets: readonly string[]) {
   )
     return null;
 
-  return url.searchParams.has("client_id") && url.searchParams.has("redirect_uri")
+  return url.searchParams.has("client_id") &&
+    url.searchParams.has("redirect_uri")
     ? `/oauth-consent${url.search}`
     : url.href;
 }
