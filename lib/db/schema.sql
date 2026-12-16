@@ -68,3 +68,18 @@ CREATE POLICY kozar_states_owner ON public.oauth_states FOR ALL TO kozar_runtime
       WHERE c.id = oauth_states.connection_id AND c.user_id = oauth_states.user_id
     )
   );
+
+CREATE TABLE IF NOT EXISTS public.local_inventory (
+  user_id text NOT NULL,
+  client_id text NOT NULL,
+  servers jsonb NOT NULL,
+  seen_at timestamptz NOT NULL DEFAULT now(),
+  PRIMARY KEY (user_id, client_id)
+);
+ALTER TABLE public.local_inventory ENABLE ROW LEVEL SECURITY;
+REVOKE ALL ON public.local_inventory FROM PUBLIC;
+GRANT SELECT, INSERT, UPDATE, DELETE ON public.local_inventory TO kozar_runtime;
+DROP POLICY IF EXISTS local_owner ON public.local_inventory;
+CREATE POLICY local_owner ON public.local_inventory FOR ALL TO kozar_runtime
+  USING (user_id = nullif(current_setting('kozar.user_id', true), ''))
+  WITH CHECK (user_id = nullif(current_setting('kozar.user_id', true), ''));

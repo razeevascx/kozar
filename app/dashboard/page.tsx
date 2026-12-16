@@ -1,3 +1,4 @@
+import { LocalServers } from "@/components/dashboard/local-servers";
 import * as motion from "motion/react-client";
 import { entry } from "@/components/ui/entry";
 import { auth } from "@clerk/nextjs/server";
@@ -6,7 +7,7 @@ import { listConnections } from "@/lib/connections/store";
 import Link from "next/link";
 import { Boxes, Cable, Server, ArrowUpRight } from "lucide-react";
 import { ServerActions } from "@/components/dashboard/add-server";
-import { Button } from "@/components/ui/button";
+import { Button } from "@/components/hangry-ui/components/button";
 import { MotionCard } from "@/components/ui/card";
 
 export const metadata = { title: "Overview · Kozar" };
@@ -22,7 +23,13 @@ export default async function DashboardPage() {
         />
       }
     >
-      <ServerSummary userId={userId} />
+      <div className="space-y-5">
+        <section className="space-y-3">
+          <h2 className="text-lg font-semibold">Remote servers</h2>
+          <ServerSummary userId={userId} />
+        </section>
+        <LocalServers />
+      </div>
     </Suspense>
   );
 }
@@ -32,7 +39,7 @@ async function ServerSummary({ userId }: Readonly<{ userId: string }>) {
   if (!servers.length)
     return (
       <MotionCard className="space-y-4 p-6">
-        <h2 className="text-xl font-semibold">Connect your first app</h2>
+        <h2 className="text-xl font-semibold">Connect a remote app</h2>
         <p className="max-w-xl text-sm leading-6 text-muted-foreground">
           Choose an app, then link your AI assistant to use its tools. You can
           also add a custom MCP server if you have its URL.
@@ -56,7 +63,7 @@ async function ServerSummary({ userId }: Readonly<{ userId: string }>) {
       <motion.dl
         {...entry()}
         data-summary=""
-        className="grid grid-cols-3 divide-x divide-border rounded-md border-2 border-border bg-card py-6"
+        className="grid grid-cols-3 divide-x divide-border rounded-md py-6 card-surface"
       >
         {stats.map(({ label, value, Icon }) => (
           <div

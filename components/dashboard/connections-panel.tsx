@@ -1,4 +1,5 @@
 "use client";
+import { LocalServers } from "./local-servers";
 import { cardDelay } from "@/components/ui/entry";
 import { motion, useReducedMotion } from "motion/react";
 import { callbackErrors } from "@/lib/mcp/oauth-result";
@@ -11,9 +12,8 @@ import {
   type ReactNode,
 } from "react";
 import type { PublicConnection } from "@/lib/connections/types";
-import { Button } from "@/components/ui/button";
+import { Button } from "@/components/hangry-ui/components/button";
 import { MotionCard } from "@/components/ui/card";
-import { Icon } from "@/components/ui/icon";
 import {
   ChevronDown,
   KeyRound,
@@ -118,59 +118,47 @@ export function ConnectionsPanel({
     });
   }
 
-  if (!connections) {
-    return (
-      <section id="connections" className="space-y-5">
-        <div role="alert" className={errorStyle}>
-          Could not load connections.
-          <Button variant="ghost" onClick={() => router.refresh()}>
-            Retry
-          </Button>
-        </div>
-      </section>
-    );
-  }
-
-  if (connections.length === 0) {
-    return (
-      <section id="connections" className="space-y-5">
-        <MotionCard className="flex flex-col items-center gap-3 px-5 py-16 text-center text-sm text-muted-foreground [&_h3]:text-lg [&_h3]:font-semibold [&_h3]:text-foreground">
-          <span className="mb-2 grid size-14 place-items-center rounded-md border-2 border-border bg-muted text-foreground">
-            <Icon name="server" width="26" height="26" />
-          </span>
-          <h3>Connect your first server</h3>
-          <p>Make its tools available to your AI clients.</p>
-          <ServerActions onAdded={added} />
-        </MotionCard>
-      </section>
-    );
-  }
-
   return (
-    <section id="connections" className="space-y-5">
-      <div className="flex flex-wrap items-center justify-end gap-3">
-        {!connections.some((server) => server.status === "connected") && (
-          <h2 className="mr-auto text-lg font-semibold">Finish setup</h2>
+    <div id="connections" className="space-y-8">
+      <section className="space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h2 className="text-lg font-semibold">Remote servers</h2>
+          <ServerActions onAdded={added} />
+        </div>
+        {!connections && (
+          <div role="alert" className={errorStyle}>
+            Could not load remote servers.
+            <Button variant="ghost" onClick={() => router.refresh()}>
+              Retry
+            </Button>
+          </div>
         )}
-        <ServerActions onAdded={added} />
-      </div>
-      <div
-        data-collection=""
-        className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,22rem),28rem))] items-start justify-start gap-5"
-      >
-        {connections.map((connection, index) => (
-          <ConnectionCard
-            entryDelay={cardDelay(index)}
-            key={connection.id}
-            authorizing={pendingId === connection.id}
-            connection={connection}
-            onChange={(updated) =>
-              handleConnectionChange(connection.id, updated)
-            }
-          />
-        ))}
-      </div>
-    </section>
+        {connections?.length === 0 && (
+          <p className="text-sm text-muted-foreground">
+            No remote servers yet.
+          </p>
+        )}
+        {connections && connections.length > 0 ? (
+          <div
+            data-collection=""
+            className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,22rem),28rem))] items-start justify-start gap-5"
+          >
+            {connections.map((connection, index) => (
+              <ConnectionCard
+                entryDelay={cardDelay(index)}
+                key={connection.id}
+                authorizing={pendingId === connection.id}
+                connection={connection}
+                onChange={(updated) =>
+                  handleConnectionChange(connection.id, updated)
+                }
+              />
+            ))}
+          </div>
+        ) : null}
+      </section>
+      <LocalServers />
+    </div>
   );
 }
 
@@ -453,10 +441,10 @@ function ConnectionSummary({
           data-connection-controls=""
           className="border-t-2 border-border px-4 py-3"
         >
-          <button
+          <Button
             type="button"
-            data-button-variant="secondary"
-            className="flex w-full items-center justify-between px-3 py-2 text-sm [&[aria-expanded=true]_svg]:rotate-180"
+            variant="secondary"
+            className="w-full justify-between! px-3! [&[aria-expanded=true]_svg]:rotate-180"
             aria-expanded={mode === "tools"}
             disabled={!!busy}
             onClick={() => show(mode === "tools" ? "actions" : "tools")}
@@ -467,7 +455,7 @@ function ConnectionSummary({
               aria-hidden="true"
               className="motion-safe:transition-[rotate] motion-safe:duration-200 motion-safe:ease-out"
             />
-          </button>
+          </Button>
         </div>
       )}
     </>
