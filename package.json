@@ -3,6 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
+    "release": "python3 scripts/release.py",
     "dev": "next dev",
     "build": "next build --turbo",
     "start": "next start",
