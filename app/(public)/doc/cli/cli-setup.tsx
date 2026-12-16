@@ -40,6 +40,17 @@ const installers = [
     language: "powershell",
     command: `irm '${origin}/install.ps1' | iex`,
   },
+  {
+    id: "npm",
+    tab: (
+      <>
+        <Npm aria-hidden="true" />
+        npm
+      </>
+    ),
+    language: "bash",
+    command: "npm install -g @razeev.ascx/kozar",
+  },
 ] as const;
 
 export function CliSetup() {
@@ -75,24 +86,20 @@ export function CliSetup() {
             <TabsTrigger
               key={id}
               value={id}
-              className="max-sm:gap-1 max-sm:px-1.5 max-sm:text-xs"
+              className="max-sm:last:col-span-2 max-sm:gap-1 max-sm:px-1.5 max-sm:text-xs"
             >
               {tab}
             </TabsTrigger>
           ))}
-          <TabsTrigger
-            value="npm"
-            disabled
-            className="disabled:cursor-not-allowed max-sm:col-span-2 max-sm:text-xs"
-          >
-            <Npm aria-hidden="true" />
-            npm
-            <span className="text-xs font-normal">Unavailable</span>
-          </TabsTrigger>
         </TabsList>
         {installers.map(({ id, command, language }) => (
           <TabsContent key={id} value={id} className="w-full">
             <GuideCode command={command} language={language} />
+            {id === "npm" && (
+              <p className="mt-2 text-sm text-muted-foreground">
+                Requires Node.js 20 or later.
+              </p>
+            )}
           </TabsContent>
         ))}
       </Tabs>
