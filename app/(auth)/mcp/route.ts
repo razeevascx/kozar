@@ -6,11 +6,14 @@ import { handleRequest } from "@/lib/mcp/http";
 export const maxDuration = 120;
 
 export async function POST(request: Request) {
+  const endpoint = process.env.KOZAR_MCP_URL;
   return handleRequest(
     request,
     gatewayConfig(),
     await clerkClient(),
-    createGatewayServer,
+    endpoint
+      ? { endpoint, secret: process.env.KOZAR_MCP_SECRET ?? "" }
+      : createGatewayServer,
   );
 }
 

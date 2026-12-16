@@ -30,6 +30,8 @@ type ServerFactory = (
   permissions: TokenPermissions | null,
   // eslint-disable-next-line sonarjs/deprecation -- low-level Server is required for raw request handlers
 ) => Server;
+type Backend = ServerFactory | { endpoint: string; secret: string };
+
 type Caller = {
   permissions: TokenPermissions | null;
   userId: string;
@@ -58,7 +60,7 @@ export async function handleRequest(
   request: Request,
   config: GatewayConfig,
   clerk: ClerkClient,
-  createGatewayServer: ServerFactory,
+  backend: Backend,
   reporting = true,
   clientAccess = loadAccess,
 ): Promise<Response> {
@@ -86,7 +88,7 @@ export async function handleRequest(
       config.resource,
     );
     response = caller
-      ? await serve(request, createGatewayServer, caller, reporting)
+      ? await serve(request, backend, caller, reporting)
       : unauthorized(config);
   } else {
     const route = clerkInstrumentHandler(
@@ -102,7 +104,7 @@ export async function handleRequest(
         const permissions = await clientAccess(userId, authInfo.clientId);
         return serve(
           req,
-          createGatewayServer,
+          backend,
           { permissions, userId, clientId: authInfo?.clientId, authInfo },
           reporting,
         );
@@ -124,7 +126,7 @@ export async function handleRequest(
 
 async function serve(
   request: Request,
-  createGatewayServer: ServerFactory,
+  backend: Backend,
   { userId, clientId, authInfo, permissions }: Caller,
   reporting: boolean,
 ) {
@@ -133,16 +135,33 @@ async function serve(
       { error: "This stateless gateway accepts MCP requests using POST." },
       { status: 405, headers: { Allow: "POST, OPTIONS" } },
     );
-  const server = createGatewayServer(userId, permissions);
-  const transport = new WebStandardStreamableHTTPServerTransport({
-    enableJsonResponse: true,
-    maxRequestBodySize: 1024 * 1024,
-  });
+  let server: ReturnType<ServerFactory> | undefined;
   try {
-    await server.connect(transport);
-    const response = await transport.handleRequest(request, { authInfo });
+    let response: Response;
+    let client: { name: string; version: string } | undefined;
+    if (typeof backend !== "function") {
+      const { executeInGo } = await import("./go-bridge");
+      const result = await executeInGo(
+        request,
+        userId,
+        permissions,
+        backend.endpoint,
+        backend.secret,
+      );
+      response = result.response;
+      client = result.client;
+      if (reporting && result.record) after(result.record);
+    } else {
+      server = backend(userId, permissions);
+      const transport = new WebStandardStreamableHTTPServerTransport({
+        enableJsonResponse: true,
+        maxRequestBodySize: 1024 * 1024,
+      });
+      await server.connect(transport);
+      response = await transport.handleRequest(request, { authInfo });
+      client = server.getClientVersion();
+    }
     if (reporting && response.ok && clientId) {
-      const client = server.getClientVersion();
       after(async () => {
         try {
           const { recordAgentRequest } = await import("../agents/store");
@@ -159,6 +178,6 @@ async function serve(
       { status: 500 },
     );
   } finally {
-    await server.close().catch(() => undefined);
+    await server?.close().catch(() => undefined);
   }
 }
