@@ -1,5 +1,6 @@
 "use client";
 
+import { ChevronDown } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Button } from "@/components/hangry-ui/components/button";
 import { apiRequest } from "./api";
@@ -53,23 +54,68 @@ export function ConnectionTools({ id }: Readonly<{ id: string }>) {
             </output>
           );
         }
-        return (
-          <ul
-            className="max-h-64 divide-y divide-border overflow-y-auto px-5"
-            tabIndex={0}
-            aria-label="Server tools"
-          >
-            {tools.map((tool) => (
-              <li key={tool.name} className="space-y-1 pt-3 pb-3 first:pt-0">
-                <h4 className="font-medium">{tool.name}</h4>
-                <code className="inline-block rounded-md bg-muted px-1.5 py-0.5 text-xs">
-                  {tool.gatewayName}
-                </code>
-              </li>
-            ))}
-          </ul>
-        );
+        return <ToolList tools={tools} />;
       })()}
+    </div>
+  );
+}
+
+export function ToolList({
+  tools,
+}: Readonly<{ tools: readonly { name: string; gatewayName?: string }[] }>) {
+  return (
+    <ul
+      className="max-h-64 divide-y divide-border overflow-y-auto px-5"
+      tabIndex={0}
+      aria-label="Server tools"
+    >
+      {tools.map((tool) => (
+        <li key={tool.name} className="space-y-1 pt-3 pb-3 first:pt-0">
+          <h4 className="font-medium wrap-anywhere">{tool.name}</h4>
+          {tool.gatewayName ? (
+            <code className="inline-block rounded-md bg-muted px-1.5 py-0.5 text-xs">
+              {tool.gatewayName}
+            </code>
+          ) : null}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+export function ToolToggle({
+  count,
+  expanded,
+  disabled,
+  onToggle,
+  label,
+}: Readonly<{
+  count?: number;
+  expanded: boolean;
+  disabled?: boolean;
+  onToggle: () => void;
+  label?: string;
+}>) {
+  return (
+    <div
+      data-connection-controls=""
+      className="border-t border-border px-4 py-3"
+    >
+      <Button
+        type="button"
+        variant="secondary"
+        className="w-full justify-between! px-3! [&[aria-expanded=true]_svg]:rotate-180"
+        aria-expanded={expanded}
+        disabled={disabled}
+        onClick={onToggle}
+      >
+        {label ?? `${count} ${count === 1 ? "tool" : "tools"}`}
+        <ChevronDown
+          size={16}
+          aria-hidden="true"
+          className="motion-safe:transition-[rotate] motion-safe:duration-200 motion-safe:ease-out"
+        />
+      </Button>
     </div>
   );
 }

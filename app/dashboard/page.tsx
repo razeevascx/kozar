@@ -1,4 +1,4 @@
-import { LocalServers } from "@/components/dashboard/local-servers";
+import { OverviewServers } from "@/components/dashboard/local-servers";
 import * as motion from "motion/react-client";
 import { entry } from "@/components/ui/entry";
 import { auth } from "@clerk/nextjs/server";
@@ -24,11 +24,9 @@ export default async function DashboardPage() {
       }
     >
       <div className="space-y-5">
-        <section className="space-y-3">
-          <h2 className="text-lg font-semibold">Remote servers</h2>
+        <OverviewServers>
           <ServerSummary userId={userId} />
-        </section>
-        <LocalServers />
+        </OverviewServers>
       </div>
     </Suspense>
   );

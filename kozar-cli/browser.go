@@ -73,7 +73,9 @@ func loginPost(ctx context.Context, endpoint string, payload loginRequest) (logi
 	case http.StatusNotFound:
 		return data, errors.New("this gateway does not support browser login yet")
 	case http.StatusOK:
-		if json.NewDecoder(io.LimitReader(res.Body, 16384)).Decode(&data) == nil {
+		const maxLoginBytes = 16 << 10
+		raw, readErr := io.ReadAll(io.LimitReader(res.Body, maxLoginBytes+1))
+		if readErr == nil && len(raw) <= maxLoginBytes && json.Unmarshal(raw, &data) == nil {
 			return data, nil
 		}
 	}

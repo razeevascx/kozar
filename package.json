@@ -8,7 +8,7 @@
   "scripts": {
     "release": "python3 scripts/release.py",
     "dev": "next dev",
-    "cli:local": "cd kozar-cli && go build -o bin/kozar . && KOZAR_URL=http://localhost:3000/mcp ./bin/kozar",
+    "cli:local": "go build -C kozar-cli -o bin/kozar . && KOZAR_URL=http://localhost:3000/mcp ./kozar-cli/bin/kozar",
     "build": "next build --turbo",
     "start": "next start",
     "lint": "eslint",

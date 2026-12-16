@@ -13,10 +13,20 @@ const pages = {
     description:
       "Browse remote MCP servers for GitHub, Notion, Figma and more. Search by app or category and check how to sign in before connecting a server to Kozar.",
   },
-  "/doc": {
-    title: "MCP Setup Guide | Kozar Documentation",
+  "/doc/cli": {
+    title: "Kozar CLI Installation and Command Reference | Kozar",
     description:
-      "Connect an app to Kozar, choose which tools your AI clients can use and set up local MCP servers with the Kozar CLI. Troubleshoot access and dashboard sync.",
+      "Install Kozar CLI, test a local MCP server, inspect tool inputs and run a tool. Browse the command reference and CLI FAQ.",
+  },
+  "/doc/mcp": {
+    title: "MCP Gateway Setup | Kozar",
+    description:
+      "Connect remote MCP servers to Kozar, set up AI clients, manage access and troubleshoot missing tools.",
+  },
+  "/doc": {
+    title: "Kozar Documentation | MCP Gateway and CLI",
+    description:
+      "Choose a guide to connect an AI assistant to the Kozar gateway or use MCP tools from your terminal.",
   },
   "/privacy": {
     title: "Privacy Policy | Kozar",

@@ -1,35 +1,22 @@
 "use client";
-import { LocalServers } from "./local-servers";
+import { CliCards, LocalServers, useCliServers } from "./local-servers";
 import { cardDelay } from "@/components/ui/entry";
 import { motion, useReducedMotion } from "motion/react";
 import { callbackErrors } from "@/lib/mcp/oauth-result";
 import { errorStyle } from "./styles";
-import {
-  createElement,
-  useEffect,
-  useRef,
-  useState,
-  type ReactNode,
-} from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import type { PublicConnection } from "@/lib/connections/types";
 import { Button } from "@/components/hangry-ui/components/button";
 import { MotionCard } from "@/components/ui/card";
-import {
-  ChevronDown,
-  KeyRound,
-  RefreshCw,
-  ScrollText,
-  Server,
-} from "lucide-react";
+import { KeyRound, RefreshCw, ScrollText } from "lucide-react";
 import {
   ManageConnection,
   ConnectionMenu,
   type Action,
   type CardMode,
 } from "./connection-menu";
-import { categories } from "@/lib/apps/catalog";
-import { logos } from "@/components/apps/logos";
-import { ConnectionTools } from "./connection-tools";
+import { ServerIcon } from "./server-icon";
+import { ConnectionTools, ToolToggle } from "./connection-tools";
 import { ServerActions } from "./add-server";
 import { toast } from "@/components/hangry-ui/components/toast-store";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -48,6 +35,7 @@ export function ConnectionsPanel({
 }: Readonly<{ initial: PublicConnection[] | null }>) {
   const router = useRouter();
   const [connections, setConnections] = useState(initial);
+  const { local, remote } = useCliServers();
   const params = useSearchParams();
   const pendingId =
     params.get("oauth") === "pending" ? params.get("server") : null;
@@ -133,17 +121,19 @@ export function ConnectionsPanel({
             </Button>
           </div>
         )}
-        {connections?.length === 0 && (
-          <p className="text-sm text-muted-foreground">
-            No remote servers yet.
-          </p>
-        )}
-        {connections && connections.length > 0 ? (
+        {connections?.length === 0 &&
+          remote.length === 0 &&
+          local !== undefined && (
+            <p className="text-sm text-muted-foreground">
+              No remote servers yet.
+            </p>
+          )}
+        {(connections?.length ?? 0) + remote.length > 0 ? (
           <div
             data-collection=""
             className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,22rem),28rem))] items-start justify-start gap-5"
           >
-            {connections.map((connection, index) => (
+            {connections?.map((connection, index) => (
               <ConnectionCard
                 entryDelay={cardDelay(index)}
                 key={connection.id}
@@ -154,30 +144,14 @@ export function ConnectionsPanel({
                 }
               />
             ))}
+            <CliCards servers={remote} />
           </div>
         ) : null}
       </section>
-      <LocalServers />
+      <LocalServers local={local} />
     </div>
   );
 }
-
-// These marks have dark strokes designed for a light background.
-const monochromeMarks = new Set([
-  logos.GitHubLight,
-  logos.VercelLight,
-  logos.Prisma,
-  logos.Expo,
-  logos.Perplexity,
-  logos.Linear,
-  logos.Granola,
-]);
-
-const appIcons = new Map(
-  categories.flatMap(({ apps }) =>
-    apps.map((app) => [new URL(app.url).href, logos[app.logo]] as const),
-  ),
-);
 
 function ConnectionAction({
   connection: { authType, status },
@@ -417,25 +391,13 @@ function ConnectionSummary({
   show: (mode: CardMode) => void;
 }>) {
   const { id, status, toolCount } = connection;
-  const Mark = appIcons.get(URL.parse(connection.url)?.href ?? "");
   const label = busy
     ? { authorize: "Connecting…", test: "Testing…", remove: "Removing…" }[busy]
     : statusLabels[status];
   return (
     <>
       <div className="flex items-center gap-3 p-4">
-        <span className="grid size-10 shrink-0 place-items-center rounded-md border border-border bg-muted text-card-foreground dark:has-[img]:bg-zinc-200">
-          {Mark ? (
-            createElement(Mark, {
-              className: monochromeMarks.has(Mark)
-                ? "size-6 dark:invert"
-                : "size-6",
-              "aria-hidden": true,
-            })
-          ) : (
-            <Server size={19} aria-hidden="true" />
-          )}
-        </span>
+        <ServerIcon name={connection.name} url={connection.url} />
         <div className="flex min-w-0 flex-1 flex-col items-start gap-1">
           <h3 id={`server-name-${id}`} className="font-semibold">
             {connection.name}
@@ -453,26 +415,12 @@ function ConnectionSummary({
         </output>
       </div>
       {status === "connected" && (
-        <div
-          data-connection-controls=""
-          className="border-t border-border px-4 py-3"
-        >
-          <Button
-            type="button"
-            variant="secondary"
-            className="w-full justify-between! px-3! [&[aria-expanded=true]_svg]:rotate-180"
-            aria-expanded={mode === "tools"}
-            disabled={!!busy}
-            onClick={() => show(mode === "tools" ? "actions" : "tools")}
-          >
-            {toolCount} {toolCount === 1 ? "tool" : "tools"}
-            <ChevronDown
-              size={16}
-              aria-hidden="true"
-              className="motion-safe:transition-[rotate] motion-safe:duration-200 motion-safe:ease-out"
-            />
-          </Button>
-        </div>
+        <ToolToggle
+          count={toolCount}
+          expanded={mode === "tools"}
+          disabled={!!busy}
+          onToggle={() => show(mode === "tools" ? "actions" : "tools")}
+        />
       )}
     </>
   );

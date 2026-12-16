@@ -80,6 +80,14 @@ func loadRegistry(path string) (registry, error) {
 }
 
 func saveRegistry(path string, data registry) error {
+	return writePrivateFile(path, func(file *os.File) error {
+		enc := json.NewEncoder(file)
+		enc.SetIndent("", "  ")
+		return enc.Encode(data)
+	})
+}
+
+func writePrivateFile(path string, write func(*os.File) error) error {
 	dir := filepath.Dir(path)
 	if err := os.MkdirAll(dir, 0700); err != nil {
 		return err
@@ -89,9 +97,7 @@ func saveRegistry(path string, data registry) error {
 		return err
 	}
 	defer os.Remove(file.Name())
-	enc := json.NewEncoder(file)
-	enc.SetIndent("", "  ")
-	err = enc.Encode(data)
+	err = write(file)
 	closeErr := file.Close()
 	if err != nil {
 		return err
@@ -102,19 +108,29 @@ func saveRegistry(path string, data registry) error {
 	return os.Rename(file.Name(), path)
 }
 
-func (reg registry) summary() []map[string]string {
+// Only public connection metadata belongs in lists, sync and the dashboard.
+type serverSummary struct {
+	Name             string    `json:"name"`
+	Transport        string    `json:"transport"`
+	Tools            *[]string `json:"tools,omitempty"`
+	ClientTools      bool      `json:"clientTools,omitempty"`
+	ToolsUnavailable bool      `json:"toolsUnavailable,omitempty"`
+	DisplayName      string    `json:"displayName,omitempty"`
+}
+
+func (reg registry) summary() []serverSummary {
 	names := make([]string, 0, len(reg))
 	for name := range reg {
 		names = append(names, name)
 	}
 	slices.Sort(names)
-	result := make([]map[string]string, 0, len(names))
+	result := make([]serverSummary, 0, len(names))
 	for _, name := range names {
 		kind := "http"
 		if len(reg[name].Command) > 0 {
 			kind = "stdio"
 		}
-		result = append(result, map[string]string{"name": name, "transport": kind})
+		result = append(result, serverSummary{Name: name, Transport: kind})
 	}
 	return result
 }

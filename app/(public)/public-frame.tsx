@@ -15,14 +15,19 @@ export function PublicFrame({ children }: Readonly<{ children: ReactNode }>) {
     () => window.scrollY > 8,
     () => false,
   );
-  const isHome = usePathname() === "/";
+  const pathname = usePathname();
+  const isHome = pathname === "/";
   return (
     <div
       id="top"
       data-scrolled={scrolled}
-      className={
-        isHome ? `text-foreground ${styles.homeFrame}` : "text-foreground"
-      }
+      className={[
+        "text-foreground",
+        isHome && styles.fullWidthFrame,
+        isHome && styles.homeFrame,
+      ]
+        .filter(Boolean)
+        .join(" ")}
     >
       {children}
     </div>

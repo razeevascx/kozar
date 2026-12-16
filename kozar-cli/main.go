@@ -26,6 +26,14 @@ func main() {
 }
 
 func run(ctx context.Context, argv []string, in io.Reader, out io.Writer) error {
+	// Interactive users need the subcommands. MCP clients use pipes for stdio.
+	if len(argv) == 1 && argv[0] == "serve" {
+		if file, ok := in.(*os.File); ok {
+			if info, err := file.Stat(); err == nil && info.Mode()&os.ModeCharDevice != 0 {
+				argv = []string{"serve", "--help"}
+			}
+		}
+	}
 	flags := flag.NewFlagSet("kozar", flag.ContinueOnError)
 	flags.SetOutput(io.Discard)
 	name := flags.String("server", "", "")
@@ -53,10 +61,29 @@ func run(ctx context.Context, argv []string, in io.Reader, out io.Writer) error 
 		return nil
 	})
 	manual := flags.Bool("no-browser", false, "")
+	dryRun := flags.Bool("dry-run", false, "")
 	asJSON := flags.Bool("json", false, "")
 	words, guide, err := parseCommands(flags, argv)
 	if err != nil {
 		return err
+	}
+	if *dryRun && len(words) > 0 && words[0] != "init" && words[0] != "import" {
+		return errors.New("use --dry-run with kozar init or kozar import")
+	}
+	// Never decorate generated shell scripts or the MCP stdio stream.
+	if len(words) > 0 && words[0] == "completion" {
+		_, err = io.WriteString(out, completionScript(words[1]))
+		return err
+	}
+	dashboard := len(words) > 1 && words[0] == "serve" && (words[1] == "web" || words[1] == "remote")
+	bridge := len(words) > 0 && words[0] == "serve" && !dashboard
+	if file, ok := out.(*os.File); ok && !*asJSON && !bridge {
+		if logo := terminalBanner(file); logo != "" {
+			if _, err = io.WriteString(out, logo); err != nil {
+				return err
+			}
+			guide = strings.TrimPrefix(guide, banner)
+		}
 	}
 	if guide != "" {
 		_, err = io.WriteString(out, guide)
@@ -64,7 +91,22 @@ func run(ctx context.Context, argv []string, in io.Reader, out io.Writer) error 
 	}
 	cmd := words[0]
 	params := words[1:]
-	if cmd == "skill" {
+	if cmd == "init" || cmd == "import" {
+		invalid := len(params) > 1 || len(command) > 0
+		flags.Visit(func(f *flag.Flag) {
+			if f.Name != "config" && f.Name != "json" && f.Name != "dry-run" && !(cmd == "import" && (f.Name == "server" || f.Name == "local")) {
+				invalid = true
+			}
+		})
+		if invalid {
+			return fmt.Errorf("check your options with kozar %s -h", cmd)
+		}
+		return configureClient(ctx, cmd, params, clientOptions{local: *localOnly, path: *path, server: *name, dry: *dryRun, json: *asJSON}, in, out)
+	}
+	if dashboard {
+		return runDashboard(ctx, params, flags, command, *path, *manual, out, launchBrowser)
+	}
+	if cmd == "skills" {
 		var unsupported bool
 		flags.Visit(func(f *flag.Flag) {
 			if f.Name != "local" && f.Name != "json" {
@@ -72,12 +114,12 @@ func run(ctx context.Context, argv []string, in io.Reader, out io.Writer) error 
 			}
 		})
 		if unsupported || len(command) > 0 {
-			return errors.New("skill supports --local and --json. See kozar skill --help")
+			return fmt.Errorf("%s supports --local and --json. See kozar %s --help", cmd, cmd)
 		}
-		if !*asJSON {
-			out = humanWriter{out}
+		if len(params) > 1 || len(params) == 1 && params[0] != "install" && params[0] != "add" {
+			return errors.New("usage: kozar skills [install] [--local]")
 		}
-		return manageSkills(params, *localOnly, out)
+		return installGuide(*localOnly, *asJSON, out)
 	}
 	if *localOnly && cmd != "list" {
 		return errors.New("use --local with kozar mcp list")
@@ -125,8 +167,18 @@ func run(ctx context.Context, argv []string, in io.Reader, out io.Writer) error 
 			}
 		}
 		if cmd == "sync" {
-			if *name != "" || *endpoint != "" || *env != "" || *token != "" || *offset != 0 || len(command) > 0 {
-				return errors.New("sync uses KOZAR_URL and your saved servers. Run kozar mcp sync [once|clear]")
+			toolsMode := len(params) > 0 && params[0] == "tools"
+			if (*name != "" && !toolsMode) || *endpoint != "" || *env != "" || *token != "" || *offset != 0 || len(command) > 0 {
+				return errors.New("sync uses KOZAR_URL and your saved servers. Run kozar mcp sync [once|clear|tools]")
+			}
+			if toolsMode {
+				if len(params) == 1 {
+					return syncToolNames(ctx, *path, *name, *timeout, out, nil)
+				}
+				if len(params) == 2 && params[1] == "-" && *name != "" {
+					return syncToolNames(ctx, *path, *name, *timeout, out, in)
+				}
+				return errors.New("use kozar mcp sync tools or kozar mcp sync tools --server NAME - for a JSON array of tool names")
 			}
 			return syncDashboard(ctx, *path, params, out)
 		}
@@ -151,6 +203,11 @@ func run(ctx context.Context, argv []string, in io.Reader, out io.Writer) error 
 		if !remote {
 			t, err = reg.lookup(*name)
 			if err != nil {
+				if cmd == "serve" {
+					if match := closest(*name, commandChoices["serve"]); match != "" {
+						return fmt.Errorf("No saved server named %q. Did you mean %q?", *name, "kozar serve "+match)
+					}
+				}
 				return err
 			}
 		}
@@ -238,7 +295,7 @@ func manageTargets(path string, reg registry, cmd string, params []string, t tar
 		} else if len(params) != 1 {
 			return errors.New("usage: kozar mcp add NAME URL or kozar mcp add NAME -- CMD [ARGS]")
 		}
-		if t.TokenEnv == "KOZAR_TOKEN" {
+		if strings.EqualFold(t.TokenEnv, "KOZAR_TOKEN") {
 			return errors.New("KOZAR_TOKEN is reserved for the gateway")
 		}
 		if err := validateTarget(t); err != nil {

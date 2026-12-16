@@ -20,9 +20,19 @@ func plural(n int, word string) string {
 	return word + "s"
 }
 
-func clean(text string) string {
+func clean(text string) string { return terminalText(text, false) }
+
+// Preserve line breaks in tool results, but never terminal controls or
+// bidirectional overrides from an upstream server.
+func terminalText(text string, multiline bool) string {
+	if multiline {
+		text = strings.ReplaceAll(text, "\r\n", "\n")
+	}
 	return strings.Map(func(r rune) rune {
-		if unicode.IsControl(r) {
+		if multiline && (r == '\n' || r == '\t') {
+			return r
+		}
+		if unicode.IsControl(r) || r >= 0x600 && unicode.Is(unicode.Bidi_Control, r) {
 			return ' '
 		}
 		return r
@@ -56,10 +66,11 @@ func displayRemote(w io.Writer, servers []remoteServer, empty string) error {
 func display(w io.Writer, v any) error {
 	var rows [][2]string
 	switch value := v.(type) {
-	case []map[string]string:
+	case []serverSummary:
 		fmt.Fprintln(w, "Local MCP")
+		rows = make([][2]string, 0, len(value))
 		for _, s := range value {
-			rows = append(rows, [2]string{"  " + s["name"], s["transport"]})
+			rows = append(rows, [2]string{"  " + s.Name, s.Transport})
 		}
 		return table(w, serverHeading, rows, "  No saved MCP servers.")
 	case object:
@@ -78,6 +89,7 @@ func display(w io.Writer, v any) error {
 		_, err := fmt.Fprintf(w, "Connected to %s.\n", strings.TrimSpace(clean(value.Name+" "+value.Version)))
 		return err
 	case []*mcp.Tool:
+		rows = make([][2]string, 0, len(value))
 		for _, t := range value {
 			rows = append(rows, [2]string{t.Name, t.Description})
 		}
@@ -128,7 +140,7 @@ func display(w io.Writer, v any) error {
 		}
 		if len(value.Content) == 1 && value.StructuredContent == nil {
 			if t, ok := value.Content[0].(*mcp.TextContent); ok {
-				_, err := fmt.Fprintln(w, strings.ReplaceAll(t.Text, "\x1b", ""))
+				_, err := fmt.Fprintln(w, terminalText(t.Text, true))
 				return err
 			}
 		}

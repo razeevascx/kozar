@@ -4,17 +4,50 @@ import (
 	"errors"
 	"flag"
 	"fmt"
+	"os"
+	"strconv"
 	"strings"
 )
 
-const usage = `Kozar — manage MCP servers and run tools
+const banner = `
+░██     ░██
+░██    ░██
+░██   ░██    ░███████  ░█████████  ░██████   ░██░████
+░███████    ░██    ░██      ░███        ░██  ░███
+░██   ░██   ░██    ░██    ░███     ░███████  ░██
+░██    ░██  ░██    ░██  ░███      ░██   ░██  ░██
+░██     ░██  ░███████  ░█████████  ░█████░██ ░██
+
+`
+
+func terminalBanner(file *os.File) string {
+	info, err := file.Stat()
+	if err != nil || info.Mode()&os.ModeCharDevice == 0 {
+		return ""
+	}
+	if os.Getenv("NO_COLOR") != "" || os.Getenv("TERM") == "dumb" {
+		return banner
+	}
+	lines := strings.Split(strings.Trim(banner, "\n"), "\n")
+	for i, line := range lines {
+		// Fade from cornflower blue to Kozar's royal blue (#365ce6).
+		step := len(lines) - 1 - i
+		lines[i] = fmt.Sprintf("\x1b[38;2;%d;%d;%dm%s\x1b[0m", 54+10*step, 92+11*step, 230+4*step, line)
+	}
+	return "\n" + strings.Join(lines, "\n") + "\n\n"
+}
+
+const usage = banner + `Kozar — manage MCP servers and run tools
 
 Usage: kozar <group> <command> [options]
 
   auth       Sign in, check your session or sign out
+  completion Generate shell completion scripts
+  init       Add Kozar to your AI client
+  import     Copy existing MCP servers into Kozar
   mcp        Manage servers, check connections and sync the dashboard
-  serve      Run the gateway or a saved server over stdio
-  skill      Manage local SKILL.md files for AI agents
+  serve      Open a dashboard or run an MCP bridge
+  skills     Install the Kozar CLI guide for AI agents
   tools      List, search, inspect and call tools
   version    Show the installed version
 
@@ -24,7 +57,7 @@ Try:
   kozar mcp test demo
   kozar tools list --server demo
 
-Run "kozar <group> --help" to see its commands.
+Add -h or --help to any command for guidance.
 `
 
 const options = `
@@ -41,25 +74,35 @@ Options:
 Without a target, tool commands use the Kozar gateway.
 `
 
+const serveMenu = `Where would you like to view your MCP servers?
+
+  %[1]s serve web
+    View local and remote servers together on this computer.
+
+  %[1]s serve remote
+    Manage your connections in the Kozar dashboard.
+`
+
 var help = map[string]string{
-	"serve": `Usage: kozar serve [NAME] [--include NAME]
+	"init": `Usage: kozar init [CLIENT] [--config PATH] [--dry-run] [--json]
 
-Run the gateway over stdio, or pass a saved server name to serve it alone.
-Use --include repeatedly to add saved servers to the gateway.
+Add Kozar to an AI client. Run without a client to choose one.
+Existing servers stay in place. Restart the client and approve Kozar.
+` + clientHelp,
+	"import": `Usage: kozar import [CLIENT] [--config PATH] [--server NAME] [--local] [--dry-run] [--json]
+
+Copy trusted servers into your saved Kozar list. Use --server for one entry.
+Import syncs saved names and connection types to Connections. Use --local to skip sync.
+Review commands and arguments before importing. No server will start.
+` + clientHelp,
+	"completion": completionHelp,
+	"version":    "Usage: kozar version [--json]\nShow the installed version of Kozar.\n",
+	"skills": `Usage: kozar skills [install] [--local] [--json]
+
+Install the bundled Kozar guide at ~/.agents/skills/kozar/SKILL.md.
+Use --local to install in the current project instead.
 `,
-	"skill": `Usage: kozar skill <command> [--local] [--json]
-
-  list                 List installed agent skills
-  search QUERY         Search names and descriptions
-  show NAME            Read a skill's instructions
-  path [NAME]          Print the skills directory or a SKILL.md path
-  add PATH             Copy a local SKILL.md file from a file or directory
-  create NAME          Write a new SKILL.md template
-  remove NAME          Remove one SKILL.md and leave other files alone
-
-Defaults to ~/.agents/skills. Use --local for .agents/skills in the current directory.
-`,
-
+	"serve": serveMenu,
 	"auth": `Usage: kozar auth <command> [--json]
 
   login      Sign in through your browser. Add --no-browser to print the link instead
@@ -79,6 +122,8 @@ KOZAR_TOKEN takes precedence over a saved login. KOZAR_URL selects a gateway.
   servers                  List servers approved on the gateway
   serve [NAME]             Bridge a saved server, remote:NAME or the gateway over stdio
   serve --include NAME     Add a saved server to the gateway bridge (repeatable)
+  sync tools               Start saved servers and sync their tool names once
+  sync tools --server NAME -  Read a JSON list of tool names from stdin
   sync [once|clear]        Sync local server names and transports every 30 seconds
                            Use once for a single update or clear to remove the dashboard list
 ` + options,
@@ -109,7 +154,15 @@ func parseCommands(flags *flag.FlagSet, argv []string) ([]string, string, error)
 		if strings.HasPrefix(argv[0], "-") && argv[0] != "-" {
 			n := 1
 			key, _, inline := strings.Cut(strings.TrimLeft(argv[0], "-"), "=")
-			if flags.Lookup(key) != nil && key != "json" && key != "no-browser" && key != "local" && !inline && len(argv) > 1 {
+			if flags.Lookup(key) == nil {
+				names := []string{"help"}
+				flags.VisitAll(func(f *flag.Flag) { names = append(names, f.Name) })
+				if match := closest(key, names); match != "" {
+					return nil, "", fmt.Errorf("Unknown option. Did you mean --%s?", match)
+				}
+				return nil, "", errors.New("Unknown option. Run kozar -h to see available commands.")
+			}
+			if key != "dry-run" && key != "json" && key != "no-browser" && key != "local" && !inline && len(argv) > 1 {
 				n++
 			}
 			if err := flags.Parse(argv[:n]); err != nil {
@@ -128,36 +181,74 @@ func parseCommands(flags *flag.FlagSet, argv []string) ([]string, string, error)
 	if len(words) == 0 {
 		return nil, usage, nil
 	}
+	if len(words) > 1 && (words[0] == "init" || words[0] == "import") {
+		words[1] = clientChoice(words[1])
+		if _, err := strconv.Atoi(words[1]); err == nil {
+			return nil, "", fmt.Errorf("choose a client from 1 to 5. Run kozar %s -h to see the list", words[0])
+		}
+	}
+	if err := validateCommands(words); err != nil {
+		return nil, "", err
+	}
 	group := words[0]
+	if showHelp {
+		switch group {
+		case "list", "add", "remove", "test", "servers", "sync":
+			return nil, help["mcp"], nil
+		case "search", "schema", "call":
+			return nil, help["tools"], nil
+		}
+	}
+	if group == "completion" {
+		if showHelp || len(words) == 1 || words[1] == "help" {
+			return nil, completionHelp, nil
+		}
+		if len(words) != 2 || flags.NFlag() != 0 {
+			return nil, "", errors.New("Run kozar completion zsh or kozar completion bash.")
+		}
+		return words, "", nil
+	}
+	if group == "serve" && len(words) > 1 && (words[1] == "web" || words[1] == "remote") {
+		if showHelp || len(words) == 3 && words[2] == "help" {
+			if words[1] == "web" {
+				return nil, "Usage: kozar serve web [--config PATH] [--no-browser]\nOpen a local list of saved and remote MCP servers.\n", nil
+			}
+			return nil, "Usage: kozar serve remote\nOpen the hosted Connections dashboard.\n", nil
+		}
+		return words, "", nil
+	}
 	if group == "serve" && !showHelp && !(len(words) > 1 && words[1] == "help") {
 		words = append([]string{"mcp"}, words...)
 		group = "mcp"
 	}
-	if group == "skill" && !showHelp && len(words) == 1 {
-		return []string{"skill", "list"}, "", nil
+	if group == "skills" && !showHelp && (len(words) == 1 || words[1] != "help") {
+		return words, "", nil
 	}
 	guide, grouped := help[group]
+	if group == "serve" {
+		command := "kozar"
+		if os.Getenv("npm_lifecycle_event") == "cli:local" {
+			command = "bun run cli:local"
+		}
+		guide = fmt.Sprintf(serveMenu, command)
+	}
 	if group == "mcp" && len(words) == 1 && !showHelp {
 		return []string{"list"}, "", nil
 	}
-	if showHelp || grouped && (len(words) == 1 && group != "tools" || len(words) > 1 && words[1] == "help") {
+	if showHelp || grouped && (len(words) == 1 && group == "auth" || len(words) > 1 && words[1] == "help") {
 		if guide == "" {
 			guide = usage + options
 		}
 		return nil, guide, nil
 	}
-	if !grouped || len(words) == 1 || group == "auth" || group == "skill" {
+	if !grouped || len(words) == 1 || group == "init" || group == "import" || group == "auth" {
 		return words, "", nil
 	}
 	cmd := words[1]
 	switch group {
 	case "mcp":
-		switch cmd {
-		case "list", "add", "remove", "test", "serve", "sync", "servers":
-		case "rm":
+		if cmd == "rm" {
 			cmd = "remove"
-		default:
-			return nil, "", fmt.Errorf("unknown MCP command %q. See kozar mcp --help", cmd)
 		}
 		if (cmd == "test" || cmd == "serve") && len(words) == 3 {
 			if flags.Lookup("server").Value.String() != "" {
@@ -169,12 +260,8 @@ func parseCommands(flags *flag.FlagSet, argv []string) ([]string, string, error)
 			words = words[:2]
 		}
 	case "tools":
-		switch cmd {
-		case "list":
+		if cmd == "list" {
 			cmd = "tools"
-		case "schema", "search", "call":
-		default:
-			return nil, "", fmt.Errorf("unknown tools command %q. See kozar tools --help", cmd)
 		}
 	}
 	words[1] = cmd

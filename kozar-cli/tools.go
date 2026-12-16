@@ -79,15 +79,18 @@ func invoke(ctx context.Context, s *mcp.ClientSession, name string, args any, w 
 
 func arguments(raw string, in io.Reader) (map[string]json.RawMessage, error) {
 	const limit = 1 << 20
+	var data []byte
 	if raw == "-" {
-		data, err := io.ReadAll(io.LimitReader(in, limit+1))
+		var err error
+		data, err = io.ReadAll(io.LimitReader(in, limit+1))
 		if err != nil {
 			return nil, err
 		}
-		raw = string(data)
+	} else if len(raw) <= limit {
+		data = []byte(raw)
 	}
 	var args map[string]json.RawMessage
-	if len(raw) > limit || json.Unmarshal([]byte(raw), &args) != nil || args == nil {
+	if len(data) > limit || json.Unmarshal(data, &args) != nil || args == nil {
 		return nil, errors.New("pass one JSON object of at most 1 MiB. Use - to read it from stdin")
 	}
 	return args, nil

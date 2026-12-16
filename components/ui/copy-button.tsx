@@ -8,6 +8,8 @@ export function CopyButton({
   label = "Copy",
 }: Readonly<{ value: string; label?: string }>) {
   const [message, setMessage] = useState("");
+  const copied = message === "Copied";
+  const actionLabel = copied ? "Copied" : label;
   async function copy() {
     try {
       await navigator.clipboard.writeText(value);
@@ -18,13 +20,17 @@ export function CopyButton({
   }
   return (
     <span className="copy-control">
-      <Button variant="secondary" onClick={copy} disabled={!value}>
-        <Icon name={message === "Copied" ? "check" : "copy"} />
-        {message === "Copied" ? "Copied" : label}
+      <Button
+        variant="ghost"
+        className="size-11 p-0! hover:bg-foreground/10!"
+        aria-label={actionLabel}
+        title={actionLabel}
+        onClick={copy}
+        disabled={!value}
+      >
+        <Icon name={copied ? "check" : "copy"} />
       </Button>
-      {message && message !== "Copied" ? (
-        <output className="small muted">{message}</output>
-      ) : null}
+      <output className={copied ? "sr-only" : "small muted"}>{message}</output>
     </span>
   );
 }

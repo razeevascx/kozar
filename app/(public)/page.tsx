@@ -1,3 +1,4 @@
+import { FaqItems } from "./faq-items";
 import { publicMetadata, siteOrigin } from "@/lib/public-pages";
 import Link from "next/link";
 import * as motion from "motion/react-client";
@@ -93,7 +94,7 @@ const questions = [
     "How do I disconnect a client?",
     "Withdraw its OAuth authorization in Clerk or revoke its token in Agents under Custom AI. To stop sharing a server with every client, remove it from Connections.",
   ],
-];
+] as const;
 
 function Hero() {
   return (
@@ -270,21 +271,13 @@ function Questions() {
           <h2>Frequently asked questions.</h2>
           <Link
             className="mt-4 inline-block underline underline-offset-4"
-            href="/doc"
+            href="/doc/mcp"
           >
             Read the MCP setup guide
           </Link>
         </div>
         <div>
-          {questions.map(([question, answer]) => (
-            <details key={question} name="faq">
-              <summary>
-                {question}
-                <Plus size={20} />
-              </summary>
-              <p>{answer}</p>
-            </details>
-          ))}
+          <FaqItems questions={questions} />
         </div>
       </div>
     </section>

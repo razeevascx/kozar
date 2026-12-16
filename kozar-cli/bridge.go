@@ -9,7 +9,10 @@ import (
 	"time"
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
+	"golang.org/x/sync/errgroup"
 )
+
+const bridgeConcurrency = 4
 
 func newBridge() *mcp.Server {
 	return mcp.NewServer(&mcp.Implementation{Name: "kozar-cli", Version: version}, &mcp.ServerOptions{Logger: silent})
@@ -55,34 +58,27 @@ func registerTools(server *mcp.Server, s *mcp.ClientSession, tools []*mcp.Tool, 
 	return nil
 }
 
-func addSession(ctx context.Context, server *mcp.Server, s *mcp.ClientSession, prefix string, timeout time.Duration) error {
+func sessionTools(ctx context.Context, s *mcp.ClientSession, timeout time.Duration) ([]*mcp.Tool, error) {
 	initCtx, cancel := context.WithTimeout(ctx, timeout)
 	defer cancel()
-	tools, err := listTools(initCtx, s)
-	if err != nil {
-		return err
-	}
-	return registerTools(server, s, tools, prefix, false, timeout)
+	return listTools(initCtx, s)
 }
 
 func serve(ctx context.Context, s *mcp.ClientSession, timeout time.Duration) error {
 	server := newBridge()
-	if err := addSession(ctx, server, s, "", timeout); err != nil {
+	tools, err := sessionTools(ctx, s, timeout)
+	if err != nil {
+		return err
+	}
+	if err := registerTools(server, s, tools, "", false, timeout); err != nil {
 		return err
 	}
 	return server.Run(ctx, &mcp.StdioTransport{})
 }
 
 func serveRemote(ctx, initCtx context.Context, s *mcp.ClientSession, tools []*mcp.Tool, timeout time.Duration) error {
-	for i, item := range tools {
-		var schema mcp.Tool
-		if err := gatewayData(initCtx, s, "get_tool_schema", object{"name": item.Name}, &schema); err != nil {
-			return err
-		}
-		if schema.Name != item.Name {
-			return errors.New("gateway returned a mismatched tool schema")
-		}
-		tools[i] = &schema
+	if err := loadSchemas(initCtx, s, tools); err != nil {
+		return err
 	}
 	server := newBridge()
 	if err := registerTools(server, s, tools, "", true, timeout); err != nil {
@@ -103,18 +99,44 @@ func serveCombined(ctx context.Context, gateway target, reg registry, names []st
 			return err
 		}
 	}
-	for _, name := range append(names, "") {
-		t := gateway
+	// Discover independent servers in parallel, then register them in CLI order.
+	type result struct {
+		session *mcp.ClientSession
+		tools   []*mcp.Tool
+		err     error
+	}
+	targets := append(names, "")
+	results := make([]result, len(targets))
+	var group errgroup.Group
+	group.SetLimit(bridgeConcurrency)
+	for i, name := range targets {
+		group.Go(func() error {
+			t := gateway
+			if name != "" {
+				t = reg[name]
+			}
+			r := &results[i]
+			r.session, r.err = connect(ctx, t, name == "", timeout)
+			if r.err == nil {
+				r.tools, r.err = sessionTools(ctx, r.session, timeout)
+			}
+			// A failed server must not cancel discovery on the others.
+			return nil
+		})
+	}
+	group.Wait()
+	for i, name := range targets {
 		label, prefix := "gateway", ""
 		if name != "" {
-			t = reg[name]
-			label = name
-			prefix = "local." + name + "."
+			label, prefix = name, "local."+name+"."
 		}
-		s, err := connect(ctx, t, name == "", timeout)
+		r := results[i]
+		if r.session != nil {
+			defer r.session.Close()
+		}
+		err := r.err
 		if err == nil {
-			defer s.Close()
-			err = addSession(ctx, server, s, prefix, timeout)
+			err = registerTools(server, r.session, r.tools, prefix, false, timeout)
 		}
 		if err != nil {
 			fmt.Fprintf(os.Stderr, "kozar: %s unavailable: %v\n", label, err)
@@ -126,4 +148,32 @@ func serveCombined(ctx context.Context, gateway target, reg registry, names []st
 		return errors.New("no servers available for the bridge")
 	}
 	return server.Run(ctx, &mcp.StdioTransport{})
+}
+
+func loadSchemas(initCtx context.Context, s *mcp.ClientSession, tools []*mcp.Tool) error {
+	group, ctx := errgroup.WithContext(initCtx)
+	group.SetLimit(bridgeConcurrency)
+	for i, item := range tools {
+		if ctx.Err() != nil {
+			break
+		}
+		group.Go(func() error {
+			if err := ctx.Err(); err != nil {
+				return err
+			}
+			var schema mcp.Tool
+			if err := gatewayData(ctx, s, "get_tool_schema", object{"name": item.Name}, &schema); err != nil {
+				return err
+			}
+			if schema.Name != item.Name {
+				return errors.New("gateway returned a mismatched tool schema")
+			}
+			tools[i] = &schema
+			return nil
+		})
+	}
+	if err := group.Wait(); err != nil {
+		return err
+	}
+	return initCtx.Err()
 }

@@ -1,15 +1,17 @@
 .homeFrame {
   --night: #081029;
-  --nav-height: 66px;
   background: linear-gradient(var(--night) 0 120px, var(--background) 120px);
   --width: min(92%, 1152px);
 }
+.fullWidthFrame {
+  --nav-height: 66px;
+}
 @media (width < 40rem) {
-  .homeFrame {
+  .fullWidthFrame {
     --nav-height: 106px;
   }
 }
-.homeFrame > main {
+.fullWidthFrame > main {
   width: 100%;
   max-width: none;
   padding-inline: 0;

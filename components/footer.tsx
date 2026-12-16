@@ -12,6 +12,7 @@ const navLinks =
 const productLinks = [
   ["Apps", "/apps"],
   ["Docs", "/doc"],
+  ["CLI", "/doc/cli"],
   ["Features", "/#features"],
   ["How it works", "/#how-it-works"],
   ["Setup", "/#setup"],

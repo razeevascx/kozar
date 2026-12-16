@@ -21,11 +21,11 @@ export default function DashboardLayout({
   return (
     <ClerkProvider>
       <div
-        className={`${styles.workspace} ${controls.palette} flow-root overflow-x-clip md:grid md:grid-cols-[minmax(max-content,1fr)_minmax(0,80rem)_minmax(1rem,1fr)]`}
+        className={`${styles.workspace} ${controls.palette} flow-root overflow-x-clip md:grid md:grid-cols-[minmax(max-content,1fr)_minmax(0,var(--container-6xl))_minmax(1rem,1fr)]`}
       >
         <Toaster />
         <Sidebar />
-        <main className="@container mx-auto flex h-dvh w-[calc(100%-1rem)] max-w-7xl min-w-0 flex-col border-x-2 border-border md:w-full">
+        <main className="@container mx-auto flex h-dvh w-[calc(100%-1rem)] max-w-6xl min-w-0 flex-col border-x-2 border-border md:w-full">
           <DashboardToolbar />
           <div
             className={`${styles.scrollArea} min-h-0 flex-1 overflow-y-auto overscroll-contain px-3 pt-4 pb-10 sm:px-6 md:pt-6`}

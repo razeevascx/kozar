@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" type="image/png" href="{{.Icon}}">
+<title>Connections · Kozar</title>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ededf0,#0d0d0d);--panel:light-dark(#f8f8fa,#111);--border:light-dark(#e2e2e5,#292929);--face:light-dark(#fafafa,#242424);--card:light-dark(white,#171717);--track:light-dark(#e7e7eb,#171717);--muted:light-dark(#60616c,#b2b2bc);--shadow:0 1px 2px #0001,0 2px 5px -2px #0002;--ink:light-dark(#121212,#fafafa)}
+*{box-sizing:border-box}
+body{margin:0;overflow-x:clip;font:14px/1.5 Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:var(--bg);color:var(--ink)}
+main{max-width:1280px;margin:auto;border-inline:2px solid var(--border);background:var(--panel);min-height:100dvh}
+header,.row,nav,label,a,.tools,.status,.switch,button,.icon{display:flex;align-items:center}
+header{position:relative;gap:18px;padding:10px 24px 12px}
+header::after{content:"";position:absolute;bottom:0;left:calc(50% - 50vw);width:100vw;height:2px;background:var(--border)}
+svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.brand{display:flex;align-items:center;gap:9px;font-size:17px;letter-spacing:-.04em;font-weight:680}
+
+nav{gap:10px}
+label{flex:1;max-width:480px;margin:auto;padding:0 10px;border:1px solid var(--border);background:var(--card);border-radius:7px;color:var(--muted);gap:8px}
+kbd{white-space:nowrap;font:12px system-ui;padding:1px 5px;border:1px solid var(--border);border-radius:4px;background:var(--face)}
+label:focus-within kbd{display:none}
+input{background:none;border:0;font:inherit;width:100%;min-width:0;padding:7px 0;color:var(--ink);outline:none}
+:focus-visible:not(input),label:focus-within{outline:2px solid #365ce6;outline-offset:2px}
+.switch{background:var(--track);padding:3px;gap:2px;border-radius:8px;border:1px solid var(--border)}
+button,a{justify-content:center;color:var(--muted);border-radius:5px;cursor:pointer;background:none;border:none;width:31px;height:27px}
+button:hover,a:hover{color:var(--ink);background:var(--border)}
+[aria-pressed=true],a{background:linear-gradient(#ffffff0a,transparent),var(--face);box-shadow:inset 0 1px #ffffff16,0 0 0 1px light-dark(#ccc,#050505),0 2px 4px #0002;color:var(--ink)}
+a{width:34px;height:32px}
+section{padding:0 24px;margin-top:28px}section:last-of-type{padding-bottom:40px}
+h1,h2,h3,p{margin:0}
+h1{font-size:14px;letter-spacing:-.02em;border-left:1px solid var(--border);padding-left:16px}
+h2{font-size:18px;letter-spacing:-.025em;margin-bottom:12px;font-weight:600}
+h3{font-size:14px;letter-spacing:-.025em;overflow-wrap:anywhere;font-weight:600}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,22rem),28rem));gap:20px}
+.list .cards{grid-template-columns:100%;gap:10px}
+article{background:linear-gradient(#ffffff08,transparent 50%),var(--card);border:2px solid var(--border);border-radius:8px;box-shadow:var(--shadow);min-width:0}
+.row{padding:16px;gap:12px}
+.icon{width:40px;height:40px;flex:none;justify-content:center;border-radius:7px;background:var(--face);border:1px solid var(--border)}
+.icon svg{width:21px;height:21px}
+.badge,.status,footer,p{color:var(--muted);font-size:12px}
+.badge{display:inline-block;background:light-dark(#f4f4f5,#242424);padding:2px 8px;border-radius:6px;margin-top:4px}
+.status{margin-left:auto;white-space:nowrap;font-weight:500;gap:6px;border-radius:20px;padding:4px 9px;background:#10b98118;color:light-dark(#065f46,#6ee7b7)}
+.status:before{content:"";height:6px;width:6px;border-radius:50%;background:currentColor}
+footer{border-top:1px solid var(--border);padding:10px 16px;overflow-wrap:anywhere}
+.list article{display:flex;align-items:center;flex-wrap:wrap}
+.list .row{flex:1;min-width:min(100%,300px)}
+.list footer{border:0}
+p{font-size:14px}
+[hidden]{display:none}
+@media(prefers-reduced-motion:no-preference){article{animation:enter .26s ease-out} @keyframes enter{from{opacity:0;transform:translateY(5px)}}}
+@media(max-width:850px){header{flex-wrap:wrap;gap:10px;padding:10px 12px 12px}nav{margin-left:auto}label{order:3;flex-basis:100%;max-width:none}section{padding-inline:12px}.row{padding:12px;gap:9px}.cards{grid-template-columns:1fr}}
+@media(max-width:560px){h1,.brand span{display:none}.switch button{width:26px}nav{gap:7px}.status{font-size:11px}.row{flex-wrap:wrap}.row>div{flex:1;min-width:105px}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<div class="brand"><img src="{{.Icon}}" width="30" height="30" alt="Kozar"><span aria-hidden="true">Kozar</span></div>
+<h1>Connections</h1>
+<label><svg aria-hidden="true"><circle cx="7" cy="7" r="5.5"/><path d="m11 11 5 5"/></svg><input type="search" aria-label="Search servers" placeholder="Search servers" aria-keyshortcuts="Control+k Meta+k /"><kbd aria-hidden="true">Ctrl K</kbd><kbd aria-hidden="true">/</kbd></label>
+<nav aria-label="View options">
+<a href="" title="Refresh servers" aria-label="Refresh servers"><svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2 6M20 4v7h-7"/></svg></a>
+<div class="switch" id="layout">
+<button value="list" title="List view" aria-label="List view"><svg viewBox="0 0 20 20"><path d="M2 4h16M2 10h16M2 16h16"/></svg></button>
+<button value="grid" title="Grid view" aria-label="Grid view" aria-pressed="true"><svg viewBox="0 0 20 20" fill="currentColor"><path fill="currentColor" d="M3 3h5v5H3zM12 3h5v5h-5zM3 12h5v5H3zM12 12h5v5h-5z"/></svg></button>
+</div>
+<div class="switch" id="theme">
+<button value="light" title="Light theme" aria-label="Light theme"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1"/></svg></button>
+<button value="light dark" title="System theme" aria-label="System theme" aria-pressed="true"><svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M12 17v4m-4 0h8"/></svg></button>
+<button value="dark" title="Dark theme" aria-label="Dark theme"><svg viewBox="0 0 24 24"><path d="M21 13A9 9 0 1 1 11 3a8 8 0 0 0 10 10Z"/></svg></button>
+</div></nav>
+</header>
+<section>
+<h2>Local servers</h2>
+<div class="cards">
+{{range .Local}}
+<article><div class="row">
+<span class="icon"><svg viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="18" rx="3"/><path d="m6 8 4 4-4 4m7 0h5"/></svg></span>
+<div><h3>{{.Name}}</h3><span class="badge">Local MCP · {{if eq .Transport "http"}}HTTP{{else}}{{.Transport}}{{end}}</span></div>
+<span class="status">CLI online</span>
+</div></article>
+{{else}}<p>{{$.LocalMessage}}</p>{{end}}
+</div><p hidden>No matching local servers.</p>
+</section>
+<section>
+<h2>Remote servers</h2>
+<div class="cards">
+{{range .Remote}}
+<article><div class="row">
+<span class="icon"><svg viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="7" rx="2"/><rect x="2" y="14" width="20" height="7" rx="2"/><path d="M6 6.5h1M6 17.5h1"/></svg></span>
+<div><h3>{{.Name}}</h3><span class="badge">Remote MCP</span></div>
+</div><footer><code>remote:{{.Slug}}</code></footer></article>
+{{else}}<p>{{$.RemoteMessage}}</p>{{end}}
+</div><p hidden>No matching remote servers.</p>
+</section>
+</main>
+<script nonce="{{.Nonce}}">
+for(const group of document.querySelectorAll('.switch')){
+ function select(value){
+   for(const button of group.children) button.setAttribute('aria-pressed',button.value===value)
+   if(group.id==='layout') document.body.classList.toggle('list',value==='list')
+   else document.documentElement.style.colorScheme=value
+ }
+ for(const button of group.children) button.onclick=()=>{
+   select(button.value)
+   sessionStorage.setItem(group.id,button.value)
+ }
+ select(sessionStorage.getItem(group.id)||group.querySelector('[aria-pressed=true]').value)
+}
+const search=document.querySelector('input[type=search]')
+if (/Mac|iPhone|iPad/.test(navigator.platform)) document.querySelector('kbd').textContent='⌘ K'
+document.addEventListener('keydown',event=>{
+  if(event.defaultPrevented || event.isComposing || event.altKey || event.shiftKey) return
+  const shortcut=(event.ctrlKey || event.metaKey) && event.key.toLowerCase()==='k'
+  const slash=event.key==='/' && !event.ctrlKey && !event.metaKey
+  if(!shortcut && !(slash && !event.target.isContentEditable && !event.target.matches('input, textarea, select'))) return
+  event.preventDefault()
+  search.focus()
+  search.select()
+})
+search.oninput=event=>{
+ const query=event.target.value.trim().toLowerCase()
+ for(const section of document.querySelectorAll('section')){
+  const cards=section.querySelectorAll('article')
+  for(const card of cards)card.hidden=!card.textContent.toLowerCase().includes(query)
+  section.lastElementChild.hidden=!cards.length||!!section.querySelector('article:not([hidden])')
+ }
+}
+</script>
+</body></html>

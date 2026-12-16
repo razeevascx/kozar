@@ -108,7 +108,7 @@ func listServers(ctx context.Context, reg registry, timeout time.Duration, out i
 		}
 	} else {
 		for _, server := range remote {
-			rows = append(rows, map[string]string{"name": "remote:" + server.Slug, "transport": "gateway", "displayName": server.Name})
+			rows = append(rows, serverSummary{Name: "remote:" + server.Slug, Transport: "gateway", DisplayName: server.Name})
 		}
 		if writeErr := output(out, rows); writeErr != nil {
 			return writeErr
@@ -120,7 +120,25 @@ func listServers(ctx context.Context, reg registry, timeout time.Duration, out i
 	return nil
 }
 
-var connectionSuffix = regexp.MustCompile(`_[0-9a-f]{12}$`)
+var connectionSuffix = regexp.MustCompile(`^_[0-9a-f]{12}$`)
+
+func matchesSlug(slug, name string) bool {
+	// Match the display slug without allocating a copy for every server.
+	const suffixLen = 1 + 12 // underscore followed by 12 lowercase hex digits
+	i := len(slug) - suffixLen
+	fullMatch := strings.EqualFold(slug, name)
+	if i < 0 || slug[i] != '_' {
+		return fullMatch
+	}
+	shortMatch := strings.EqualFold(slug[:i], name)
+	if !shortMatch && !fullMatch {
+		return false
+	}
+	if connectionSuffix.MatchString(slug[i:]) {
+		return shortMatch
+	}
+	return fullMatch
+}
 
 func resolveRemote(servers []remoteServer, name string) (remoteServer, error) {
 	var matches []remoteServer
@@ -128,7 +146,7 @@ func resolveRemote(servers []remoteServer, name string) (remoteServer, error) {
 		if server.Slug == name {
 			return server, nil
 		}
-		if strings.EqualFold(server.Name, name) || strings.EqualFold(connectionSuffix.ReplaceAllString(server.Slug, ""), name) {
+		if strings.EqualFold(server.Name, name) || matchesSlug(server.Slug, name) {
 			matches = append(matches, server)
 		}
 	}

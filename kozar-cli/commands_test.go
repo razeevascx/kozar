@@ -77,3 +77,36 @@ func TestGatewayLoginLifecycle(t *testing.T) {
 	checkCLI(t, "KOZAR_TOKEN", "auth", "status")
 	checkCLI(t, "still set", "auth", "logout")
 }
+
+func TestHelpFlagsMatchAcrossCommands(t *testing.T) {
+	for _, cmd := range []string{"", "auth", "auth login", "auth logout", "auth status", "mcp", "mcp list", "mcp add", "mcp remove", "mcp rm", "mcp servers", "mcp test", "mcp sync", "mcp sync once", "mcp sync clear", "mcp serve", "serve", "serve web", "serve remote", "skills", "skills install", "skills add", "tools", "tools list", "tools search", "tools call", "tools schema", "version", "list", "add", "remove", "test", "servers", "sync", "search", "schema", "call"} {
+		t.Run(cmd, func(t *testing.T) {
+			var expected string
+			for _, option := range []string{"--help", "-h"} {
+				var out strings.Builder
+				if err := run(t.Context(), append(strings.Fields(cmd), option), strings.NewReader(""), &out); err != nil {
+					t.Fatal(err)
+				}
+				if out.Len() == 0 || expected != "" && expected != out.String() {
+					t.Fatalf("unexpected %s output: %q", option, out.String())
+				}
+				expected = out.String()
+			}
+		})
+	}
+}
+
+func TestCommandSuggestions(t *testing.T) {
+	for input, want := range map[string]string{
+		"toosl": "kozar tools", "skill": "kozar skills", "auth logni": "kozar auth login", "mcp lsit": "kozar mcp list", "mcp sync ocne": "kozar mcp sync once", "tools serach": "kozar tools search", "serve remtoe": "kozar serve remote", "serve wbe": "kozar serve web", "skills instal": "kozar skills install", "tools list --sever demo": "--server", "login": "kozar auth login", "mcp nonsense": "kozar mcp -h", "tools clal SECRET": "kozar tools call",
+	} {
+		t.Run(input, func(t *testing.T) {
+			var out strings.Builder
+			args := append(strings.Fields(input), "--config", filepath.Join(t.TempDir(), "servers.json"))
+			err := run(t.Context(), args, strings.NewReader(""), &out)
+			if err == nil || !strings.Contains(err.Error(), want) || strings.Contains(err.Error(), "SECRET") || out.Len() != 0 {
+				t.Fatalf("%s: %v %s", input, err, out.String())
+			}
+		})
+	}
+}

@@ -20,6 +20,32 @@ kozar --help
 
 Run `kozar auth --help`, `kozar mcp --help` or `kozar tools --help` for group-specific help. Results default to readable text. Add `--json` for scripts. Existing flat commands remain aliases. The stdio bridge always uses MCP protocol messages.
 
+## Set up an AI client or import its servers
+
+Run `kozar init` to choose a client. Kozar adds its HTTP gateway to the client’s MCP settings. Restart the client, enable Kozar and approve access when prompted. No gateway token is written to the file. If a different Kozar connection already exists, setup stops.
+
+Run `kozar import` to choose a client and copy its supported servers into Kozar on this computer. Import leaves the source file alone and never starts a server. When signed in, a successful import updates Connections once with the names and connection types of all saved servers. Use `kozar import --local` to skip that update. Run `kozar mcp sync once` to publish an existing list. Use `--dry-run` to preview either operation.
+
+```sh
+kozar init cursor --dry-run
+kozar init cursor
+kozar import cursor --dry-run
+kozar import cursor --server files
+kozar mcp list --local
+```
+
+| Client   | Default settings                                    |
+| -------- | --------------------------------------------------- |
+| `cursor` | `~/.cursor/mcp.json`                                |
+| `claude` | Claude Code in the current project at `.mcp.json`   |
+| `vscode` | Current project at `.vscode/mcp.json`               |
+| `gemini` | `~/.gemini/settings.json`                           |
+| `codex`  | `$CODEX_HOME/config.toml` or `~/.codex/config.toml` |
+
+For these two commands, `--config PATH` selects the client file. For example, run `kozar import --config ./mcp.json` for a file containing `mcpServers`. Use plain JSON without comments or trailing commas, or Codex TOML. JSON files may be reformatted by setup.
+
+Only import configurations you trust. Check command arguments for private values because they are saved as written. Import skips duplicate names, disabled entries, the Kozar gateway, embedded environment settings, headers and unsupported options. Use `kozar mcp add` with `--token-env` or `--env` to configure credentials separately.
+
 ## Sign in
 
 Run `kozar auth login`, match the code in your browser with the code in your terminal, and choose Approve. If the browser does not open, run `kozar auth login --no-browser` and open the printed link. Kozar verifies the token before saving it in your OS keyring for that gateway.
@@ -130,6 +156,30 @@ Run `go test -race ./...` and `go vet ./...` from this directory. Integration te
 
 Sign in with `kozar auth login` or set `KOZAR_TOKEN`. Use one token per machine because each sync replaces the inventory for that token. For self-hosting, set `KOZAR_URL` to the public Next.js MCP endpoint and apply the database schema with `bun run db:migrate` from the repository root.
 
-Run `kozar mcp sync` while you want live updates. The CLI reads saved stdio and loopback HTTP targets every 30 seconds and sends their names and transport types. Overview and Connections refresh every 30 seconds while visible. The CLI appears offline after 90 seconds without a check-in. This status measures sync activity only. Test an individual server with `kozar mcp test demo`.
+Run `kozar mcp sync` while you want live updates. The CLI sends the names and connection types of all saved servers every 30 seconds, including external HTTP servers. External entries appear under **Remote servers**. Their URLs, credentials and commands stay on the device. Overview and Connections refresh every 30 seconds while visible. The CLI appears offline after 90 seconds without a check-in. This status measures sync activity only. Test an individual server with `kozar mcp test demo`.
 
 Use `kozar mcp sync once` for a single snapshot. Stop ongoing sync with Ctrl+C before running `kozar mcp sync clear` to remove the saved dashboard inventory. Sync never starts commands or makes local tools callable through the hosted gateway.
+
+## View MCP servers
+
+Run `kozar serve web` to open a read-only page on this computer. Refresh the page to reload saved and remote servers. If you're signed out, run `kozar auth login` in another terminal and refresh. Press Ctrl+C to stop the page. Use `--no-browser` to print the link without opening it.
+
+Run `kozar serve remote` to open Connections on the active Kozar site. The default site is kozar.razeev.com. If you set `KOZAR_URL`, the browser uses its origin.
+
+For saved servers named `web` or `remote`, use `kozar serve --server web` or `kozar serve --server remote` to start the stdio bridge.
+
+## Give your AI agent the Kozar guide
+
+Run `kozar skills` to install the bundled guide at `~/.agents/skills/kozar/SKILL.md`. Use `kozar skills --local` to install it under the current project's `.agents/skills` instead. The installer preserves existing files.
+
+The guide teaches agents to find the tools available to your account, inspect their schemas, and call them with JSON input. It contains no credentials or saved server data.
+
+## Complete commands with Tab
+
+With `kozar` on your PATH, run the line for your shell.
+
+- Zsh — `source <(kozar completion zsh)`
+- Bash — `eval "$(kozar completion bash)"`
+
+Add the same line to `~/.zshrc` or `~/.bashrc` to enable it in future terminals.
+Type `kozar mcp li` and press Tab to complete `list`. Try `kozar serve web --no` for `--no-browser`.

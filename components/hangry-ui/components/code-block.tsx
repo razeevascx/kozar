@@ -21,6 +21,7 @@ import hljs from "highlight.js/lib/core";
 import javascript from "highlight.js/lib/languages/javascript";
 import typescript from "highlight.js/lib/languages/typescript";
 import bash from "highlight.js/lib/languages/bash";
+import powershell from "highlight.js/lib/languages/powershell";
 import css from "highlight.js/lib/languages/css";
 import xml from "highlight.js/lib/languages/xml";
 import python from "highlight.js/lib/languages/python";
@@ -30,7 +31,17 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "./tabs";
 
 hljs.registerLanguage("javascript", javascript);
 hljs.registerLanguage("typescript", typescript);
-hljs.registerLanguage("bash", bash);
+hljs.registerLanguage("bash", (api) => {
+  const language = bash(api);
+  // Bash leaves external commands, options and unquoted URLs unstyled.
+  language.contains.unshift(
+    { scope: "built_in", match: /\b(?:curl|kozar|sh)\b/ },
+    { scope: "attr", match: /(?<=\s)--?[a-zA-Z][\w-]*/ },
+    { scope: "string", match: /https?:\/\/[^\s"'|;&<>]+/ },
+  );
+  return language;
+});
+hljs.registerLanguage("powershell", powershell);
 hljs.registerLanguage("css", css);
 hljs.registerLanguage("xml", xml);
 hljs.registerLanguage("python", python);
@@ -298,7 +309,7 @@ const CodeBlockRenderer = memo(function CodeBlockRenderer({
         </code>
       ) : (
         <code
-          className="hljs min-w-max font-mono [&_.hljs-attr]:text-violet-700 dark:[&_.hljs-attr]:text-violet-300 [&_.hljs-comment]:text-muted-foreground [&_.hljs-keyword]:text-emerald-700 dark:[&_.hljs-keyword]:text-emerald-300 [&_.hljs-punctuation]:text-muted-foreground [&_.hljs-string]:text-blue-700 dark:[&_.hljs-string]:text-sky-300"
+          className="hljs min-w-max font-mono [&_.hljs-built\_in]:text-emerald-700 dark:[&_.hljs-built\_in]:text-emerald-300 [&_.hljs-type]:text-violet-700 dark:[&_.hljs-type]:text-violet-300 [&_.hljs-attr]:text-violet-700 dark:[&_.hljs-attr]:text-violet-300 [&_.hljs-comment]:text-muted-foreground [&_.hljs-keyword]:text-emerald-700 dark:[&_.hljs-keyword]:text-emerald-300 [&_.hljs-punctuation]:text-muted-foreground [&_.hljs-string]:text-blue-700 dark:[&_.hljs-string]:text-sky-300"
           // eslint-disable-next-line react/no-danger -- hljs-highlighted HTML
           dangerouslySetInnerHTML={{ __html: highlighted }}
         />
