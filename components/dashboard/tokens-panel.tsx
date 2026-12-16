@@ -9,7 +9,7 @@ import {
 import { formStyle, endpointStyle, errorStyle } from "./styles";
 import { useRouter } from "next/navigation";
 import { useTransition, useState, type SyntheticEvent } from "react";
-import { Button } from "@/components/ui/button";
+import { Button } from "@/components/hangry-ui/components/button";
 import { Card, CardHeader } from "@/components/ui/card";
 import { CopyButton } from "@/components/ui/copy-button";
 import { Icon } from "@/components/ui/icon";

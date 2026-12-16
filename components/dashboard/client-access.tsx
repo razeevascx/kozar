@@ -10,7 +10,7 @@ import {
   readPermissions,
   type ServerChoice,
 } from "./permission-fields";
-import { Button } from "@/components/ui/button";
+import { Button } from "@/components/hangry-ui/components/button";
 
 type Props = {
   clientId: string;

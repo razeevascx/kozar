@@ -5,7 +5,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import type { PublicConnection } from "@/lib/connections/types";
 import { toast } from "@/components/hangry-ui/components/toast-store";
-import { Button } from "@/components/ui/button";
+import { Button } from "@/components/hangry-ui/components/button";
 import { ConnectionDialog, type ConnectionPreset } from "./connection-form";
 
 export function AddServer({

@@ -4,7 +4,7 @@ import { entry } from "@/components/ui/entry";
 import type { ComponentProps } from "react";
 
 const cardStyles =
-  "min-w-0 overflow-hidden rounded-md border-2 border-border bg-card text-card-foreground";
+  "min-w-0 overflow-hidden rounded-md card-surface text-card-foreground";
 
 export function Card({ className = "", ...props }: ComponentProps<"section">) {
   return <section className={`${cardStyles} ${className}`} {...props} />;

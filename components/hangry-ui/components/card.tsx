@@ -28,9 +28,9 @@ const Card = memo(function Card({
 }: CardProps) {
   const hasLegacyContent = Boolean(title || description || footer);
   const classes = cn(
-    "group/card flex w-full max-w-sm flex-col rounded-md surface-raised text-base leading-7",
+    "group/card flex w-full max-w-sm flex-col rounded-md card-surface text-base leading-7",
     "outline-ring focus-visible:outline-(length:--focus-ring-width,2px) focus-visible:outline-offset-(--focus-ring-offset,2px)",
-    "[a&]:transition-colors [a&]:duration-(--duration-fast,150ms) [a&]:ease-out [a&]:hover:[--surface-bottom:var(--muted)] motion-reduce:transition-none",
+    "[a&]:transition-colors [a&]:duration-(--duration-fast,150ms) [a&]:ease-out [a&]:hover:border-foreground/15 motion-reduce:transition-none",
     cardSizes[size],
     className,
   );

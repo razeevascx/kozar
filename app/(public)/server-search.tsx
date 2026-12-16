@@ -1,4 +1,5 @@
 "use client";
+import { Button } from "@/components/hangry-ui/components/button";
 
 import * as motion from "motion/react-client";
 import { entry } from "@/components/ui/entry";
@@ -56,13 +57,14 @@ export function ServerSearch() {
           }}
           onFocus={() => setDismissed(false)}
         />
-        <button
+        <Button
           type="submit"
           aria-label="Browse matching servers"
-          className="raised-button grid size-11 shrink-0 place-items-center rounded-md bg-zinc-950 text-white hover:opacity-85"
+          variant="secondary"
+          className="size-11 shrink-0 p-0!"
         >
           <ArrowRight size={21} />
-        </button>
+        </Button>
       </div>
       {!dismissed && query.trim() ? (
         <div className="absolute inset-x-0 top-full z-20 mt-2 hidden max-h-64 overflow-auto rounded-md border-2 border-zinc-200 bg-white p-2 shadow-xl group-focus-within:block">

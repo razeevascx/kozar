@@ -221,8 +221,7 @@ export const Sheet = memo(function Sheet({
         >
           <Button
             type="button"
-            variant="ghost"
-            data-button-variant="secondary"
+            variant="secondary"
             aria-label="Close sheet"
             onClick={() => void closeSheet()}
             className="absolute top-3 right-3 z-10 size-9 min-h-9! p-0!"

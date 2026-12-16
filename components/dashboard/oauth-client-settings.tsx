@@ -3,7 +3,7 @@ import { ConnectionModal } from "./connection-menu";
 import { OAuthClientFields } from "./oauth-client-fields";
 import { formStyle, errorStyle } from "./styles";
 import { useState, type SyntheticEvent } from "react";
-import { Button } from "@/components/ui/button";
+import { Button } from "@/components/hangry-ui/components/button";
 import { apiRequest, errorMessage } from "./api";
 
 export function OAuthClientSettings({

@@ -1,6 +1,6 @@
 import { Brand } from "@/components/brand";
 import { Card } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
+import { Button } from "@/components/hangry-ui/components/button";
 import { Icon } from "@/components/ui/icon";
 
 export function SetupState({ missing }: Readonly<{ missing: string[] }>) {

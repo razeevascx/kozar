@@ -206,19 +206,6 @@
   margin-top: 24px;
   font-size: 18px;
 }
-.button {
-  display: inline-flex;
-  align-items: center;
-  gap: 12px;
-  margin-top: 30px;
-  padding: 11px 18px;
-  border-radius: var(--radius-md);
-  background-color: var(--primary);
-  color: var(--primary-foreground);
-}
-.button:hover {
-  opacity: 0.85;
-}
 .map {
   background: radial-gradient(ellipse, #365ce638, transparent 68%);
   padding: 34px 0;

@@ -2,7 +2,7 @@ import { auth } from "@clerk/nextjs/server";
 import { categories } from "@/lib/apps/catalog";
 import { AppCatalog } from "@/components/apps/catalog";
 import { Suspense } from "react";
-import { Button } from "@/components/ui/button";
+import { Button } from "@/components/hangry-ui/components/button";
 import { AddServer } from "@/components/dashboard/add-server";
 import type { ConnectionPreset } from "@/components/dashboard/connection-form";
 import { listConnections } from "@/lib/connections/store";

@@ -2,7 +2,7 @@
 import { OAuthClientFields } from "./oauth-client-fields";
 import { formStyle, errorStyle } from "./styles";
 import { useEffect, useRef, useState, type SyntheticEvent } from "react";
-import { Button } from "@/components/ui/button";
+import { Button } from "@/components/hangry-ui/components/button";
 import { Icon } from "@/components/ui/icon";
 import { apiRequest, errorMessage } from "./api";
 

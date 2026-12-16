@@ -1,4 +1,5 @@
 "use client";
+import { Button } from "@/components/hangry-ui/components/button";
 
 // Command filtering and active-option behavior adapted from ui.razeev.com/r/command.json.
 import { useRouter } from "next/navigation";
@@ -231,15 +232,15 @@ function Commands({
             }
           }}
         />
-        <button
+        <Button
           type="button"
           onClick={close}
-          data-button-variant="secondary"
+          variant="secondary"
           aria-label="Close command palette"
-          className="grid size-8 place-items-center rounded-md hover:bg-muted"
+          className="size-8 min-h-8! p-0!"
         >
           <X size={16} />
-        </button>
+        </Button>
       </div>
       {/* eslint-disable-next-line jsx-a11y/prefer-tag-over-role -- The combobox keeps focus in its input while navigating rich command results. */}
       <div

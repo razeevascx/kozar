@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { Button } from "./button";
+import { Button } from "@/components/hangry-ui/components/button";
 import { Icon } from "./icon";
 
 export function CopyButton({

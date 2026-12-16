@@ -1,7 +1,7 @@
 import { useEffect, useRef, type ReactNode } from "react";
 import { KeyRound, Pencil, RefreshCw, Settings, Trash2, X } from "lucide-react";
 import type { PublicConnection } from "@/lib/connections/types";
-import { Button } from "@/components/ui/button";
+import { Button } from "@/components/hangry-ui/components/button";
 
 export type CardMode = "actions" | "details" | "settings" | "confirm" | "tools";
 export type Action = "test" | "authorize" | "remove";

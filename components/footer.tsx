@@ -1,15 +1,17 @@
+import { Button } from "@/components/hangry-ui/components/button";
 import { legal } from "./legal-links";
 import Link from "next/link";
 import { Brand } from "@/components/brand";
 
 const footerAction =
-  "flex-auto rounded-md px-2 py-3.5 text-center text-sm font-medium whitespace-nowrap sm:flex-none sm:text-base transition-[transform,background-color] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] sm:px-6";
+  "flex-auto px-2! py-3.5 text-center text-sm font-medium whitespace-nowrap sm:flex-none sm:text-base transition-[transform,background-color] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] sm:px-6";
 
 const navLinks =
   "flex items-center justify-center gap-6 text-sm text-muted-foreground [&_a:hover]:text-foreground [&_a:hover]:underline underline-offset-4";
 
 const productLinks = [
   ["Apps", "/apps"],
+  ["Docs", "/doc"],
   ["Features", "/#features"],
   ["How it works", "/#how-it-works"],
   ["Setup", "/#setup"],
@@ -60,21 +62,17 @@ export function Footer() {
             Bring your tools to every AI client.
           </h2>
           <div className="flex w-full gap-2 sm:w-auto sm:gap-3">
-            <Link
-              prefetch={false}
-              href="/dashboard"
-              className={`${footerAction} raised-button bg-primary text-primary-foreground hover:opacity-85`}
-            >
+            <Button prefetch={false} href="/dashboard" className={footerAction}>
               Get Started
-            </Link>
-            <Link
+            </Button>
+            <Button
               prefetch={false}
               href="/dashboard/connections"
-              data-button-variant="secondary"
+              variant="secondary"
               className={footerAction}
             >
               Connect a server
-            </Link>
+            </Button>
           </div>
         </div>
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-[2fr_1fr_1fr_1fr]">

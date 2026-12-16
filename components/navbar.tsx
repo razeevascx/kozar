@@ -1,5 +1,6 @@
 "use client";
 
+import { Button } from "@/components/hangry-ui/components/button";
 import * as motion from "motion/react-client";
 import { entry } from "@/components/ui/entry";
 import { Menu } from "@base-ui/react/menu";
@@ -9,9 +10,6 @@ import { legal } from "./legal-links";
 import Link from "next/link";
 import Logo from "@/components/ui/Logo";
 import { ThemeSwitcher } from "@/components/hangry-ui/components/theme-switcher";
-
-export const primaryLink =
-  "inline-flex min-h-11 items-center rounded-md raised-button bg-primary px-3 sm:px-5 text-sm font-medium text-primary-foreground transition-[transform,opacity] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] [@media(hover:hover)]:hover:opacity-85";
 
 export function Navbar() {
   return (
@@ -32,6 +30,9 @@ export function Navbar() {
             className="transition-colors hover:text-foreground"
           >
             Apps
+          </Link>
+          <Link href="/doc" className="transition-colors hover:text-foreground">
+            Docs
           </Link>
           <Menu.Root>
             <Menu.Trigger className="group flex h-8 items-center gap-1 transition-colors hover:text-foreground data-popup-open:text-foreground">
@@ -72,9 +73,9 @@ export function Navbar() {
         </nav>
         <div className="flex items-center gap-2 justify-self-end sm:gap-3">
           <ThemeSwitcher />
-          <Link className={primaryLink} prefetch={false} href="/dashboard">
+          <Button className="px-3! sm:px-5!" prefetch={false} href="/dashboard">
             Get Started
-          </Link>
+          </Button>
         </div>
       </div>
     </motion.header>
