@@ -5,7 +5,7 @@
 With Node.js 20 or later, install the local tarball from the repository root.
 
 ```sh
-npm install --global --offline --ignore-scripts ./kozar-cli/bin/kozar-0.3.0.tgz
+npm install --global --offline --ignore-scripts ./kozar-cli/bin/razeev.ascx-kozar-0.3.0.tgz
 kozar version
 ```
 
@@ -24,7 +24,7 @@ npm run pack:npm --workspace kozar-cli
 ```
 
 The packer checks each archive against the supplied `SHA256SUMS` and writes
-`kozar-cli/bin/kozar-<version>.tgz`. It also accepts a directory produced by
+`kozar-cli/bin/razeev.ascx-kozar-<version>.tgz`. It also accepts a directory produced by
 `scripts/package-go.sh cli` as an argument after `--`. It never publishes to npm.
 
 ## Build from source

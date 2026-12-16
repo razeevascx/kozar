@@ -66,7 +66,7 @@ jobs:
         if: env.VERSION != '' && matrix.target == 'cli'
         run: |
           python3 scripts/package-cli-npm.py dist
-          tarball="kozar-cli/bin/kozar-$VERSION.tgz"
+          tarball="kozar-cli/bin/razeev.ascx-kozar-$VERSION.tgz"
           npm install --offline --ignore-scripts --no-audit --no-fund --prefix "$RUNNER_TEMP/kozar-test" "$tarball"
           test "$("$RUNNER_TEMP/kozar-test/node_modules/.bin/kozar" version)" = "$VERSION"
           cp "$tarball" dist/

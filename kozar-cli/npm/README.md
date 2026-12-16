@@ -5,7 +5,7 @@ Connect AI clients to Kozar, inspect MCP tools, and run a local stdio bridge.
 Install globally with Node.js 20 or later.
 
 ```sh
-npm install -g kozar
+npm install -g @razeev.ascx/kozar
 ```
 
 Try these commands.

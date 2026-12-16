@@ -47,7 +47,7 @@ def main():
     parser.add_argument("assets", type=Path, nargs="?", default=OUTPUT / "npm-assets" / VERSION)
     args = parser.parse_args()
     manifest = {
-        "name": "kozar",
+        "name": "@razeev.ascx/kozar",
         "version": VERSION,
         "description": "Kozar CLI for MCP server connections, tool calls and stdio bridging",
         "bin": {"kozar": "kozar.mjs"},
@@ -72,7 +72,7 @@ def main():
             ["npm", "pack", "--offline", "--ignore-scripts", "--pack-destination", OUTPUT],
             cwd=package, check=True,
         )
-    print(OUTPUT / f"kozar-{VERSION}.tgz")
+    print(OUTPUT / f"razeev.ascx-kozar-{VERSION}.tgz")
 
 
 if __name__ == "__main__":
