@@ -1,5 +1,34 @@
 # Kozar CLI
 
+## Local npm package
+
+With Node.js 20 or later, install the local tarball from the repository root.
+
+```sh
+npm install --global --offline --ignore-scripts ./kozar-cli/bin/kozar-0.3.0.tgz
+kozar version
+```
+
+The tarball includes the macOS, Linux, and Windows binaries for x64 and ARM64.
+The launcher selects the matching executable and passes through arguments and standard streams.
+
+To rebuild from a published CLI release, run these commands from the repository root.
+They require GitHub CLI, Python 3, and npm.
+
+```sh
+version=$(cat kozar-cli/VERSION)
+gh release download "kozar-cli-v$version" --repo razeevascx/kozar \
+  --dir "kozar-cli/bin/npm-assets/$version" --skip-existing \
+  --pattern SHA256SUMS --pattern '*.tar.gz' --pattern '*.zip'
+npm run pack:npm --workspace kozar-cli
+```
+
+The packer checks each archive against the supplied `SHA256SUMS` and writes
+`kozar-cli/bin/kozar-<version>.tgz`. It also accepts a directory produced by
+`scripts/package-go.sh cli` as an argument after `--`. It never publishes to npm.
+
+## Build from source
+
 Use Go 1.27 or later. From the repository root, run the CLI tasks through Turborepo.
 
 ```sh

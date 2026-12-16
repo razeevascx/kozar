@@ -62,6 +62,14 @@ jobs:
       - name: Sign and verify binaries and checksums
         if: env.VERSION != ''
         run: bash scripts/sign-go.sh dist
+      - name: Pack and test the CLI npm tarball
+        if: env.VERSION != '' && matrix.target == 'cli'
+        run: |
+          python3 scripts/package-cli-npm.py dist
+          tarball="kozar-cli/bin/kozar-$VERSION.tgz"
+          npm install --offline --ignore-scripts --no-audit --no-fund --prefix "$RUNNER_TEMP/kozar-test" "$tarball"
+          test "$("$RUNNER_TEMP/kozar-test/node_modules/.bin/kozar" version)" = "$VERSION"
+          cp "$tarball" dist/
       - name: Publish GitHub release
         if: env.VERSION != ''
         env:

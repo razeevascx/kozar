@@ -3,6 +3,7 @@
   "private": true,
   "scripts": {
     "build": "go build -o bin/kozar .",
+    "pack:npm": "python3 ../scripts/package-cli-npm.py",
     "lint": "go vet ./...",
     "test": "go test ./..."
   }
