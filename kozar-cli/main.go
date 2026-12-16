@@ -14,43 +14,6 @@ import (
 	"time"
 )
 
-const usage = `kozar — use Kozar or a local MCP server
-
-Usage: kozar [options] command [arguments] [-- executable args...]
-
-  test                      Connect and show server identity
-  tools                     List advertised MCP tools with schemas
-  servers                   List approved servers on the Kozar gateway
-  search QUERY              Search available tools
-  schema NAME               Inspect a tool's input and output schema
-  call NAME [JSON|-]        Run a tool with an object or read JSON from stdin
-  serve                     Expose the selected tools to an MCP client via stdio
-  add NAME URL              Save a Streamable HTTP server
-  add NAME -- CMD [ARGS]    Save a trusted stdio server
-  sync [once|clear]         Publish local names and transports to your dashboard
-  list                      List saved targets and transports
-  remove NAME               Forget a saved target
-  version                   Print CLI version
-
-Options (before command):
-  --server NAME             Use a saved target
-  --url URL                 Connect directly to a Streamable HTTP server
-  --token-env NAME          Read a direct HTTP bearer token from this variable
-  --env NAMES               Pass comma-separated environment names to a child
-  --timeout DURATION        Request timeout (default 2m)
-  --offset N                Gateway search/servers page offset
-  --config PATH             Override the per-user servers.json file
-
-Without a target, use KOZAR_URL (default https://kozar.razeev.com/mcp)
-and a generated gateway token from KOZAR_TOKEN.
-
-Examples:
-  kozar tools -- ./my-mcp-server
-  kozar add demo http://127.0.0.1:3001/mcp
-  kozar --server demo call echo '{"text":"hello"}'
-  kozar search issues
-`
-
 func main() {
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt)
 	err := run(ctx, os.Args[1:], os.Stdin, os.Stdout)
@@ -79,25 +42,35 @@ func run(ctx context.Context, argv []string, in io.Reader, out io.Writer) error 
 			return errors.New("missing executable after --")
 		}
 	}
-	err := flags.Parse(argv)
-	if errors.Is(err, flag.ErrHelp) || len(argv) == 0 || flags.Arg(0) == "help" {
-		_, err = io.WriteString(out, usage)
-		return err
-	}
+	asJSON := flags.Bool("json", false, "")
+	words, guide, err := parseCommands(flags, argv)
 	if err != nil {
 		return err
 	}
-	cmd := flags.Arg(0)
+	if guide != "" {
+		_, err = io.WriteString(out, guide)
+		return err
+	}
+	cmd := words[0]
+	params := words[1:]
+	if !*asJSON {
+		out = humanWriter{out}
+	}
 	if cmd == "version" {
+		if *asJSON {
+			return output(out, object{"version": version})
+		}
 		_, err = fmt.Fprintln(out, version)
 		return err
 	}
-	if cmd == "" {
-		return errors.New("missing command, see kozar --help")
-	}
-	params := flags.Args()[1:]
 	if *timeout <= 0 || *offset < 0 {
 		return errors.New("invalid timeout or offset")
+	}
+	if cmd == "auth" {
+		if *name != "" || *endpoint != "" || *token != "" || *env != "" || *path != "" || *offset != 0 || len(command) > 0 {
+			return errors.New("auth uses KOZAR_URL and the OS keyring. See kozar auth --help")
+		}
+		return authenticate(ctx, params, out, *timeout, signIn)
 	}
 	t := target{URL: *endpoint, Command: command, TokenEnv: *token}
 	if *env != "" {
@@ -153,7 +126,7 @@ func run(ctx context.Context, argv []string, in io.Reader, out io.Writer) error 
 		}
 	case "call":
 		if len(params) < 1 || len(params) > 2 {
-			return errors.New("usage: kozar call NAME [JSON|-]")
+			return errors.New("usage: kozar tools call NAME [JSON|-]")
 		}
 	case "search", "schema":
 		if len(params) != 1 || strings.TrimSpace(params[0]) == "" {
@@ -198,7 +171,7 @@ func manageTargets(path string, reg registry, cmd string, params []string, t tar
 		if len(params) == 2 {
 			t.URL = params[1]
 		} else if len(params) != 1 {
-			return errors.New("usage: kozar add NAME URL or kozar add NAME -- CMD [ARGS]")
+			return errors.New("usage: kozar mcp add NAME URL or kozar mcp add NAME -- CMD [ARGS]")
 		}
 		if t.TokenEnv == "KOZAR_TOKEN" {
 			return errors.New("KOZAR_TOKEN is reserved for the gateway")
@@ -209,11 +182,11 @@ func manageTargets(path string, reg registry, cmd string, params []string, t tar
 		reg[name] = t
 	case "remove":
 		if len(params) != 1 || !exists {
-			return errors.New("expected one registered server name")
+			return errors.New("unknown server or missing name. Run kozar mcp list to see saved servers")
 		}
 		delete(reg, name)
 	default:
-		return errors.New("usage: kozar list")
+		return errors.New("usage: kozar mcp list")
 	}
 	if err := saveRegistry(path, reg); err != nil {
 		return err

@@ -2,9 +2,16 @@ module kozar-cli
 
 go 1.27.0
 
-require github.com/modelcontextprotocol/go-sdk v1.9.1
+require (
+	github.com/modelcontextprotocol/go-sdk v1.9.1
+	github.com/zalando/go-keyring v0.2.6
+	golang.org/x/term v0.40.0
+)
 
 require (
+	al.essio.dev/pkg/shellescape v1.5.1 // indirect
+	github.com/danieljoos/wincred v1.2.2 // indirect
+	github.com/godbus/dbus/v5 v5.1.0 // indirect
 	github.com/google/jsonschema-go v0.4.3 // indirect
 	github.com/segmentio/asm v1.1.3 // indirect
 	github.com/segmentio/encoding v0.5.4 // indirect

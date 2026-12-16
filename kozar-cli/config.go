@@ -122,7 +122,7 @@ func (reg registry) summary() []map[string]string {
 func (reg registry) lookup(name string) (target, error) {
 	t, ok := reg[name]
 	if !ok {
-		return target{}, fmt.Errorf("unknown server %q (see kozar list)", name)
+		return target{}, fmt.Errorf("unknown server %q (see kozar mcp list)", name)
 	}
 	return t, nil
 }

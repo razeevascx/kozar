@@ -50,15 +50,15 @@ func localEntries(path string) ([]localEntry, error) {
 
 func syncDashboard(ctx context.Context, path string, args []string, out io.Writer) error {
 	if len(args) > 1 || len(args) == 1 && args[0] != "once" && args[0] != "clear" {
-		return errors.New("usage: kozar sync [once|clear]")
+		return errors.New("usage: kozar mcp sync [once|clear]")
 	}
 	gateway := gatewayURL()
 	if err := validateTarget(target{URL: gateway}); err != nil {
 		return err
 	}
-	token := os.Getenv("KOZAR_TOKEN")
-	if token == "" {
-		return errors.New("set KOZAR_TOKEN before syncing")
+	token, err := gatewayToken(gateway)
+	if err != nil {
+		return err
 	}
 	u, _ := url.Parse(gateway)
 	endpoint := u.ResolveReference(&url.URL{Path: "/mcp/local"}).String()
@@ -99,7 +99,18 @@ func syncDashboard(ctx context.Context, path string, args []string, out io.Write
 			return fmt.Errorf("dashboard sync failed (HTTP %d)", res.StatusCode)
 		}
 		if previous != len(entries) {
-			fmt.Fprintf(out, "Synced %d local servers to Kozar.\n", len(entries))
+			if _, human := out.(humanWriter); human {
+				if len(entries) == 0 {
+					fmt.Fprintln(out, "Synced. No local servers are listed on the dashboard for this token.")
+				} else {
+					fmt.Fprintf(out, "Synced %d local %s to Kozar.\n", len(entries), plural(len(entries), "server"))
+				}
+				if previous < 0 && len(args) == 0 {
+					fmt.Fprintln(out, "Watching for changes every 30 seconds. Press Ctrl+C to stop.")
+				}
+			} else if err := output(out, object{"synced": len(entries)}); err != nil {
+				return err
+			}
 			previous = len(entries)
 		}
 		if len(args) > 0 {

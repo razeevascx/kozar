@@ -53,8 +53,14 @@ func transport(ctx context.Context, t target, gateway bool) (mcp.Transport, erro
 		return &mcp.CommandTransport{Command: cmd, TerminateDuration: time.Second}, nil
 	}
 	var token string
-	if t.TokenEnv != "" {
-		if !gateway && strings.EqualFold(t.TokenEnv, "KOZAR_TOKEN") {
+	if gateway {
+		var err error
+		token, err = gatewayToken(t.URL)
+		if err != nil {
+			return nil, err
+		}
+	} else if t.TokenEnv != "" {
+		if strings.EqualFold(t.TokenEnv, "KOZAR_TOKEN") {
 			return nil, errors.New("KOZAR_TOKEN is reserved for the gateway")
 		}
 		token = os.Getenv(t.TokenEnv)
@@ -62,8 +68,12 @@ func transport(ctx context.Context, t target, gateway bool) (mcp.Transport, erro
 			return nil, errors.New("set " + t.TokenEnv + " before connecting")
 		}
 	}
-	client := &http.Client{Transport: bearer{token, t.URL}, CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }, Timeout: 115 * time.Second}
-	return &mcp.StreamableClientTransport{Endpoint: t.URL, HTTPClient: client, MaxRetries: -1, DisableStandaloneSSE: true}, nil
+	return httpTransport(t.URL, token), nil
+}
+
+func httpTransport(endpoint, token string) mcp.Transport {
+	client := &http.Client{Transport: bearer{token, endpoint}, CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }, Timeout: 115 * time.Second}
+	return &mcp.StreamableClientTransport{Endpoint: endpoint, HTTPClient: client, MaxRetries: -1, DisableStandaloneSSE: true}
 }
 
 func connect(ctx context.Context, t target, isGateway bool, timeout time.Duration) (*mcp.ClientSession, error) {
@@ -71,6 +81,10 @@ func connect(ctx context.Context, t target, isGateway bool, timeout time.Duratio
 	if err != nil {
 		return nil, err
 	}
+	return openSession(ctx, tr, len(t.Command) > 0, timeout)
+}
+
+func openSession(ctx context.Context, tr mcp.Transport, stdio bool, timeout time.Duration) (*mcp.ClientSession, error) {
 	client := mcp.NewClient(&mcp.Implementation{Name: "kozar-cli", Version: version}, &mcp.ClientOptions{Logger: silent})
 	initCtx, cancel := context.WithTimeout(ctx, timeout)
 	defer cancel()
@@ -79,7 +93,7 @@ func connect(ctx context.Context, t target, isGateway bool, timeout time.Duratio
 		if ctx.Err() != nil {
 			return nil, ctx.Err()
 		}
-		if len(t.Command) > 0 {
+		if stdio {
 			return nil, errors.New("could not initialize the local stdio server, check the executable and arguments")
 		}
 		return nil, errors.New("could not initialize MCP, check the endpoint and authorization")

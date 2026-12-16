@@ -83,3 +83,28 @@ DROP POLICY IF EXISTS local_owner ON public.local_inventory;
 CREATE POLICY local_owner ON public.local_inventory FOR ALL TO kozar_runtime
   USING (user_id = nullif(current_setting('kozar.user_id', true), ''))
   WITH CHECK (user_id = nullif(current_setting('kozar.user_id', true), ''));
+
+CREATE TABLE IF NOT EXISTS public.cli_approvals (
+  challenge text PRIMARY KEY,
+  user_id text NOT NULL,
+  permissions jsonb,
+  expires_at timestamptz NOT NULL,
+  consumed boolean NOT NULL DEFAULT false
+);
+CREATE INDEX IF NOT EXISTS cli_expiry_idx ON public.cli_approvals(expires_at);
+ALTER TABLE public.cli_approvals ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.cli_approvals FORCE ROW LEVEL SECURITY;
+GRANT SELECT, INSERT, DELETE, UPDATE(consumed) ON public.cli_approvals TO kozar_runtime;
+DROP POLICY IF EXISTS cli_create ON public.cli_approvals;
+CREATE POLICY cli_create ON public.cli_approvals FOR INSERT TO kozar_runtime
+  WITH CHECK (user_id = nullif(current_setting('kozar.user_id', true), ''));
+DROP POLICY IF EXISTS cli_read ON public.cli_approvals;
+CREATE POLICY cli_read ON public.cli_approvals FOR SELECT TO kozar_runtime
+  USING (challenge = nullif(current_setting('kozar.cli_challenge', true), '') OR user_id = nullif(current_setting('kozar.user_id', true), ''));
+DROP POLICY IF EXISTS cli_claim ON public.cli_approvals;
+CREATE POLICY cli_claim ON public.cli_approvals FOR UPDATE TO kozar_runtime
+  USING (challenge = nullif(current_setting('kozar.cli_challenge', true), '') AND NOT consumed AND expires_at > now())
+  WITH CHECK (consumed AND challenge = nullif(current_setting('kozar.cli_challenge', true), ''));
+DROP POLICY IF EXISTS cli_cleanup ON public.cli_approvals;
+CREATE POLICY cli_cleanup ON public.cli_approvals FOR DELETE TO kozar_runtime
+  USING (expires_at <= now() AND user_id = nullif(current_setting('kozar.user_id', true), ''));

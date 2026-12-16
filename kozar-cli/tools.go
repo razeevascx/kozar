@@ -17,6 +17,9 @@ type object = map[string]any
 var toolError = errors.New("tool returned an error")
 
 func output(w io.Writer, v any) error {
+	if human, ok := w.(humanWriter); ok {
+		return display(human.Writer, v)
+	}
 	enc := json.NewEncoder(w)
 	enc.SetIndent("", "  ")
 	return enc.Encode(v)
