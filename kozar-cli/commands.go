@@ -27,7 +27,7 @@ Run "kozar <group> --help" to see its commands.
 
 const options = `
 Options:
-  --server NAME       Use a saved server
+  --server NAME       Use a saved name or remote:NAME
   --url URL           Connect to a Streamable HTTP endpoint
   --token-env NAME    Read a direct HTTP token from this variable
   --env NAMES         Pass comma-separated environment names to a child
@@ -42,23 +42,25 @@ Without a target, tool commands use the Kozar gateway.
 var help = map[string]string{
 	"auth": `Usage: kozar auth <command> [--json]
 
-  login      Sign in through your browser
+  login      Sign in through your browser. Add --no-browser to print the link instead
   status     Check the current gateway login
   logout     Remove the saved token from this device
 
-Run kozar auth login, check the code and approve access in your browser.
+Approve only if the code in your browser matches the one in this terminal.
 KOZAR_TOKEN takes precedence over a saved login. KOZAR_URL selects a gateway.
 `,
 	"mcp": `Usage: kozar mcp <command> [options]
 
-  list                     List servers saved on this machine
+  list [--local]           List saved and remote servers. Use --local to skip the gateway
   add NAME URL             Save a Streamable HTTP endpoint
   add NAME -- CMD [ARGS]   Save a trusted local stdio command
   remove NAME              Forget a saved server
   test [NAME]              Check the server or gateway connection
   servers                  List servers approved on the gateway
-  serve [NAME]             Bridge tools to a desktop client over stdio
-  sync [once|clear]        Sync local server names and transports
+  serve [NAME]             Bridge a saved server, remote:NAME or the gateway over stdio
+  serve --include NAME     Add a saved server to the gateway bridge (repeatable)
+  sync [once|clear]        Sync local server names and transports every 30 seconds
+                           Use once for a single update or clear to remove the dashboard list
 ` + options,
 	"tools": `Usage: kozar tools <command> [options]
 
@@ -87,7 +89,7 @@ func parseCommands(flags *flag.FlagSet, argv []string) ([]string, string, error)
 		if strings.HasPrefix(argv[0], "-") && argv[0] != "-" {
 			n := 1
 			key, _, inline := strings.Cut(strings.TrimLeft(argv[0], "-"), "=")
-			if flags.Lookup(key) != nil && key != "json" && !inline && len(argv) > 1 {
+			if flags.Lookup(key) != nil && key != "json" && key != "no-browser" && key != "local" && !inline && len(argv) > 1 {
 				n++
 			}
 			if err := flags.Parse(argv[:n]); err != nil {
@@ -108,6 +110,9 @@ func parseCommands(flags *flag.FlagSet, argv []string) ([]string, string, error)
 	}
 	group := words[0]
 	guide, grouped := help[group]
+	if group == "mcp" && len(words) == 1 && !showHelp {
+		return []string{"list"}, "", nil
+	}
 	if showHelp || grouped && (len(words) == 1 && group != "tools" || len(words) > 1 && words[1] == "help") {
 		if guide == "" {
 			guide = usage + options

@@ -4,7 +4,8 @@ import * as motion from "motion/react-client";
 import { entry } from "@/components/ui/entry";
 import { useState, useSyncExternalStore } from "react";
 import { useRouter } from "next/navigation";
-import { UserButton } from "@clerk/nextjs";
+import { ThemeSwitcher } from "@/components/hangry-ui/components/theme-switcher";
+import { AccountMenu } from "./account-controls";
 import {
   ChevronLeft,
   ChevronRight,
@@ -12,7 +13,6 @@ import {
   AlignJustify,
   Menu,
 } from "lucide-react";
-import { ThemeSwitcher } from "@/components/hangry-ui/components/theme-switcher";
 import styles from "./toolbar-controls.module.css";
 import { WorkspaceSearch } from "./workspace-search";
 
@@ -46,7 +46,7 @@ export function DashboardToolbar() {
     <motion.header
       {...entry()}
       data-layout={layout}
-      className={`${styles.toolbar} relative z-10 grid shrink-0 grid-cols-[1fr_auto] items-center gap-2 border-b px-2 py-2 min-[375px]:px-3 sm:px-6 @min-[640px]:grid-cols-[auto_minmax(0,1fr)_auto]`}
+      className={`${styles.toolbar} relative z-10 grid shrink-0 grid-cols-[1fr_auto] items-center gap-2 border-b-2 border-border px-2 py-2 min-[375px]:px-3 sm:px-6 @min-[640px]:grid-cols-[auto_minmax(0,1fr)_auto]`}
     >
       <div className="flex items-center gap-1">
         <button
@@ -110,9 +110,9 @@ export function DashboardToolbar() {
         <div className={styles.theme}>
           <ThemeSwitcher />
         </div>
-        <UserButton
-          appearance={{ elements: { userButtonTrigger: styles.avatar } }}
-        />
+        <div className="md:hidden">
+          <AccountMenu />
+        </div>
       </div>
     </motion.header>
   );

@@ -23,7 +23,13 @@ export async function POST(
     if (request.headers.has("origin") || request.headers.has("sec-fetch-site"))
       throw new ApiError("Use the Kozar CLI.", 403);
     if (action === "start")
-      return Response.json(createLogin(resource), { headers: privateHeaders });
+      return Response.json(
+        createLogin(
+          resource,
+          request.headers.get("Kozar-Code-Format") === "3-3",
+        ),
+        { headers: privateHeaders },
+      );
     if (action === "exchange") {
       const result = await claimLogin(resource, await request.json());
       return Response.json(result ?? { pending: true }, {

@@ -9,6 +9,16 @@
   border-color: #d3d3d8;
 }
 
+.toolbar::after {
+  content: "";
+  position: absolute;
+  inset-inline: -100vw;
+  bottom: -2px;
+  border-bottom: 2px solid;
+  border-color: inherit;
+  pointer-events: none;
+}
+
 :global(.dark) .toolbar {
   --toolbar-bg: #0d0d0d;
   --control-track: #171717;
@@ -21,8 +31,8 @@
 .shell,
 .toolbar .key,
 .theme button,
-.toolbar .avatar {
-  height: var(--control-size);
+.avatar {
+  height: var(--control-size, 40px);
   background: var(--control-track);
   border-radius: 9px;
   color: #55565c;
@@ -31,7 +41,7 @@
 :global(.dark) .shell,
 :global(.dark) .toolbar .key,
 :global(.dark) .theme button,
-:global(.dark) .toolbar .avatar {
+:global(.dark) .avatar {
   color: #969696;
 }
 
@@ -42,7 +52,7 @@
 
 .shell button,
 .shell span,
-.toolbar .avatar {
+.avatar {
   display: grid;
   place-items: center;
 }
@@ -58,21 +68,21 @@
 .shell span,
 .toolbar .key,
 .theme button,
-.toolbar .avatar {
+.avatar {
   transition:
     color 120ms,
     background-color 120ms,
     transform 100ms;
 }
 
-.toolbar .avatar,
+.avatar,
 .theme button,
 .toolbar button[popovertarget] {
-  width: var(--control-size);
+  width: var(--control-size, 40px);
   min-height: 0;
 }
 
-.toolbar .avatar :global(.cl-avatarBox) {
+.avatar :global(.cl-avatarBox) {
   width: 28px;
   height: 28px;
 }
@@ -124,7 +134,7 @@
   .shell label:hover span,
   .toolbar .key:hover,
   .theme button:hover,
-  .toolbar .avatar:hover {
+  .avatar:hover {
     background: #dcdce1;
     color: #24252a;
   }
@@ -135,7 +145,7 @@
   :global(.dark) .shell label:hover span,
   :global(.dark) .toolbar .key:hover,
   :global(.dark) .theme button:hover,
-  :global(.dark) .toolbar .avatar:hover {
+  :global(.dark) .avatar:hover {
     background: #222;
     color: #fafafa;
   }
@@ -146,7 +156,7 @@
   .shell label:active span,
   .key:active kbd,
   .theme button:active,
-  .toolbar .avatar:active,
+  .avatar:active,
   .toolbar button[popovertarget]:active {
     transform: scale(0.97);
   }

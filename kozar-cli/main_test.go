@@ -52,7 +52,7 @@ func TestSavedStdio(t *testing.T) {
 	if info, err := os.Stat(p); err != nil || info.Mode().Perm() != 0600 {
 		t.Fatal("expected private registry", err)
 	}
-	checkCLI(t, "stdio", "--config", p, "list")
+	checkCLI(t, "stdio", "--config", p, "list", "--local")
 	checkCLI(t, "echo", "--config", p, "--server", "demo", "schema", "echo")
 	checkCLI(t, "hello", "--config", p, "--server", "demo", "call", "echo", "-")
 	checkCLI(t, "demo", "--config", p, "remove", "demo")

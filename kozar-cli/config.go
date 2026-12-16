@@ -47,11 +47,11 @@ func validateTarget(t target) error {
 	}
 	u, err := url.Parse(t.URL)
 	if err != nil || u.Hostname() == "" || u.User != nil || strings.Contains(t.URL, "#") {
-		return errors.New("expected an MCP endpoint URL without userinfo or fragments")
+		return errors.New("enter a full MCP URL without embedded credentials or a # fragment")
 	}
 	loopback := isLoopback(u)
 	if u.Scheme != "https" && !(u.Scheme == "http" && loopback) {
-		return errors.New("HTTP is only allowed on loopback, use HTTPS for remote servers")
+		return errors.New("use HTTPS for remote servers. HTTP is allowed only on localhost or a loopback address")
 	}
 	return nil
 }
@@ -74,7 +74,7 @@ func loadRegistry(path string) (registry, error) {
 	}
 	var data registry
 	if json.Unmarshal(raw, &data) != nil || data == nil {
-		return nil, errors.New("invalid Kozar configuration")
+		return nil, errors.New("invalid server configuration. Check that servers.json contains a JSON object")
 	}
 	return data, nil
 }

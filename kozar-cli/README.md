@@ -22,7 +22,7 @@ Run `kozar auth --help`, `kozar mcp --help` or `kozar tools --help` for group-sp
 
 ## Sign in
 
-Generate a gateway token in [Agents](https://kozar.razeev.com/dashboard/agents) under Custom AI. Run `kozar auth login` and paste it at the hidden prompt. Kozar checks the token against the configured gateway before saving it in your OS keyring. Login also accepts a token on standard input. Never put a token in a command argument.
+Run `kozar auth login`, match the code in your browser with the code in your terminal, and choose Approve. If the browser does not open, run `kozar auth login --no-browser` and open the printed link. Kozar verifies the token before saving it in your OS keyring for that gateway.
 
 ```sh
 kozar auth login
@@ -31,6 +31,32 @@ kozar mcp servers
 ```
 
 Use `kozar auth logout` to forget the saved login for the current gateway. Revoking a token in Agents disables it everywhere. For automation or systems without a keyring, set `KOZAR_TOKEN`. It takes precedence over saved credentials and remains set until you unset it in your shell.
+
+## Local gateway
+
+Set `APP_URL=http://localhost:3000` in the root `.env.local` and start `bun run dev`. In another terminal, run these commands from the repository root. The local script targets `http://localhost:3000/mcp` for each command.
+
+```sh
+bun run --silent cli:local auth login
+bun run --silent cli:local auth status
+bun run --silent cli:local mcp servers
+```
+
+## Find and select servers
+
+Run `kozar mcp` or `kozar mcp list` to see saved targets and the remote connections available to your gateway login. This reads the server directory without starting saved commands. Use `kozar mcp list --local` for saved targets only, or `kozar mcp servers` for gateway connections only. If the gateway fails, the combined list still prints saved targets and reports the error.
+
+A saved `github` and a gateway connection called `remote:github` can coexist. Use the dashboard name after `remote:` (case-insensitive). If names overlap, use the full identifier from `kozar mcp list --json`. Use exact tool names from the tool list.
+
+```sh
+kozar mcp test remote:github
+kozar tools list --server remote:github
+kozar tools search issues --server remote:github
+kozar tools schema github_search --server remote:github
+kozar tools call github_search '{"query":"bug"}' --server remote:github
+```
+
+Remote requests use the gateway's existing permissions. Browser login grants discovery only. To run remote tools, use a gateway token with tool execution enabled. Manage remote connections in the dashboard. The CLI’s add and remove commands modify the local registry only.
 
 ## Local servers
 
@@ -89,7 +115,14 @@ Configure a stdio MCP client to launch the CLI with a saved target.
 }
 ```
 
-The bridge exposes one target's tools over stdio and opens no listening port. Restart it to refresh the tool list. For Kozar gateway tools, use `["mcp", "serve"]` and provide the gateway token in the client's environment.
+The bridge uses stdio and opens no listening port. Restart it to refresh the tool list. Choose one of these commands as the client launch command.
+
+- `kozar mcp serve demo` exposes one saved server.
+- `kozar mcp serve remote:github` exposes the selected connection's prefixed tools using schemas from the gateway.
+- `kozar mcp serve` exposes the gateway's search, schema and permitted call operations.
+- `kozar mcp serve --include demo --include files` also exposes those saved targets as `local.demo.TOOL` and `local.files.TOOL`. Each included command starts with your local permissions. Only include servers you trust. If a connection fails, the bridge reports it on stderr and keeps healthy connections available.
+
+Use the same OS keyring or pass `KOZAR_TOKEN` in the client's environment for gateway access. Local tool calls stay on this device.
 
 Run `go test -race ./...` and `go vet ./...` from this directory. Integration tests use temporary local servers.
 

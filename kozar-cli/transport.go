@@ -94,9 +94,9 @@ func openSession(ctx context.Context, tr mcp.Transport, stdio bool, timeout time
 			return nil, ctx.Err()
 		}
 		if stdio {
-			return nil, errors.New("could not initialize the local stdio server, check the executable and arguments")
+			return nil, errors.New("could not start the local MCP session. Check the executable, arguments and environment")
 		}
-		return nil, errors.New("could not initialize MCP, check the endpoint and authorization")
+		return nil, errors.New("could not connect to the MCP server. Check its URL and credentials")
 	}
 	return session, nil
 }

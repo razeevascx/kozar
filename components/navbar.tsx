@@ -73,6 +73,7 @@ export function Navbar() {
         </nav>
         <div className="flex items-center gap-2 justify-self-end sm:gap-3">
           <ThemeSwitcher />
+          <span aria-hidden="true" className="h-5 w-px shrink-0 bg-border" />
           <Button className="px-3! sm:px-5!" prefetch={false} href="/dashboard">
             Get Started
           </Button>

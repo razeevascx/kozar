@@ -6,6 +6,8 @@ import { loadEnvConfig } from "@next/env";
 loadEnvConfig(process.cwd());
 const store = await import("../lib/connections/store");
 const { database } = await import("../lib/db/client");
+const { createLogin } = await import("../lib/auth/cli-ticket");
+const { decideLogin, consumeLogin } = await import("../lib/auth/cli-approvals");
 const owner = `smoke_owner_${randomUUID()}`;
 const stranger = `smoke_stranger_${randomUUID()}`;
 const sql = database(owner);
@@ -13,20 +15,43 @@ const other = database(stranger);
 assert.throws(() => database(""), /verified database user/);
 const [security] = await sql`
   SELECT current_user AS role, row_security_active('connections') AS connections,
-    row_security_active('oauth_states') AS states, row_security_active('gateway_agents') AS agents
+    row_security_active('oauth_states') AS states, row_security_active('gateway_agents') AS agents,
+    row_security_active('cli_approvals') AS approvals
 `;
 assert.deepEqual(security, {
   role: "kozar_runtime",
   connections: true,
   states: true,
   agents: true,
+  approvals: true,
 });
+// Exercise the real exchange without issuing a Clerk key for a test user.
+const resource = "https://example.com/mcp";
+const login = createLogin(resource);
+assert.equal(await consumeLogin(resource, login), null);
+await decideLogin(owner, resource, { ticket: login.ticket, deny: true });
+assert.deepEqual(
+  await other`SELECT challenge FROM cli_approvals WHERE user_id = ${owner}`,
+  [],
+);
+await assert.rejects(consumeLogin(resource, login), {
+  status: 403,
+  message: "Sign-in declined.",
+});
+assert.equal(await consumeLogin(resource, login), null);
+const approved = createLogin(resource);
+const permissions = { servers: "all", runTools: false };
+await decideLogin(owner, resource, { ticket: approved.ticket, deny: false });
+const decision = await consumeLogin(resource, approved);
+assert.equal(decision?.userId, owner);
+assert.deepEqual(decision?.permissions, permissions);
+assert.equal(await consumeLogin(resource, approved), null);
 try {
   // eslint-disable-next-line sonarjs/no-duplicate-string -- test fixture secret
   const secret = "smoke-secret";
   const connection = await store.createConnection(owner, {
     name: "Ownership smoke test",
-    url: "https://example.com/mcp",
+    url: resource,
     authType: "api_key",
     credential: {
       apiKey: secret,
@@ -141,7 +166,7 @@ try {
   assert.equal(await store.getConnectionLogs(stranger, connection.id), null);
   const oauth = await store.createConnection(owner, {
     name: "OAuth smoke test",
-    url: "https://example.com/mcp",
+    url: resource,
     authType: "oauth",
     credential: null,
   });
@@ -316,7 +341,7 @@ try {
   assert.equal(await store.deleteConnection(owner, connection.id), true);
   assert.equal(await store.getConnection(owner, connection.id), null);
   console.log(
-    "Database smoke checks passed: row-level security, ownership, encryption, CRUD, OAuth expiry and replay protection.",
+    "Database smoke checks passed: row-level security, ownership, encryption, CRUD, CLI approvals, OAuth expiry and replay protection.",
   );
 } finally {
   await sql`DELETE FROM gateway_agents WHERE user_id = ${owner}`;

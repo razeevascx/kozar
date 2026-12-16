@@ -44,7 +44,7 @@ export function AppCatalog({
     <CatalogSections fullWidth={fullWidth}>
       <motion.nav
         {...entry()}
-        data-control-track="categories"
+        data-app-categories=""
         aria-label="App categories"
         className={cn("flex flex-wrap gap-2 py-4", inset)}
       >

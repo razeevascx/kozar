@@ -17,6 +17,8 @@ import (
 )
 
 func TestGroupedCommands(t *testing.T) {
+	keyring.MockInit()
+	t.Setenv("KOZAR_TOKEN", "")
 	path := filepath.Join(t.TempDir(), "servers.json")
 	checkCLI(t, "login", "auth", "--help")
 	checkCLI(t, "add NAME", "help", "mcp")

@@ -32,13 +32,13 @@ func listTools(ctx context.Context, s *mcp.ClientSession) ([]*mcp.Tool, error) {
 	for range 100 {
 		page, err := s.ListTools(ctx, params)
 		if err != nil {
-			return nil, errors.New("could not list MCP tools")
+			return nil, errors.New("could not list tools. Check the connection with kozar mcp test using the same server options")
 		}
 		if message, ok := page.Meta["kozar/permissions"].(string); ok && message != "" {
 			return nil, errors.New("approve this client in Kozar under Agents")
 		}
 		if len(page.Tools)+len(tools) > 10000 {
-			return nil, errors.New("too many tools")
+			return nil, errors.New("the server returned more than 10,000 tools")
 		}
 		for _, t := range page.Tools {
 			if t == nil || t.Name == "" {
@@ -55,7 +55,7 @@ func listTools(ctx context.Context, s *mcp.ClientSession) ([]*mcp.Tool, error) {
 		seen[page.NextCursor] = true
 		params.Cursor = page.NextCursor
 	}
-	return nil, errors.New("invalid MCP pagination")
+	return nil, errors.New("the server repeated a page or exceeded 100 pages of tools")
 }
 
 func invoke(ctx context.Context, s *mcp.ClientSession, name string, args any, w io.Writer, unwrap bool) error {
@@ -88,7 +88,7 @@ func arguments(raw string, in io.Reader) (map[string]json.RawMessage, error) {
 	}
 	var args map[string]json.RawMessage
 	if len(raw) > limit || json.Unmarshal([]byte(raw), &args) != nil || args == nil {
-		return nil, errors.New("arguments must be one JSON object up to 1 MiB")
+		return nil, errors.New("pass one JSON object of at most 1 MiB. Use - to read it from stdin")
 	}
 	return args, nil
 }
@@ -140,34 +140,7 @@ func execute(ctx context.Context, s *mcp.ClientSession, gateway bool, cmd string
 		}
 	}
 	if cmd == "schema" {
-		return fmt.Errorf("unknown tool %q", params[0])
+		return fmt.Errorf("unknown tool %q. Run kozar tools list with the same server options", params[0])
 	}
 	return output(w, matches)
-}
-
-// Expose the selected server's tools over stdio, without opening a public port.
-func serve(ctx context.Context, s *mcp.ClientSession, timeout time.Duration) error {
-	initCtx, cancel := context.WithTimeout(ctx, timeout)
-	tools, err := listTools(initCtx, s)
-	cancel()
-	if err != nil {
-		return err
-	}
-	server := mcp.NewServer(&mcp.Implementation{Name: "kozar-cli", Version: version}, &mcp.ServerOptions{Logger: silent})
-	for _, tool := range tools {
-		server.AddTool(tool, func(ctx context.Context, req *mcp.CallToolRequest) (*mcp.CallToolResult, error) {
-			callCtx, cancel := context.WithTimeout(ctx, timeout)
-			defer cancel()
-			args := req.Params.Arguments
-			if len(args) == 0 {
-				args = json.RawMessage("{}")
-			}
-			res, err := s.CallTool(callCtx, &mcp.CallToolParams{Name: tool.Name, Arguments: args})
-			if err != nil {
-				return nil, errors.New("upstream MCP request failed")
-			}
-			return res, nil
-		})
-	}
-	return server.Run(ctx, &mcp.StdioTransport{})
 }

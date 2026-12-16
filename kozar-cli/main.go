@@ -7,6 +7,7 @@ import (
 	"flag"
 	"fmt"
 	"io"
+	"net/url"
 	"os"
 	"os/signal"
 	"slices"
@@ -39,9 +40,19 @@ func run(ctx context.Context, argv []string, in io.Reader, out io.Writer) error 
 		command = argv[i+1:]
 		argv = argv[:i]
 		if len(command) == 0 {
-			return errors.New("missing executable after --")
+			return errors.New("provide the server command after --. Example: kozar tools list -- ./my-server")
 		}
 	}
+	localOnly := flags.Bool("local", false, "")
+	var include []string
+	flags.Func("include", "", func(name string) error {
+		if !namePattern.MatchString(name) || slices.Contains(include, name) {
+			return errors.New("provide a unique saved server name")
+		}
+		include = append(include, name)
+		return nil
+	})
+	manual := flags.Bool("no-browser", false, "")
 	asJSON := flags.Bool("json", false, "")
 	words, guide, err := parseCommands(flags, argv)
 	if err != nil {
@@ -53,6 +64,15 @@ func run(ctx context.Context, argv []string, in io.Reader, out io.Writer) error 
 	}
 	cmd := words[0]
 	params := words[1:]
+	if *localOnly && cmd != "list" {
+		return errors.New("use --local with kozar mcp list")
+	}
+	if len(include) > 0 && (cmd != "serve" || *name != "" || *endpoint != "" || len(command) > 0) {
+		return errors.New("use kozar mcp serve --include NAME to add a saved server to the gateway bridge")
+	}
+	if *manual && (cmd != "auth" || len(params) != 1 || params[0] != "login") {
+		return errors.New("use --no-browser only with kozar auth login")
+	}
 	if !*asJSON {
 		out = humanWriter{out}
 	}
@@ -64,20 +84,25 @@ func run(ctx context.Context, argv []string, in io.Reader, out io.Writer) error 
 		return err
 	}
 	if *timeout <= 0 || *offset < 0 {
-		return errors.New("invalid timeout or offset")
+		return errors.New("use a positive --timeout (for example, 30s) and an --offset of 0 or more")
 	}
 	if cmd == "auth" {
 		if *name != "" || *endpoint != "" || *token != "" || *env != "" || *path != "" || *offset != 0 || len(command) > 0 {
 			return errors.New("auth uses KOZAR_URL and the OS keyring. See kozar auth --help")
 		}
-		return authenticate(ctx, params, out, *timeout, signIn)
+		return authenticate(ctx, params, out, *timeout, func(ctx context.Context, u *url.URL) (string, error) { return signIn(ctx, u, *manual) })
 	}
 	t := target{URL: *endpoint, Command: command, TokenEnv: *token}
 	if *env != "" {
 		t.Env = strings.Split(*env, ",")
 	}
+	slug, remote := strings.CutPrefix(*name, "remote:")
+	if remote && (slug == "" || len(slug) > 128 || strings.TrimSpace(slug) != slug) {
+		return errors.New("use remote:SLUG from kozar mcp list")
+	}
 	manage := cmd == "add" || cmd == "list" || cmd == "remove"
-	if manage || cmd == "sync" || *name != "" {
+	var reg registry
+	if manage || cmd == "sync" || *name != "" && !remote || len(include) > 0 {
 		if *path == "" {
 			*path, err = configPath()
 			if err != nil {
@@ -86,11 +111,11 @@ func run(ctx context.Context, argv []string, in io.Reader, out io.Writer) error 
 		}
 		if cmd == "sync" {
 			if *name != "" || *endpoint != "" || *env != "" || *token != "" || *offset != 0 || len(command) > 0 {
-				return errors.New("sync uses the configured gateway and local registry")
+				return errors.New("sync uses KOZAR_URL and your saved servers. Run kozar mcp sync [once|clear]")
 			}
 			return syncDashboard(ctx, *path, params, out)
 		}
-		reg, err := loadRegistry(*path)
+		reg, err = loadRegistry(*path)
 		if err != nil {
 			return err
 		}
@@ -98,17 +123,24 @@ func run(ctx context.Context, argv []string, in io.Reader, out io.Writer) error 
 			if *name != "" || *endpoint != "" {
 				return errors.New("supply the target after add, not with --server or --url")
 			}
+			if cmd == "list" && !*localOnly && len(params) == 0 && len(command) == 0 && *token == "" && *env == "" {
+				return listServers(ctx, reg, *timeout, out)
+			}
 			return manageTargets(*path, reg, cmd, params, t, out)
 		}
+	}
+	if *name != "" {
 		if t.URL != "" || len(t.Command) > 0 || t.TokenEnv != "" || len(t.Env) > 0 {
 			return errors.New("--server cannot be combined with other target settings")
 		}
-		t, err = reg.lookup(*name)
-		if err != nil {
-			return err
+		if !remote {
+			t, err = reg.lookup(*name)
+			if err != nil {
+				return err
+			}
 		}
 	}
-	gateway := *name == "" && t.URL == "" && len(command) == 0
+	gateway := remote || *name == "" && t.URL == "" && len(command) == 0
 	if gateway {
 		if *token != "" || *env != "" {
 			return errors.New("use --url or a stdio command for custom credentials")
@@ -119,10 +151,16 @@ func run(ctx context.Context, argv []string, in io.Reader, out io.Writer) error 
 	switch cmd {
 	case "servers", "test", "serve", "tools":
 		if len(params) != 0 {
-			return errors.New("unexpected arguments")
+			if cmd == "tools" {
+				return errors.New("usage: kozar tools list [--server NAME]")
+			}
+			if cmd == "servers" {
+				return errors.New("usage: kozar mcp servers [--offset N]")
+			}
+			return fmt.Errorf("usage: kozar mcp %s [NAME]", cmd)
 		}
-		if cmd == "servers" && !gateway {
-			return errors.New("servers requires the Kozar gateway")
+		if cmd == "servers" && (!gateway || remote) {
+			return errors.New("kozar mcp servers lists gateway connections. Remove direct server options or run kozar mcp list for saved servers")
 		}
 	case "call":
 		if len(params) < 1 || len(params) > 2 {
@@ -130,12 +168,15 @@ func run(ctx context.Context, argv []string, in io.Reader, out io.Writer) error 
 		}
 	case "search", "schema":
 		if len(params) != 1 || strings.TrimSpace(params[0]) == "" {
-			return errors.New("expected one tool name or search query")
+			if cmd == "search" {
+				return errors.New(`usage: kozar tools search "search terms"`)
+			}
+			return errors.New("usage: kozar tools schema NAME")
 		}
 	default:
 		return fmt.Errorf("unknown command %q, see kozar --help", cmd)
 	}
-	if *offset != 0 && (!gateway || (cmd != "search" && cmd != "servers")) {
+	if *offset != 0 && (remote || !gateway || (cmd != "search" && cmd != "servers")) {
 		return errors.New("--offset is for gateway search or servers")
 	}
 	if cmd != "serve" {
@@ -143,17 +184,26 @@ func run(ctx context.Context, argv []string, in io.Reader, out io.Writer) error 
 		ctx, cancel = context.WithTimeout(ctx, *timeout)
 		defer cancel()
 	}
+	if len(include) > 0 {
+		return serveCombined(ctx, t, reg, include, *timeout)
+	}
 	s, err := connect(ctx, t, gateway, *timeout)
 	if err != nil {
 		return err
 	}
 	defer s.Close()
+	if remote {
+		return executeRemote(ctx, s, slug, cmd, params, in, out, *timeout)
+	}
 	return execute(ctx, s, gateway, cmd, params, in, out, *timeout, *offset)
 }
 
 func manageTargets(path string, reg registry, cmd string, params []string, t target, w io.Writer) error {
 	if cmd != "add" && (len(t.Command) > 0 || t.TokenEnv != "" || len(t.Env) > 0) {
 		return errors.New("unexpected target settings")
+	}
+	if cmd == "remove" && len(params) != 1 {
+		return errors.New("usage: kozar mcp remove NAME")
 	}
 	if cmd == "list" && len(params) == 0 {
 		return output(w, reg.summary())
@@ -166,7 +216,7 @@ func manageTargets(path string, reg registry, cmd string, params []string, t tar
 	switch cmd {
 	case "add":
 		if exists {
-			return errors.New("name already registered, remove it before replacing it")
+			return fmt.Errorf("%s is already saved. Choose another name or run kozar mcp remove %s first", name, name)
 		}
 		if len(params) == 2 {
 			t.URL = params[1]
@@ -181,8 +231,8 @@ func manageTargets(path string, reg registry, cmd string, params []string, t tar
 		}
 		reg[name] = t
 	case "remove":
-		if len(params) != 1 || !exists {
-			return errors.New("unknown server or missing name. Run kozar mcp list to see saved servers")
+		if !exists {
+			return fmt.Errorf("no saved server named %q. Run kozar mcp list to see saved servers", name)
 		}
 		delete(reg, name)
 	default:

@@ -92,21 +92,21 @@ func syncDashboard(ctx context.Context, path string, args []string, out io.Write
 			return nil
 		}
 		if err != nil {
-			return errors.New("dashboard sync failed, check KOZAR_URL and connectivity")
+			return errors.New("could not reach the dashboard. Check KOZAR_URL and your network connection")
 		}
 		res.Body.Close()
 		if res.StatusCode != http.StatusNoContent {
-			return fmt.Errorf("dashboard sync failed (HTTP %d)", res.StatusCode)
+			return fmt.Errorf("dashboard sync failed (HTTP %d). Check your session with kozar auth status", res.StatusCode)
 		}
 		if previous != len(entries) {
 			if _, human := out.(humanWriter); human {
 				if len(entries) == 0 {
-					fmt.Fprintln(out, "Synced. No local servers are listed on the dashboard for this token.")
+					fmt.Fprintln(out, "Synced 0 local servers. The dashboard list for this login is empty.")
 				} else {
 					fmt.Fprintf(out, "Synced %d local %s to Kozar.\n", len(entries), plural(len(entries), "server"))
 				}
 				if previous < 0 && len(args) == 0 {
-					fmt.Fprintln(out, "Watching for changes every 30 seconds. Press Ctrl+C to stop.")
+					fmt.Fprintln(out, "Syncing every 30 seconds. Press Ctrl+C to stop.")
 				}
 			} else if err := output(out, object{"synced": len(entries)}); err != nil {
 				return err

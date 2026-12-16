@@ -1,8 +1,8 @@
 import { auth } from "@clerk/nextjs/server";
+import { cacheLife } from "next/cache";
 import { Suspense } from "react";
-import { readLogin, loginCode } from "@/lib/auth/cli-ticket";
+import { readLogin } from "@/lib/auth/cli-ticket";
 import { gatewayConfig } from "@/lib/auth/gateway";
-import { serverChoices } from "@/lib/auth/client-permissions";
 import { Approval } from "./approval";
 
 export const metadata = {
@@ -10,7 +10,7 @@ export const metadata = {
   referrer: "no-referrer" as const,
 };
 
-type Props = { searchParams: Promise<{ ticket?: string }> };
+type Props = { readonly searchParams: Promise<{ ticket?: string }> };
 export default function LoginPage({ searchParams }: Props) {
   return (
     <Suspense fallback={<output>Loading sign-in request…</output>}>
@@ -19,8 +19,14 @@ export default function LoginPage({ searchParams }: Props) {
   );
 }
 
+async function getPreviewTime() {
+  "use cache";
+  cacheLife({ stale: 0, revalidate: 1, expire: 2 });
+  return Date.now();
+}
+
 async function RequestDetails({ searchParams }: Props) {
-  const { userId } = await auth.protect();
+  await auth.protect();
   const { ticket } = await searchParams;
   if (!ticket)
     return (
@@ -30,7 +36,11 @@ async function RequestDetails({ searchParams }: Props) {
     );
   let code;
   try {
-    code = loginCode(readLogin(ticket, gatewayConfig().resource).challenge);
+    code = readLogin(
+      ticket,
+      gatewayConfig().resource,
+      await getPreviewTime(),
+    ).code;
   } catch {
     return (
       <p>
@@ -39,12 +49,5 @@ async function RequestDetails({ searchParams }: Props) {
       </p>
     );
   }
-  return (
-    <Approval
-      key={ticket}
-      ticket={ticket}
-      code={code}
-      servers={await serverChoices(userId)}
-    />
-  );
+  return <Approval key={ticket} ticket={ticket} code={code} />;
 }

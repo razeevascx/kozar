@@ -87,15 +87,13 @@ func authenticate(ctx context.Context, args []string, out io.Writer, timeout tim
 	}
 	session, err := openSession(ctx, httpTransport(endpoint, token), false, timeout)
 	if err != nil {
-		return errors.New("could not verify your session. Run kozar auth login again")
+		return errors.New("could not verify your session. Check KOZAR_URL, your connection and your sign-in credentials")
 	}
 	session.Close()
 	if args[0] == "login" {
 		if err = keyring.Set(credentialService, endpoint, token); err != nil {
 			return errors.New("could not save your login. Unlock the OS keyring and try again")
 		}
-	}
-	if args[0] == "login" {
 		return message("Signed in to "+u.Host+". Run kozar mcp servers to see your servers.", true)
 	}
 	source := "OS keyring"

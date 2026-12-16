@@ -22,7 +22,7 @@
 .workspace > main {
   background: var(--workspace-panel);
 }
-.workspace > aside:not([data-collapsed="true"]) {
+.workspace > aside {
   background: var(--workspace-bg);
 }
 .workspace > aside,
@@ -150,23 +150,17 @@
   color: #aaa;
 }
 
-.workspace [data-control-track="categories"] {
-  gap: 4px;
-  padding: 4px;
-  margin-block: 12px;
-  border-radius: 9px;
+.scrollArea:has([data-app-categories]) {
+  padding-inline: 1rem;
+
+  @media (width >= 40rem) {
+    padding-inline: 1.5rem;
+  }
 }
 
 /* Keep the sidebar links raised individually without a filled outer well. */
 .workspace nav[aria-label="Workspace"] {
   background: transparent;
-}
-
-.workspace [data-control-track="categories"] a {
-  flex: 1 0 auto;
-  text-align: center;
-  background: transparent;
-  border: 0;
 }
 
 .workspace :is(aside button, [data-button-variant="ghost"]) {
@@ -206,8 +200,7 @@
     [data-control-track] a[aria-current],
     [role="option"][aria-selected="true"],
     [data-button-variant="ghost"][aria-expanded="true"],
-    [data-button-variant="ghost"][data-popup-open],
-    [data-control-track="categories"] a:focus
+    [data-button-variant="ghost"][data-popup-open]
   ) {
   background: var(--control-face);
   box-shadow: var(--control-shadow);
@@ -220,8 +213,7 @@
     [data-control-track] a[aria-current],
     [role="option"][aria-selected="true"],
     [data-button-variant="ghost"][aria-expanded="true"],
-    [data-button-variant="ghost"][data-popup-open],
-    [data-control-track="categories"] a:focus
+    [data-button-variant="ghost"][data-popup-open]
   ) {
   color: #f5f5f5;
 }

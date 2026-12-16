@@ -14,6 +14,7 @@ export default async function AppsPage() {
   const saved = listConnections(userId);
   return (
     <AppCatalog
+      fullWidth
       categories={categories}
       renderAction={(preset) => (
         <Suspense fallback={<Button disabled>Checking…</Button>}>
