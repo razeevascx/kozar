@@ -13,6 +13,8 @@ Usage: kozar <group> <command> [options]
 
   auth       Sign in, check your session or sign out
   mcp        Manage servers, check connections and sync the dashboard
+  serve      Run the gateway or a saved server over stdio
+  skill      Manage local SKILL.md files for AI agents
   tools      List, search, inspect and call tools
   version    Show the installed version
 
@@ -40,6 +42,24 @@ Without a target, tool commands use the Kozar gateway.
 `
 
 var help = map[string]string{
+	"serve": `Usage: kozar serve [NAME] [--include NAME]
+
+Run the gateway over stdio, or pass a saved server name to serve it alone.
+Use --include repeatedly to add saved servers to the gateway.
+`,
+	"skill": `Usage: kozar skill <command> [--local] [--json]
+
+  list                 List installed agent skills
+  search QUERY         Search names and descriptions
+  show NAME            Read a skill's instructions
+  path [NAME]          Print the skills directory or a SKILL.md path
+  add PATH             Copy a local SKILL.md file from a file or directory
+  create NAME          Write a new SKILL.md template
+  remove NAME          Remove one SKILL.md and leave other files alone
+
+Defaults to ~/.agents/skills. Use --local for .agents/skills in the current directory.
+`,
+
 	"auth": `Usage: kozar auth <command> [--json]
 
   login      Sign in through your browser. Add --no-browser to print the link instead
@@ -109,6 +129,13 @@ func parseCommands(flags *flag.FlagSet, argv []string) ([]string, string, error)
 		return nil, usage, nil
 	}
 	group := words[0]
+	if group == "serve" && !showHelp && !(len(words) > 1 && words[1] == "help") {
+		words = append([]string{"mcp"}, words...)
+		group = "mcp"
+	}
+	if group == "skill" && !showHelp && len(words) == 1 {
+		return []string{"skill", "list"}, "", nil
+	}
 	guide, grouped := help[group]
 	if group == "mcp" && len(words) == 1 && !showHelp {
 		return []string{"list"}, "", nil
@@ -119,7 +146,7 @@ func parseCommands(flags *flag.FlagSet, argv []string) ([]string, string, error)
 		}
 		return nil, guide, nil
 	}
-	if !grouped || len(words) == 1 || group == "auth" {
+	if !grouped || len(words) == 1 || group == "auth" || group == "skill" {
 		return words, "", nil
 	}
 	cmd := words[1]

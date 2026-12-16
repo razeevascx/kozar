@@ -64,6 +64,21 @@ func run(ctx context.Context, argv []string, in io.Reader, out io.Writer) error 
 	}
 	cmd := words[0]
 	params := words[1:]
+	if cmd == "skill" {
+		var unsupported bool
+		flags.Visit(func(f *flag.Flag) {
+			if f.Name != "local" && f.Name != "json" {
+				unsupported = true
+			}
+		})
+		if unsupported || len(command) > 0 {
+			return errors.New("skill supports --local and --json. See kozar skill --help")
+		}
+		if !*asJSON {
+			out = humanWriter{out}
+		}
+		return manageSkills(params, *localOnly, out)
+	}
 	if *localOnly && cmd != "list" {
 		return errors.New("use --local with kozar mcp list")
 	}
