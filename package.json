@@ -2,6 +2,9 @@
   "name": "kozar",
   "version": "0.1.0",
   "private": true,
+  "workspaces": [
+    "kozar-cli"
+  ],
   "scripts": {
     "release": "python3 scripts/release.py",
     "dev": "next dev",

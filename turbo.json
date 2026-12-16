@@ -2,6 +2,13 @@
   "$schema": "https://turbo.build/schema.json",
   "tasks": {
     "build": {
+      "outputs": ["bin/kozar"],
+      "env": ["GOOS", "GOARCH", "CGO_ENABLED", "GOFLAGS", "GOTOOLCHAIN"],
+      "passThroughEnv": ["GOCACHE", "GOMODCACHE", "GOPATH"]
+    },
+    "lint": { "passThroughEnv": ["GOCACHE", "GOMODCACHE", "GOPATH"] },
+    "test": { "passThroughEnv": ["GOCACHE", "GOMODCACHE", "GOPATH"] },
+    "//#build": {
       "inputs": ["$TURBO_DEFAULT$", ".env*"],
       "env": [
         "APP_URL",
@@ -9,6 +16,7 @@
         "DATABASE_URL",
         "ENCRYPTION_KEY",
         "MCP_ALLOWED_ORIGINS",
+        "KOZAR_MCP_*",
         "NEXT_PUBLIC_*"
       ],
       "outputs": [
@@ -19,7 +27,7 @@
         "!.next/trace*"
       ]
     },
-    "dev": {
+    "//#dev": {
       "cache": false,
       "persistent": true,
       "passThroughEnv": [
@@ -28,12 +36,13 @@
         "DATABASE_URL",
         "ENCRYPTION_KEY",
         "MCP_ALLOWED_ORIGINS",
+        "KOZAR_MCP_*",
         "NEXT_PUBLIC_*",
         "PORT"
       ]
     },
-    "lint": {},
-    "typecheck": {},
-    "test": { "inputs": ["$TURBO_DEFAULT$", ".env*"] }
+    "//#lint": {},
+    "//#typecheck": {},
+    "//#test": { "inputs": ["$TURBO_DEFAULT$", ".env*"] }
   }
 }
