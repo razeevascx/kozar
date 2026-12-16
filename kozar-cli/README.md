@@ -1,11 +1,20 @@
 # Kozar CLI
 
+## Install from npm
+
+With Node.js 20 or later, install the CLI globally.
+
+```sh
+npm install -g @razeev.ascx/kozar
+kozar version
+```
+
 ## Local npm package
 
 With Node.js 20 or later, install the local tarball from the repository root.
 
 ```sh
-npm install --global --offline --ignore-scripts ./kozar-cli/bin/razeev.ascx-kozar-0.3.0.tgz
+npm install --global --offline --ignore-scripts ./kozar-cli/bin/razeev.ascx-kozar-$(cat kozar-cli/VERSION).tgz
 kozar version
 ```
 
