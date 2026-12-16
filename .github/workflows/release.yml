@@ -1,6 +1,8 @@
 name: Release Go binaries
 
 on:
+  # Manual runs publish the current CLI release to GitHub Packages only.
+  workflow_dispatch:
   push:
     branches: [main]
     paths:
@@ -12,6 +14,7 @@ permissions:
 
 jobs:
   versions:
+    if: github.event_name == 'push'
     runs-on: ubuntu-latest
     outputs:
       cli: ${{ steps.check.outputs.cli }}
@@ -96,3 +99,48 @@ jobs:
       - name: Publish tested CLI tarball to npm
         if: env.VERSION != '' && matrix.target == 'cli'
         run: npm publish "./dist/razeev.ascx-kozar-$VERSION.tgz" --access public --ignore-scripts
+
+  github-packages:
+    needs: [versions, release]
+    if: >-
+      !cancelled() && github.ref == 'refs/heads/main' &&
+      (github.event_name == 'workflow_dispatch' ||
+       (needs.release.result == 'success' && needs.versions.outputs.cli != ''))
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          registry-url: https://npm.pkg.github.com
+          scope: '@razeevascx'
+          package-manager-cache: false
+      - name: Prepare the released CLI for GitHub Packages
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=$(cat kozar-cli/VERSION)
+          tarball="razeev.ascx-kozar-$version.tgz"
+          gh release download "kozar-cli-v$version" --pattern "$tarball" --dir "$RUNNER_TEMP"
+          cd "$RUNNER_TEMP"
+          tar -xzf "$tarball"
+          cd package
+          test "$(node -p 'require("./package.json").version')" = "$version"
+          npm pkg set name=@razeevascx/kozar
+      - name: Publish and verify the GitHub package
+        working-directory: ${{ runner.temp }}/package
+        env:
+          NODE_AUTH_TOKEN: ${{ github.token }}
+        run: |
+          version=$(node -p 'require("./package.json").version')
+          package="@razeevascx/kozar@$version"
+          if ! npm view "$package" version --prefer-online >/dev/null 2>&1; then
+            npm publish --ignore-scripts --registry=https://npm.pkg.github.com
+          fi
+          npm install --prefix "$RUNNER_TEMP/verify" --ignore-scripts --no-audit --no-fund "$package"
+          test "$("$RUNNER_TEMP/verify/node_modules/.bin/kozar" version)" = "$version"
