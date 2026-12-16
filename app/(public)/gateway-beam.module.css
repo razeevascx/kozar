@@ -1,0 +1,188 @@
+.diagram {
+  --pulse: #254ede;
+  --highlight: #2342aa;
+  container-type: inline-size;
+  width: calc(100% - var(--section-inset));
+  margin-block: 16px;
+}
+:global(.dark) .diagram {
+  --pulse: #c8e7ff;
+  --highlight: #a6caff;
+}
+.scene {
+  --tile-size: 60px;
+  position: relative;
+  margin-inline: calc(var(--tile-size) / 2);
+  height: clamp(320px, 40cqw, 420px);
+  background: radial-gradient(ellipse, #365ce638, transparent 69%);
+}
+.branch,
+.branch > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.branch {
+  inset-block: 15%;
+  height: auto;
+}
+.branch > svg {
+  overflow: visible;
+  fill: none;
+  stroke: #5877bc;
+}
+.branch > svg path {
+  vector-effect: non-scaling-stroke;
+  stroke-width: 1.5;
+}
+.branch:focus-within,
+.branch:hover {
+  z-index: 2;
+}
+.tile,
+.hub,
+.status {
+  position: absolute;
+  translate: -50% -50%;
+  display: grid;
+  place-items: center;
+}
+.tile {
+  z-index: 1;
+  width: var(--tile-size);
+  aspect-ratio: 1;
+  border-radius: 18px;
+  background: white;
+  color: #0d1531;
+  box-shadow:
+    inset 0 -3px 4px #14296215,
+    0 6px 18px #03071c40;
+  cursor: pointer;
+  pointer-events: auto;
+}
+.tile svg {
+  width: 30px;
+  height: 30px;
+}
+.tile span,
+.status {
+  white-space: nowrap;
+  border: 1px solid #ffffff30;
+  border-radius: 999px;
+  padding: 4px 10px;
+  font-size: 12px;
+  font-weight: 500;
+  color: white;
+  background: #172855;
+}
+.tile span {
+  display: none;
+  position: absolute;
+  bottom: calc(100% + 8px);
+}
+.tile:is(:hover, :focus-visible) span {
+  display: block;
+}
+.tile:is(:hover, :focus-visible) {
+  outline: 3px solid var(--highlight);
+}
+.tile:is(:hover, :focus-visible) + svg {
+  stroke: var(--highlight);
+}
+.tile[aria-pressed="false"] {
+  background: #a5b2d1;
+}
+.tile[aria-pressed="false"] + svg {
+  stroke-dasharray: 2 5;
+}
+.hub {
+  z-index: 3;
+  left: 50%;
+  top: 50%;
+  width: 78px;
+  aspect-ratio: 1;
+  border-radius: 22px;
+  background: linear-gradient(#244793, #101b40);
+  border: 1px solid #92bbff99;
+  box-shadow:
+    0 0 32px #365ce675,
+    inset 0 1px #ffffff40;
+}
+.hub img {
+  width: 48px;
+  height: 48px;
+}
+.status {
+  left: 50%;
+  top: calc(50% + 68px);
+  display: flex;
+  gap: 6px;
+}
+.status::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #7cbaff;
+  box-shadow: 0 0 8px #579aff;
+}
+.pulse {
+  display: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .tile[aria-pressed="true"] + svg .pulse {
+    display: block;
+    stroke: var(--pulse);
+    vector-effect: none;
+    stroke-width: 0.68;
+    stroke-linecap: round;
+    stroke-dasharray: 28 130;
+    stroke-dashoffset: 28;
+    filter: drop-shadow(0 0 1px #4c94ff);
+    animation: travel 5s ease-in-out infinite;
+  }
+  @keyframes travel {
+    30%,
+    100% {
+      stroke-dashoffset: -100;
+    }
+  }
+}
+@container (width >= 380px) {
+  .branch:nth-child(-n + 3) .tile span {
+    left: 0;
+  }
+  .branch:nth-child(n + 4) .tile span {
+    right: 0;
+  }
+}
+@container (width < 380px) {
+  .scene {
+    --tile-size: 52px;
+    height: auto;
+    aspect-ratio: 1;
+    margin-block: 26px 82px;
+  }
+  /* Transpose the square diagram and keep each logo upright. */
+  .branch,
+  .tile {
+    transform: matrix(0, 1, 1, 0, 0, 0);
+  }
+  .branch {
+    inset-block: 0;
+  }
+  .branch:nth-child(3n + 1) .tile span {
+    left: -10px;
+  }
+  .branch:nth-child(3n) .tile span {
+    right: -10px;
+  }
+  .hub {
+    width: 66px;
+  }
+  .status {
+    top: calc(100% + 54px);
+  }
+}

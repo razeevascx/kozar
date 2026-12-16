@@ -1,3 +1,13 @@
+import { HorizonBackground } from "@/components/hangry-ui/shader/horizon-background";
+import {
+  GatewayIllustration,
+  CredentialsIllustration,
+  AccessIllustration,
+  ConnectionIllustration,
+  ToolLogIllustration,
+} from "./feature-illustrations";
+import { GatewayBeam } from "./gateway-beam";
+import { FeatureCard } from "./feature-card";
 import { FaqItems } from "./faq-items";
 import { publicMetadata, siteOrigin } from "@/lib/public-pages";
 import Link from "next/link";
@@ -6,14 +16,7 @@ import { entry } from "@/components/ui/entry";
 import { Suspense } from "react";
 import { Button } from "@/components/hangry-ui/components/button";
 
-import {
-  ArrowRight,
-  Check,
-  KeyRound,
-  Layers,
-  Plus,
-  ShieldCheck,
-} from "lucide-react";
+import { ArrowRight, Check, Plus } from "lucide-react";
 import {
   ClaudeAI,
   CursorLight,
@@ -40,19 +43,29 @@ const clients = [
 ];
 const features = [
   {
-    Icon: Layers,
+    Illustration: GatewayIllustration,
     title: "One gateway URL",
-    body: "Add a server in Kozar and its tools become available to the clients you’ve authorized. Your client settings stay the same.",
+    body: "Connect each server once and share its tools across authorized clients.",
   },
   {
-    Icon: KeyRound,
+    Illustration: CredentialsIllustration,
     title: "Private credentials",
-    body: "Sign in with OAuth or save an API key. Kozar encrypts server credentials and keeps them out of your AI clients.",
+    body: "Your API keys and OAuth tokens stay encrypted on Kozar.",
   },
   {
-    Icon: ShieldCheck,
+    Illustration: AccessIllustration,
     title: "Access by client",
-    body: "Choose which servers each client can reach and whether it can list tools or run them. Revoke access when you’re done.",
+    body: "Choose whether each client can list tools or run them.",
+  },
+  {
+    Illustration: ConnectionIllustration,
+    title: "Connection checks",
+    body: "Test a server connection and see how many tools it offers.",
+  },
+  {
+    Illustration: ToolLogIllustration,
+    title: "Tool call logs",
+    body: "Review each tool call’s outcome and response time.",
   },
 ];
 const steps = [
@@ -99,9 +112,10 @@ const questions = [
 function Hero() {
   return (
     <section className={styles.sky}>
+      <HorizonBackground />
       <div className={styles.glow}>
         <div className={styles.frame}>
-          <div className="min-w-0 px-4 sm:px-6">
+          <div className="min-w-0">
             <motion.h1 {...entry()}>
               Connect your tools once.
               <br />
@@ -133,13 +147,11 @@ function Hero() {
 
 function Gateway() {
   return (
-    <section id="how-it-works" className={styles.night}>
-      <div className={styles.split}>
+    <section id="how-it-works" className={styles.gateway}>
+      <div className={styles.section}>
         <div>
           <h2>
-            Many clients.
-            <br />
-            <span>One connection.</span>
+            Many clients. <span>One connection.</span>
           </h2>
           <p>
             Switch from planning in Claude to coding in Cursor. Both can reach
@@ -148,36 +160,21 @@ function Gateway() {
           <Button
             prefetch={false}
             href="/dashboard/connections"
-            className="mt-7"
+            className="mt-5"
           >
             Open Connections <ArrowRight size={17} />
           </Button>
         </div>
-        <figure
-          className={styles.map}
-          aria-label="Claude, Cursor and ChatGPT reach GitHub, Notion and Figma through Kozar"
-        >
-          <div>
-            {clients.slice(0, 3).map(({ Mark, name }) => (
-              <span key={name}>
-                <Mark />
-              </span>
-            ))}
-          </div>
-          <div className={styles.bridge}>
-            <Logo alt="" />
-            kozar.
-          </div>
-          <div>
-            {Object.entries({ GitHubLight, Notion, Figma }).map(
-              ([name, Mark]) => (
-                <span key={name}>
-                  <Mark />
-                </span>
-              ),
-            )}
-          </div>
-        </figure>
+        <GatewayBeam
+          clients={clients
+            .slice(0, 3)
+            .map(({ name, Mark }) => ({ name, icon: <Mark /> }))}
+          apps={[
+            { name: "GitHub", icon: <GitHubLight /> },
+            { name: "Notion", icon: <Notion /> },
+            { name: "Figma", icon: <Figma /> },
+          ]}
+        />
       </div>
     </section>
   );
@@ -186,15 +183,16 @@ function Gateway() {
 function Features() {
   return (
     <section id="features">
-      <div className={styles.section}>
+      <div className={`${styles.section} ${styles.featureSection}`}>
         <h2>Your tools, on your terms.</h2>
         <div className={styles.features}>
-          {features.map(({ Icon, title, body }) => (
-            <article key={title}>
-              <Icon size={28} strokeWidth={1.6} className="text-accent" />
-              <h3>{title}</h3>
-              <p>{body}</p>
-            </article>
+          {features.map(({ Illustration, title, body }) => (
+            <FeatureCard key={title} illustration={<Illustration />}>
+              <div className={styles.featureCopy}>
+                <h3>{title}</h3>
+                <p>{body}</p>
+              </div>
+            </FeatureCard>
           ))}
         </div>
       </div>
@@ -204,8 +202,8 @@ function Features() {
 
 function Setup() {
   return (
-    <section id="setup" className="bg-muted/60">
-      <div className={styles.split}>
+    <section id="setup">
+      <div className={`${styles.split} bg-muted/60`}>
         <div>
           <h2>
             From sign-in to

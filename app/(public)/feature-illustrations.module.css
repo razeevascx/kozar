@@ -1,0 +1,164 @@
+.scene {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: clamp(248px, 22vw, 304px);
+  color: #7493ef;
+  background:
+    radial-gradient(ellipse closest-side, #4677ff24, transparent),
+    color-mix(in srgb, var(--accent) 5%, var(--card));
+  font-size: 13px;
+  font-weight: 500;
+  user-select: none;
+}
+.scene canvas {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+  opacity: 0;
+}
+:global(.dark) .scene {
+  --dither-ink: #93b5ff;
+}
+.apps {
+  display: flex;
+  gap: 18px;
+}
+.apps svg,
+.connection > :first-child,
+.connection img,
+.row,
+.shield {
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  box-shadow:
+    0 6px 16px -6px #19398633,
+    0 2px 4px #0d153109;
+}
+.apps svg,
+.connection > :first-child,
+.connection img {
+  width: 44px;
+  height: 44px;
+  padding: 9px;
+  background: white;
+}
+.connection {
+  display: flex;
+  align-items: center;
+  margin-bottom: 20px;
+}
+.connection img {
+  padding: 4px;
+}
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: min(100%, 212px);
+  min-height: 44px;
+  padding: 8px 10px;
+  background: var(--card);
+  color: var(--foreground);
+}
+.row code {
+  font-size: 12px;
+}
+.shield {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  margin-bottom: 20px;
+  color: white;
+  background: linear-gradient(150deg, #7191ff, var(--accent) 70%);
+  box-shadow:
+    0 0 0 6px #4677ff1a,
+    0 0 0 13px #4677ff0d;
+}
+.secret {
+  letter-spacing: 4px;
+  font-size: 16px;
+}
+.row + .row {
+  margin-top: 12px;
+}
+.client {
+  width: 24px;
+  height: 24px;
+  background: white;
+  padding: 2px;
+  border-radius: 6px;
+}
+.permission {
+  margin-left: auto;
+  padding: 3px 8px;
+  border-radius: 6px;
+  color: var(--muted-foreground);
+  background: var(--muted);
+  font-size: 11px;
+}
+.row:first-child .permission {
+  background: var(--accent-light);
+  color: #294fcf;
+}
+@media (hover: hover) {
+  section:hover > .scene canvas {
+    opacity: 0.19;
+  }
+  section:hover > .scene {
+    background-color: color-mix(in srgb, var(--accent) 11%, var(--card));
+  }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .scene canvas {
+    transition: opacity 220ms ease-out;
+  }
+  .scene {
+    transition: background-color 220ms ease-out;
+  }
+  .apps svg,
+  .shield,
+  .row {
+    transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  section:hover > .scene {
+    & .apps svg {
+      transform: translateY(-6px);
+    }
+    & .apps svg:first-child {
+      transform: translate(-5px, -3px) rotate(-7deg);
+    }
+    & .apps svg:last-child {
+      transform: translate(5px, -3px) rotate(7deg);
+    }
+    & .shield {
+      transform: translateY(-4px) scale(1.1);
+    }
+    & .row:first-child {
+      transform: translate(-6px, -3px);
+    }
+    & .row + .row {
+      transform: translate(6px, 3px);
+    }
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .scene > svg,
+  .connector {
+    stroke-dasharray: 6 10;
+    animation: connect 2s linear infinite;
+  }
+  @keyframes connect {
+    to {
+      stroke-dashoffset: -32;
+    }
+  }
+}
