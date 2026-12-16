@@ -38,6 +38,10 @@ Clients that support custom headers can also use a generated gateway token. Stor
 
 The app uses Clerk for user and machine-token authentication, Neon Postgres for personal connection records, and the official MCP SDK for Streamable HTTP. Upstream API keys and OAuth credentials are encrypted before storage. Remote URLs are restricted to public HTTPS endpoints.
 
+Use the [Kozar CLI](kozar-cli/README.md) to call gateway tools or connect directly to local stdio and Streamable HTTP servers.
+
+To run MCP discovery and tool execution in Go while retaining Next.js authentication, see [kozar-mcp](kozar-mcp/README.md). The TypeScript gateway remains the default.
+
 ## Setup
 
 Install Bun and use a Clerk development instance and a Neon Postgres database. From the project root, install dependencies and pull development keys from your linked Clerk project. If you are setting up your own instance, link it with `clerk link` first.
@@ -76,8 +80,7 @@ bun test          # run unit and protocol tests
 bun run build     # create a production build
 ```
 
-Use `bun run check` to run lint, type checking, and tests in parallel with Turborepo. Use `bun run build:cached` for a cached production build. The original commands above still run directly. Local task results live in `.turbo/`.
-
+Use `bun run check` to run lint, type checking, and tests in parallel with Turborepo. This includes Go vet and tests for the CLI. Use `bun run build:cached` to build both Next.js and the CLI, or `bunx turbo run build --filter=kozar-cli` for the CLI alone. The original commands above still run directly. Local task results live in `.turbo/`.
 
 ## Database isolation
 
@@ -153,3 +156,17 @@ The interactive test registers a new OAuth client. Open the displayed loopback l
 | Repeated 401 responses                 | Compare the resource, issuer and token audience exactly. Restart authorization if the token expired or the client sent a browser session token. |
 | Sign-in succeeds but no tools appear   | Review the client’s server selection in **Agents**, then refresh its tool list.                                                                 |
 | A client can browse but cannot execute | Check whether its grant allows tool execution.                                                                                                  |
+
+## Release Go binaries
+
+Run one command from the repository root with Python 3 installed.
+
+```sh
+bun run release cli patch
+bun run release mcp minor
+bun run release both 1.0.0
+```
+
+Each example is independent. Choose `patch` (the default), `minor`, `major`, or a higher explicit version. Append `--dry-run` to preview. The command edits only the selected `VERSION` files. Review and commit those changes with the code you intend to release.
+
+On pushes to `main`, GitHub Actions compares the previous and new versions. Only increases publish a release. The initial version is `0.1.0` for both programs. Tags follow `kozar-cli-v0.1.1` and `kozar-mcp-v0.1.1`. Each release includes Linux and macOS tarballs, Windows ZIPs and SHA-256 checksums for amd64 and arm64. Each executable and checksum list has a detached Sigstore signature. Rerun a failed workflow from GitHub Actions to retry.
