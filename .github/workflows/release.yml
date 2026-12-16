@@ -1,6 +1,7 @@
 name: Release Go binaries
 
 on:
+  workflow_dispatch:
   push:
     branches: [main]
     paths:
@@ -24,13 +25,20 @@ jobs:
       - id: check
         env:
           BEFORE: ${{ github.event.before }}
-        run: python3 scripts/release.py both --before "$BEFORE" >> "$GITHUB_OUTPUT"
+        run: |
+          if [[ "$GITHUB_EVENT_NAME" == workflow_dispatch ]]; then
+            echo "cli=0.1.1" >> "$GITHUB_OUTPUT"
+            echo "mcp=0.1.1" >> "$GITHUB_OUTPUT"
+          else
+            python3 scripts/release.py both --before "$BEFORE" >> "$GITHUB_OUTPUT"
+          fi
 
   release:
     needs: versions
-    if: needs.versions.outputs.cli || needs.versions.outputs.mcp
+    if: github.ref == 'refs/heads/main' && (needs.versions.outputs.cli || needs.versions.outputs.mcp)
     permissions:
       contents: write
+      id-token: write
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
@@ -45,21 +53,44 @@ jobs:
         with:
           persist-credentials: false
       - uses: actions/setup-go@v5
-        if: env.VERSION != ''
+        if: env.VERSION != '' && github.event_name == 'push'
         with:
           go-version-file: kozar-${{ matrix.target }}/go.mod
           cache-dependency-path: kozar-${{ matrix.target }}/go.sum
       - name: Test and package
-        if: env.VERSION != ''
+        if: env.VERSION != '' && github.event_name == 'push'
         run: |
           (cd "kozar-$TARGET" && go test ./... && go vet ./...)
           bash scripts/package-go.sh "$TARGET" dist
+      - name: Verify original v0.1.1 release contents
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download "kozar-$TARGET-v$VERSION" -D dist -p '*.tar.gz' -p '*.zip' -p SHA256SUMS
+          case "$TARGET" in
+            cli) digest=87e2a1bce433c9a55a19cc21f2fc679a321636247a28f9831c731682efe70a70 ;;
+            mcp) digest=0d485e801d88c2af10db561cc63100f3486b2a8f7f7c1bd0ad1f0510bbec7a4b ;;
+          esac
+          echo "$digest  dist/SHA256SUMS" | sha256sum --check
+          test "$(find dist -type f | wc -l)" -eq 7
+      - uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
+        if: env.VERSION != ''
+        with:
+          cosign-release: v3.1.6
+      - name: Sign and verify binaries and checksums
+        if: env.VERSION != ''
+        run: bash scripts/sign-go.sh dist
       - name: Publish GitHub release
         if: env.VERSION != ''
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           tag="kozar-$TARGET-v$VERSION"
+          if [[ "$GITHUB_EVENT_NAME" == workflow_dispatch ]]; then
+            gh release upload "$tag" dist/*.sigstore.json
+            exit 0
+          fi
           if gh release view "$tag" >/dev/null 2>&1; then
             echo "$tag already exists"
             exit 0
